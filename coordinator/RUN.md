@@ -51,27 +51,40 @@ name. `skip` and `wait` do nothing.
   plus the browser workflow above. Done once per quarter per completed course.
 - **essential-check**: the course's checks only.
 
-## 3. Improvements: recorded, and at most one prepared in the kit
+## 3. Improvements: recorded, and every reusable feature queued
 
 A run records what it finds in `improvements.json` (in step 4's bookkeeping pull request).
-Louis's decision of 2026-12-02 ("Lets do your recommendation") adds one kind of preparation,
-with these limits:
+Louis's decisions of 2026-12-02 ("Lets do your recommendation"; then: "can it be as many as it
+notices", and trial a feature switched on, compared with before) set these rules:
 
-- **At most one** recorded improvement per run is prepared: the highest priority one that is a
-  reusable optional feature (a module any course can switch on). The run first checks for
-  duplicates (`FEATURES.md`, `review/port-queue.md`, open pull requests) and writes the student
-  benefit and the acceptance criteria into the registry entry.
-- **Prepared means a port-queue entry** in `review/port-queue.md`, added by the same
-  bookkeeping pull request. The Kit feature port task builds it under `review/porter-policy.md`
-  (one implementing owner per item); the coordinator never implements a module.
-- **Kit only.** No branch or pull request in a course repository, and no change to a live site.
-- **Off by default.** A module that is built stays off in every course. Switching one on in a
-  course is a course update that needs Louis's yes, with a plain-terms summary, unless it is a
-  routine update under `review/standing-autonomy-2026-11-08.md`.
+- **Every** recorded improvement that is a reusable optional feature and passes the duplicate
+  check is queued in the same run, in priority order. There is no per-run cap; the Kit feature
+  port task builds them in queue order under `review/porter-policy.md`.
+- **New or upgrade.** The duplicate check (`FEATURES.md`, `review/port-queue.md`, open pull
+  requests, the feature's `module.json` version) also asks whether the kit already has the same
+  feature. If a course's version does more or does it better, the entry is queued as an
+  **upgrade** of that module (a new module version, as drug-list-tab v2 was), naming what the
+  better version adds and what must stay the same. The old version stays in use until a course is
+  updated. A feature the kit already has in an equal or better form is recorded and not queued.
+- **Each queue entry carries an evaluation plan**: the student benefit, the acceptance criteria,
+  and how "better than before" will be judged. Allowed measures: the kit's checks with no
+  regression; measured effects the feature is built to change (for example taps to reach a
+  view, or the time a view takes); and Louis's own exported answer history, compared for the
+  same material before and after, which cannot show cause by itself. Where no measure is
+  possible, the entry says so.
+- **Trial, not live.** A built module is off in every course until a course is updated. The
+  Kit update run (its own rules, `skill/SKILL.md` Mode 7) may build a course's `/preview/` with
+  the module on, run the course's checks, compare the preview with the live page by the
+  evaluation plan, and log the result. The coordinator does none of this.
+- **Decision.** A clear pass with no risk may be published as a routine update only where
+  `review/standing-autonomy-2026-11-08.md` allows it; a feature that changes how a student studies
+  is a meaningful decision, so it stays at `/preview/` and Louis is asked, with the comparison.
+  When the evaluation cannot decide (no measure, a tie, or a mixed result), Louis is asked.
+- **Kit only for the run itself.** The coordinator opens nothing in a course repository.
 - **Not prepared by a run:** a core change, a change to progress storage, import, recovery or
   scheduling, and any retrospective. These are recorded and sent to Louis for his yes or no;
   a retrospective is written only when he asks for one (Mode 6).
-- No item is prepared in the 7 days before an exam of the course it comes from; it stays
+- No item is queued in the 7 days before an exam of the course it comes from; it stays
   `deferred` with the reason "exam week".
 
 ## 4. Record

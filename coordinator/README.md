@@ -12,7 +12,7 @@ It adds to what already runs and replaces none of it:
 | Already running | What it does | The coordinator's part |
 |---|---|---|
 | Kit checks (`.github/workflows/checks.yml`) | every kit pull request and push to main | reads the results; adds `coordinator/coord_test.js` to the run |
-| Kit feature port (nightly, session "Kit feature porter") | ports queued features into the kit (`review/port-queue.md`) | records reusable features in `improvements.json`; adds at most one reusable feature per run to the queue (`RUN.md` step 3) and never ports it |
+| Kit feature port (nightly, session "Kit feature porter") | ports queued features into the kit (`review/port-queue.md`) | records reusable features in `improvements.json`; queues every reusable feature (or upgrade) it finds (`RUN.md` step 3) and never ports it |
 | Kit update run (nightly, session "Kit updater") | builds `/preview/` of a course behind the kit; live only after "approve updates for <course>"; skips the preview of a course whose `kitUpdate` is paused | holds each course's `kitUpdate` state (`coord.js kitupdate`); reports courses behind the kit; never updates one |
 | BDK daily review; DEENT reminders | course sessions' own work | reads their pull requests; does not repeat them |
 | ChatGPT GitHub review (about 05:00, 10:00, 15:00, 20:00 Central) | external reviews of pull requests | none: no second review automation |

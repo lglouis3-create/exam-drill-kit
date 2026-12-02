@@ -76,7 +76,7 @@
     {
       "name": "Kit coordinator weekly",
       "kind": "scheduled task (trig_01R1U9cGcHt1MzsQuGauyjyw), wakes session 'Kit updater'",
-      "responsibility": "coordinator/RUN.md: plan by lifecycle and change, review what is due, register a new course repository, record improvements, prepare at most one reusable feature as a port-queue entry (Louis, 2026-12-02), never publish",
+      "responsibility": "coordinator/RUN.md: plan by lifecycle and change, review what is due, register a new course repository, record improvements, queue every reusable feature it notices (upgrades included) as a port-queue entry (Louis, 2026-12-02), never publish",
       "schedule": "Thursday 19:13 America/Chicago",
       "state": "configured 2026-11-30, enabled; first run not yet seen",
       "lastRun": "never",
