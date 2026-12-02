@@ -46,18 +46,33 @@ name. `skip` and `wait` do nothing.
   development is a high-severity item). No full review.
 - **retrospective**: the plan lists it as due; the run records that in its report and does
   not write one on its own. A retrospective is written only when Louis asks for one (Mode 6).
-  Starting retrospectives without being asked is part of the separate proposal named in
-  step 3.
+  Starting retrospectives without being asked is not allowed (step 3).
 - **deep-audit**: the retrospective's questions across all courses using the same features,
   plus the browser workflow above. Done once per quarter per completed course.
 - **essential-check**: the course's checks only.
 
-## 3. Improvements: recorded, not prepared
+## 3. Improvements: recorded, and at most one prepared in the kit
 
-A run records what it finds in `improvements.json` (in step 4's bookkeeping pull request)
-and prepares nothing: no branch or pull request in a course repository or the kit, and no
-port-queue entry. Preparing improvements and starting retrospectives on its own are a
-separate kit pull request for Louis's yes or no; this step changes only when that is merged.
+A run records what it finds in `improvements.json` (in step 4's bookkeeping pull request).
+Louis's decision of 2026-12-02 ("Lets do your recommendation") adds one kind of preparation,
+with these limits:
+
+- **At most one** recorded improvement per run is prepared: the highest priority one that is a
+  reusable optional feature (a module any course can switch on). The run first checks for
+  duplicates (`FEATURES.md`, `review/port-queue.md`, open pull requests) and writes the student
+  benefit and the acceptance criteria into the registry entry.
+- **Prepared means a port-queue entry** in `review/port-queue.md`, added by the same
+  bookkeeping pull request. The Kit feature port task builds it under `review/porter-policy.md`
+  (one implementing owner per item); the coordinator never implements a module.
+- **Kit only.** No branch or pull request in a course repository, and no change to a live site.
+- **Off by default.** A module that is built stays off in every course. Switching one on in a
+  course is a course update that needs Louis's yes, with a plain-terms summary, unless it is a
+  routine update under `review/standing-autonomy-2026-11-08.md`.
+- **Not prepared by a run:** a core change, a change to progress storage, import, recovery or
+  scheduling, and any retrospective. These are recorded and sent to Louis for his yes or no;
+  a retrospective is written only when he asks for one (Mode 6).
+- No item is prepared in the 7 days before an exam of the course it comes from; it stays
+  `deferred` with the reason "exam week".
 
 ## 4. Record
 

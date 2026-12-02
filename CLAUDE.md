@@ -151,9 +151,11 @@ change to the design, a policy or an approval rule.
   is a run's procedure.
 - **"Show my Exam Drill Dashboard"**: follow `.claude/skills/exam-drill-dashboard/SKILL.md`
   (it runs `node coordinator/coord.js dashboard`).
-- The scheduled task "Kit coordinator daily" is proposed, not configured; until it is,
-  a run happens only when asked ("run the coordinator"). A run records improvements and
-  prepares none; preparing them and automatic retrospectives are a separate proposal.
+- The scheduled task "Kit coordinator weekly" (Thursday 7:13 PM America/Chicago, wakes
+  "Kit updater") was created on 2026-11-30 at Louis's request. A run records improvements,
+  registers a new course repository, and prepares at most one reusable feature as a
+  port-queue entry (`coordinator/RUN.md` step 3, Louis 2026-12-02); no automatic
+  retrospectives, no course-repository changes, nothing switched on in a live course.
 - **Kit-update previews paused for DEENT** (Louis, 2026-11-06; `coordinator/courses.json`
   `kitUpdate`, `node coordinator/coord.js kitupdate`): the nightly run keeps DEENT's
   read-only checks and reports the pause; its working branch and preview stay untouched.
