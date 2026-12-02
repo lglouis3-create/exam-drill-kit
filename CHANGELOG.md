@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-02 (coordinator: queue every reusable feature it notices)
+- `coordinator/RUN.md` step 3: besides recording improvements, a run queues every recorded reusable feature or upgrade as a `review/port-queue.md` entry (no per-run cap) with an evaluation plan; the Kit feature port task builds them; the Kit update run may trial one in a course's `/preview/` and compare it with the live page; publishing or a study-behaviour change waits for Louis. A run opens nothing in a course repository, writes no retrospective on its own, prepares no core, storage, import, recovery or scheduling change, and switches nothing on in a live course (Louis, 2026-12-02: "Lets do your recommendation"). The scheduled task "Kit coordinator weekly" (Thursday 7:13 PM America/Chicago) is recorded in `automations.json`.
+
 ## 2026-11-09 (fill in the blank: the near-miss note)
 - Fill in the blank: the note under a near miss no longer says "Close: check the spelling", which was wrong for real other terms one letter apart (IL-17RA for IL-17A, cystine for cysteine; found by the DEENT session). It now says "Not accepted: it is close to an accepted answer. Check the exact term."; with `blank: {typo: 1}` a counted slip says "Counted as right: one letter differs from an accepted answer. Check the spelling." A text that another blank item accepts is plain wrong with no note in both modes (the set of every blank item's normalized answers is built once per page). Grading is unchanged otherwise.
 - `blank_test.js`: a passing standalone run leaves no scratch folder (the copies that did their job are removed at once; a failing run keeps them and names them). The test's paper check counts what each pool can hold when numeric and matching items take slots.
