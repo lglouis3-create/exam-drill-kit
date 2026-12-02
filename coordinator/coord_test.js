@@ -12,7 +12,9 @@ const T = s => Date.parse(s);
 const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
 const cfg = read('courses.json');
 const clone = x => JSON.parse(JSON.stringify(x));
-const deent = cfg.courses.find(c => c.id === 'deent');
+const deentRecord = cfg.courses.find(c => c.id === 'deent');
+// The logic tests below use DEENT as it was on 2026-11-06 (only Exam 1 released); the record itself has since changed.
+const deent = clone(deentRecord); deent.schedule.exams.forEach(e => { if(e.id === 'exam2' || e.id === 'exam3'){ e.status = 'planned'; e.siteId = null; } });
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'coord-test-'));
 // fake credentials, built at run time so this file holds none
 const FAKE = {ghp: 'ghp_' + 'A1'.repeat(18), gho: 'gho_' + 'B2'.repeat(18), ghs: 'ghs_' + 'C3'.repeat(18), ghu: 'ghu_' + 'D4'.repeat(18),
@@ -306,7 +308,7 @@ console.log('\n=== The dashboard: live revision, access, last results ===');
 console.log('\n=== The dashboard (offline) ===');
 const ddOut = cp.execFileSync(process.execPath, [path.join(__dirname, 'coord.js'), 'dashboard', '--offline', '--no-cache', '--now', '2026-11-06T15:00:00Z'], {encoding: 'utf8'});
 check(/## Courses/.test(ddOut) && /## Improvements/.test(ddOut) && /## Approvals/.test(ddOut) && /## Automation activity/.test(ddOut), 'the dashboard has its four sections');
-check(/PHAR 4346.*exam-approaching.*Exam 1 2026-11-09 09:00.*Final Exam 2026-12-07.*\| Exam 1 \|.*Exam 2 2026-11-16 \(planned\); Exam 3 2026-11-23 \(planned\); Final Exam 2026-12-07 \(planned\)/.test(ddOut), 'DEENT row: next Exam 1, final 12/07, Exam 1 published, the other three known and not released');
+check(/PHAR 4346.*exam-approaching.*Exam 1 2026-11-09 09:00.*Final Exam 2026-12-07.*\| Exam 1, Exam 2, Exam 3 \|.*Final Exam 2026-12-07 \(planned\)/.test(ddOut), 'DEENT row: next Exam 1, final 12/07, Exams 1 to 3 published, the Final known and not released');
 check(/Kit coordinator daily.*proposed \(not configured\)/.test(ddOut), 'the proposed coordinator task shows as not configured');
 
 console.log('\n=== The records ===');
