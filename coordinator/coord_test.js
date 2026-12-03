@@ -203,7 +203,7 @@ const ip = cfg.courses.find(c => c.id === 'intro-pharmacology');
 pr = C.checkPublished(ip, site("const COURSE = {exams:[{id:1},{id:2},{id:3},{id:4}], activeExam:4};"));
 check(pr.ok, 'numeric exam ids on the site match the schedule\'s siteId', pr);
 const realDeent = process.env.DEENT_COURSE_JS || '/home/user/deent/src/course.js';
-if(fs.existsSync(realDeent)){ pr = C.checkPublished(deent, site(fs.readFileSync(realDeent, 'utf8'))); check(pr.ok, 'the real DEENT course.js, read without running it: only released exams on the site', pr); }
+if(fs.existsSync(realDeent)){ pr = C.checkPublished(deentRecord, site(fs.readFileSync(realDeent, 'utf8'))); check(pr.ok, 'the real DEENT course.js, read without running it: only released exams on the site', pr); }
 
 console.log('\n=== Credentials are never shown or kept (review must-fix 5) ===');
 for(const [k, v] of Object.entries(FAKE)){
