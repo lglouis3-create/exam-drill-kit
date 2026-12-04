@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-02 (coordinator records: DEENT Exams 2 and 3 are published)
+- `coordinator/courses.json`: DEENT's Exam 2 (Mon 11/16) and Exam 3 (Mon 11/23) are recorded as published with their site ids; source: DEENT `CLAUDE.md` (read 2026-12-02). `coord_test.js` keeps its logic tests on the 2026-11-06 state (a clone with those two exams planned) and the dashboard row test follows the new record. Not changed: DEENT's question counts, kit pin, `inDevelopment` list and the kit-update pause, which are still the 2026-11-06 records and wait for a coordinator run to read them.
+
 ## 2026-11-09 (fill in the blank: the near-miss note)
 - Fill in the blank: the note under a near miss no longer says "Close: check the spelling", which was wrong for real other terms one letter apart (IL-17RA for IL-17A, cystine for cysteine; found by the DEENT session). It now says "Not accepted: it is close to an accepted answer. Check the exact term."; with `blank: {typo: 1}` a counted slip says "Counted as right: one letter differs from an accepted answer. Check the spelling." A text that another blank item accepts is plain wrong with no note in both modes (the set of every blank item's normalized answers is built once per page). Grading is unchanged otherwise.
 - `blank_test.js`: a passing standalone run leaves no scratch folder (the copies that did their job are removed at once; a failing run keeps them and names them). The test's paper check counts what each pool can hold when numeric and matching items take slots.
