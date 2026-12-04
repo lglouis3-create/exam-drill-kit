@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-04 (short-answer-graphs: the last open item moves to the core-change list)
+- Port queue item 20 (`short-answer-graphs`): the source's tidying of its questions' quotes, notes and explanations (`tidyQuoted`) and of page text (`tidyHtml`) is not part of this feature's source (scope check of 2026-11-09, PR #15 comment 6734123022). Louis approved moving it to the list "Core changes found by the assessments (not nightly)" in the porter session on 2026-12-04. No module code changed. The draft stays a draft: each question's `fg` figure is left out (C15, kit PR #30), and `DB.sa` (typed short answers) is new persistence that waits for Louis's approval.
+
 ## 2026-12-02 (coordinator records: DEENT Exams 2 and 3 are published)
 - `coordinator/courses.json`: DEENT's Exam 2 (Mon 11/16) and Exam 3 (Mon 11/23) are recorded as published with their site ids; source: DEENT `CLAUDE.md` (read 2026-12-02). `coord_test.js` keeps its logic tests on the 2026-11-06 state (a clone with those two exams planned) and the dashboard row test follows the new record. Not changed: DEENT's question counts, kit pin, `inDevelopment` list and the kit-update pause, which are still the 2026-11-06 records and wait for a coordinator run to read them.
 
@@ -150,6 +153,24 @@ Dated kit changes, newest first.
 - Checks open built pages over HTTP from 127.0.0.1, not from disk, so WebKit no longer refuses the manifest.
 - Kit checks on GitHub: each changed feature module, and each module that needs it, is checked on a course of its own.
 - `core/render_test.js`: answers calculation and matching items with their own controls; no more random failures.
+- New feature module `short-answer-graphs` v1 (`features/short-answer-graphs/`), from
+  Intro-Pharmacology `929cd62` (`exam1-drill/src/app.js` 2402-2444, 3716-3778 and
+  3821-3854): a Short answer page, where the student writes an answer, shows the model
+  answer and ticks the key points it covers (self-check, as in that course; the draft and
+  ticks are kept in the progress as `DB.sa`), and a Graphs page, one card per figure of the
+  professor's, where "Drill this figure" asks that figure's questions in turn, a wrong pick
+  names the reading question skipped, each answer shows how to read the figure, and the end
+  of the pass lists what was skipped. The prompts, the figures and the miss-tag tables are
+  the course's `SHORT_ANSWERS`, `GRAPHS`, `GRAPH_MISS` and `GRAPH_EXAMS` data; each page
+  appears only when its data is there. A prompt's quote is shown through the course's
+  `tidySpeech`, as its short-answer page shows it. Not ported: the same tidying of the
+  questions' quotes, the page cache and the one-exam focus mode. A saved short answer of another shape is
+  cleaned when the progress is read in. `ci/oncourse.js` writes the module's own course
+  from that course's data. Its test (that course's `browser_test.js` 114-123 and C8 and
+  `test.js` 60-84 ported, with persistence checks): 70 checks pass (2026-11-08), 7 of them build
+  refusals; with the module's code left out, 1 of 1 fails. Port queue item 20 is partial
+  (left: the same tidying of the questions' quotes, notes and explanations, and of page
+  text, `tidyHtml`).
 
 ## 2026-11-01
 - `core/`: an exam with `questions: null` or a pool with `marks: null` no longer breaks the page (`nullexam.js`).
