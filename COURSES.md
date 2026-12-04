@@ -93,3 +93,14 @@ Exam outcomes:
     What the drill missed: the format, although it was announced. DEENT `src/course.js` (`main` 4d3b3f6) records in Exam 1's blurb that "Dr. Smith says her questions are mostly multiple choice with a few fill-in-the-blanks on drug mechanisms", and that "These practice papers draw single-answer questions only"; the core had no fill-in-the-blank item to offer. The question bank (`main` 4d3b3f6, read 2026-11-09) has 596 questions: 528 single-answer, 60 select-all, 8 matching, none fill in the blank; the Drug list tab's Recall mode has ungraded typed recall (`src/druglist_ui.js`). The three example facts are in the bank as multiple choice only (L2-039 slide 21; L2-103 to L2-105 slide 40; L2-060 slide 26). The answer log is in Louis's browser and was not read.
     Proposals (`coordinator/improvements.json`): `blank-item-type` (kit core, off by default) and `deent-exam-difficulty` (DEENT content, the DEENT session).
 Louis's notes:
+
+---
+
+## PHAR 4232 APC III: Outpatient Written Exam   repo: APC   site: https://lglouis3-create.github.io/APC/ (Pages deploys of `main` succeeded; address not fetched from the run)   term: Fall 2026
+Material profile: dispensing, OTC, point-of-care testing, immunizations, SBAR and DEENT lab content; two professors (Dr. Parsons, Dr. Lahoud) with separate pools; slide decks, transcripts and the AAFP 2026 adult immunization schedule cited by slide; one exam. Exam (`src/course.js`): Mon 2026-11-23, 1:00 PM, 50 minutes, 30 questions, 15 per professor. Its `CLAUDE.md` (2026-11-23) states 382 questions.
+Features and versions used: kit core only (`kit:{core:'64302e2ff0831c225b8fcf576cc3ef60f03a001b'}`; its `src/` core files equal the kit's `core/` at `origin/main` 8e66c7b); no feature module is named in `course.js`.
+Mid-course design changes:
+  2026-12-04  onboarded by Louis ("Yes onboard"; found by the weekly coordinator run's new-course check): attached to the Kit updater session, registered in `coordinator/courses.json`, covered by the kit-update run; not migrated, edited or published by the kit sessions. Kit pin differences alone trigger no preview (`review/standing-autonomy-2026-11-08.md`).
+Proposals declined: none recorded.
+Exam outcomes: none recorded in the repo.
+Louis's notes: asks open: whether the course has an exam after 2026-11-23; how it relates to the BDK entry (same course code, PHAR 4232).
