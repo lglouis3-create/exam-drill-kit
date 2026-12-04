@@ -310,7 +310,8 @@
         ]
       },
       "inDevelopment": [],
-      "override": null
+      "override": null,
+      "note": "Louis, 2026-12-04: BDK is all the drugs he should know for any course; it is foundational to the other courses."
     },
     {
       "id": "apc3-outpatient",
@@ -329,10 +330,9 @@
       "newCourse": {
         "found": "2026-12-04",
         "status": "onboarded 2026-12-04 (Louis: \"Yes onboard\")",
-        "what": "Attached to the Kit updater session (push access), cloned read-only for checks, COURSES.md entry added, covered by the kit-update run from its next run. src is byte-identical to the kit's core at 8e66c7b (the kit commit 64302e2 pin has no core change since). No migration needed: it is already a kit course. Open for Louis: whether the course has an exam after Mon 2026-11-23, and how it relates to BDK (same code PHAR 4232)."
+        "what": "Attached to the Kit updater session (push access), cloned read-only for checks, COURSES.md entry added, covered by the kit-update run from its next run. src is byte-identical to the kit's core at 8e66c7b (the kit commit 64302e2 pin has no core change since). No migration needed: it is already a kit course. Answered by Louis, 2026-12-04: the course is over (no exam after Mon 2026-11-23), and the relation to BDK is to be ignored. BDK holds the drugs to know for any course; it is foundational (Louis, 2026-12-04)."
       },
       "schedule": {
-        "uncertain": "read from the repository's src/course.js exams; whether the course has any exam after 2026-11-23 is not recorded",
         "exams": [
           {
             "id": "exam1",
@@ -342,7 +342,8 @@
             "minutes": 50,
             "siteId": "exam1",
             "status": "published",
-            "source": "APC src/course.js exams (b11ec55, read 2026-12-04): 30 questions, 15 Dr. Parsons and 15 Dr. Lahoud; the 'status' value is not verified"
+            "source": "APC src/course.js exams (b11ec55, read 2026-12-04): 30 questions, 15 Dr. Parsons and 15 Dr. Lahoud; the 'status' value is not verified; final exam: no exam after it, the course is over (Louis, 2026-12-04)",
+            "final": true
           }
         ]
       },
