@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-04 (short-answer-graphs: the last open item moves to the core-change list)
+- Port queue item 20 (`short-answer-graphs`): the source's tidying of its questions' quotes, notes and explanations (`tidyQuoted`) and of page text (`tidyHtml`) is not part of this feature's source (scope check of 2026-11-09, PR #15 comment 6734123022). Louis approved moving it to the list "Core changes found by the assessments (not nightly)" in the porter session on 2026-12-04. No module code changed. The draft stays a draft: each question's `fg` figure is left out (C15, kit PR #30), and `DB.sa` (typed short answers) is new persistence that waits for Louis's approval.
+
 ## 2026-12-02 (coordinator records: DEENT Exams 2 and 3 are published)
 - `coordinator/courses.json`: DEENT's Exam 2 (Mon 11/16) and Exam 3 (Mon 11/23) are recorded as published with their site ids; source: DEENT `CLAUDE.md` (read 2026-12-02). `coord_test.js` keeps its logic tests on the 2026-11-06 state (a clone with those two exams planned) and the dashboard row test follows the new record. Not changed: DEENT's question counts, kit pin, `inDevelopment` list and the kit-update pause, which are still the 2026-11-06 records and wait for a coordinator run to read them.
 
