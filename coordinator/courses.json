@@ -325,7 +325,7 @@
       "kit": {
         "core": "64302e2ff0831c225b8fcf576cc3ef60f03a001b"
       },
-      "siteNote": "Address from GitHub Pages' naming rule for this repository, not fetched: github.io did not answer from the run (2026-12-04). Pages deploys of main concluded success (b11ec55, 2026-11-23 18:13 UTC, 'pages build and deployment'). Attached to the Kit updater session with push access on 2026-12-04 at Louis's request.",
+      "siteNote": "Address from GitHub Pages' naming rule for this repository, not fetched: github.io did not answer from the run (2026-12-04). Pages deploys of main concluded success (b11ec55, 2026-11-23 18:13 UTC, 'pages build and deployment'). Attached to the Kit updater session with push access on 2026-12-04 at Louis's request. Louis, 2026-12-04: a reference for future APC courses; each APC course varies (see COURSES.md).",
       "newCourse": {
         "found": "2026-12-04",
         "status": "onboarded 2026-12-04 (Louis: \"Yes onboard\")",

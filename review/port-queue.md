@@ -77,3 +77,22 @@ files kept beside the page and saved offline; the exam result kept after a reloa
 past attempts; and four check fixes (the scheduler test's skill names, ids with an
 apostrophe, `test.js` under `fsrs`, a browser-test crash on large banks).
 
+## Tier 4: starter features from APC (added 2026-12-04)
+
+Louis, 2026-12-04: "whatever features you think are new or useful that we don't have", and
+that each is a headstart the course using it improves over time; when a course improves
+one, the kit's version is updated as that happens. A starter is a first kit version. When
+a course's own version of it gets better, the coordinator records an upgrade entry (a new
+module version) in `coordinator/improvements.json`, found by its duplicate check, and the
+porter builds it like any other port. The source is lglouis3-create/APC at `b11ec55`, from
+a read-only scan on 2026-12-04; a port re-reads the lines. Nothing is switched on in a live
+course. Each port is one pull request for Louis's yes.
+
+| Order | Item | APC source | Improvement entry | Status |
+|---|---|---|---|---|
+| 22 | rx-case-cards (prescription, label, stock bottle as cards; needs a new generator) | `images.json` `case_sl01..sl17`; `q99_order.js` 15-21 | `apc-rx-case-cards` | pending |
+| 23 | guide-layout (cards, stations, ladders, layers, calculation cards; merge with DEENT's cardsx) | `q99_order.js` 23-55; `guide.js` | `apc-guide-layout-pieces` | pending |
+| 24 | topic-order (`course.js` `topicOrder`; core pull request) | `q99_order.js` 7-13 | `apc-topic-order` | pending |
+| 25 | sbar-practice (template section and question pattern) | `reference.js` 10; `q15_sbar.js` | `apc-sbar-practice` | pending |
+| 26 | colored-chart-cases (compare with source-page-viewer first) | `q14_aafp_chart.js`; `images.json` `aafp_*` | `apc-colored-chart-cases` | pending |
+

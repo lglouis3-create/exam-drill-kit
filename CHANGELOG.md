@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-04 (APC is a reference course; five starter features queued)
+- `coordinator/improvements.json`: five entries from APC (rx case cards, guide layout pieces, topic order, SBAR practice, colored-chart cases), status proposed, each a starter that the course improves and the kit then upgrades. `review/port-queue.md` Tier 4 items 22-26, status pending. `COURSES.md` and `coordinator/courses.json`: APC recorded as a reference course (Louis, 2026-12-04); the kit session does not edit it. No course changes; nothing switched on.
+
 ## 2026-12-02 (coordinator records: DEENT Exams 2 and 3 are published)
 - `coordinator/courses.json`: DEENT's Exam 2 (Mon 11/16) and Exam 3 (Mon 11/23) are recorded as published with their site ids; source: DEENT `CLAUDE.md` (read 2026-12-02). `coord_test.js` keeps its logic tests on the 2026-11-06 state (a clone with those two exams planned) and the dashboard row test follows the new record. Not changed: DEENT's question counts, kit pin, `inDevelopment` list and the kit-update pause, which are still the 2026-11-06 records and wait for a coordinator run to read them.
 

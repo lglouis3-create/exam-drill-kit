@@ -368,6 +368,112 @@
    "relatedQueueItems": [],
    "decision": "none yet; for the main kit session (owner of coordinator/ and .github/) and Louis's yes before any change",
    "notes": "found by the 2026-12-04 weekly coordinator run; the Kit checks job 'Coordinator records and logic' runs this test on every pull request, so check its conclusion on this pull request's head against main's"
+  },
+  {
+   "id": "apc-rx-case-cards",
+   "title": "Prescription, label and stock-bottle case cards for error-spotting questions",
+   "kind": "optional-feature",
+   "studentBenefit": "a student checks the prescription, label and bottle as drawn, instead of reading them as plain text (Louis: plain text was 'hard to read')",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; APC images.json keys case_sl01..sl17; stems in q12_star_lahoud.js from line 25; width CSS in q99_order.js lines 15-21; APC reviews/LOG.md '2026-11-23 prescription case cards'",
+   "technicalRisk": "medium: the generator that drew the cards is kept outside the APC repository (same LOG entry), so a kit version needs a new generator; each course supplies its own drug data",
+   "existsInKit": "none",
+   "candidateCourses": [
+    "apc3-outpatient"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 4 item 22"
+   ],
+   "notes": "starter only: the first kit version is a new card generator module plus the width rule, written in the kit; the generator on Louis's side is looked for in his Drive (asked 2026-12-04)",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "apc-guide-layout-pieces",
+   "title": "Guide layout pieces: cards, station lists, severity ladders, nested requirement layers, worked calculation cards instead of wide tables",
+   "kind": "optional-feature",
+   "studentBenefit": "guide pages that fit a phone screen; APC found 15 of 35 tables wider than 375 px, and Louis asked for less table-like presentation",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; CSS in APC q99_order.js lines 23-55; markup in guide.js (32 uses); APC reviews/LOG.md 'Guides layout review'",
+   "technicalRisk": "low: CSS and markup; overlaps DEENT's cardsx rule, so one kit version should cover both; kit template/guide.js not compared in detail",
+   "existsInKit": "partial: DEENT's tables_ui.js cardsx rule (course file, not in the kit)",
+   "candidateCourses": [
+    "apc3-outpatient",
+    "deent"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 4 item 23"
+   ],
+   "notes": "starter: merge APC's pieces with DEENT's cardsx into one kit guide-layout feature",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "apc-topic-order",
+   "title": "Topic order setting: likely-on-exam sets first, the rest collapsed",
+   "kind": "core-change",
+   "studentBenefit": "the Topics list opens on the sets most likely to be tested",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; APC q99_order.js lines 7-13 (13 lines); APC reviews/LOG.md 'Topics list reorganized'",
+   "technicalRisk": "low to medium: a course.js field replaces a script that reorders the page; touches the Topics view of the core, so a core pull request for Louis's yes",
+   "existsInKit": "none",
+   "candidateCourses": [
+    "apc3-outpatient"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 4 item 24"
+   ],
+   "notes": "starter: a topicOrder field in course.js",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "apc-sbar-practice",
+   "title": "SBAR builder reference page and case drills",
+   "kind": "course-specific",
+   "studentBenefit": "practice of the SBAR communication format for outpatient courses",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; APC reference.js line 10 (section ref-sbar); q15_sbar.js (310 lines, 24 items, 3 select-all); reference.js has no input, select or button, so the page is static",
+   "technicalRisk": "low: content pattern, not an interactive feature",
+   "existsInKit": "none",
+   "candidateCourses": [
+    "apc3-outpatient"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 4 item 25"
+   ],
+   "notes": "starter: a template section and question pattern; every APC course supplies its own cases",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "apc-colored-chart-cases",
+   "title": "Colored reference-chart cases: the question shows the colored schedule page and the student reads the colors and the appendix",
+   "kind": "optional-feature",
+   "studentBenefit": "practice of reading a colored reference table the way it is used in practice",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; APC q14_aafp_chart.js (189 lines, 14 cases); images.json aafp_* (about 840 KB); APC LOG: legends corrected after the colored pages were rendered",
+   "technicalRisk": "low to medium: course-specific data; the kit's source-page-viewer may cover part of it (not compared)",
+   "existsInKit": "partial: source-page-viewer (not compared)",
+   "candidateCourses": [
+    "apc3-outpatient"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 4 item 26"
+   ],
+   "notes": "starter: compare with source-page-viewer before building",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
   }
  ]
 }
