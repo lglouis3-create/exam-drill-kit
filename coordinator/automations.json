@@ -22,8 +22,8 @@
     {
       "name": "Kit update run",
       "kind": "scheduled task trig_01QduqhookGDD8HxANEbLq4w, wakes session 'Kit updater'",
-      "responsibility": "preflight of the kit and every course in COURSES.md; assesses kit changes for each course; under Louis's standing authorization of 2026-11-08 validates and publishes a routine update after an independent review and required checks, and leaves any update with a meaningful decision or unresolved risk at /preview/; DEENT's kit-update previews stay paused (courses.json kitUpdate); step 5 (2026-11-19): usage-limit rule",
-      "schedule": "weekly, Thursday 23:47 America/Chicago (changed from daily on 2026-11-16 at Louis's request)",
+      "responsibility": "preflight of the kit and every course in COURSES.md; assesses kit changes for each course; under Louis's standing authorization of 2026-11-08 validates and publishes a routine update after an independent review and required checks, and leaves any update with a meaningful decision or unresolved risk at /preview/; DEENT's kit-update previews stay paused (courses.json kitUpdate); step 5 added to the stored instructions on 2026-11-20 at Louis's request of 2026-11-19 in the Kit updater session: usage-limit rule",
+      "schedule": "weekly, Thursday 23:47 America/Chicago (changed from daily on 2026-11-16: Louis's request in the Kit updater session)",
       "state": "active",
       "lastRun": "2026-11-27 05:47 UTC: SUCCEEDED (wake delivered); next 2026-12-04 05:47 UTC (read 2026-12-04 from list_triggers)",
       "verified": "yes: runs recorded in the Kit updater session; no update has been published since cad669b of 2026-11-09 (Medicinal-chemistry)"
@@ -35,7 +35,7 @@
       "schedule": "weekly, Thursday 20:31 America/Chicago",
       "state": "active",
       "lastRun": "2026-11-27 02:31 UTC: SUCCEEDED (wake delivered); next 2026-12-04 02:31 UTC (read 2026-12-04 from list_triggers)",
-      "verified": "no: configured, not yet run"
+      "verified": "yes: last run 2026-11-27 02:31 UTC SUCCEEDED (wake delivered), read 2026-12-04 from list_triggers"
     },
     {
       "name": "BDK daily review",
