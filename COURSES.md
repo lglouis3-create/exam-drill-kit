@@ -103,4 +103,4 @@ Mid-course design changes:
   2026-12-04  onboarded by Louis ("Yes onboard"; found by the weekly coordinator run's new-course check): attached to the Kit updater session, registered in `coordinator/courses.json`, covered by the kit-update run; not migrated, edited or published by the kit sessions. Kit pin differences alone trigger no preview (`review/standing-autonomy-2026-11-08.md`).
 Proposals declined: none recorded.
 Exam outcomes: none recorded in the repo.
-Louis's notes: asks open: whether the course has an exam after 2026-11-23; how it relates to the BDK entry (same course code, PHAR 4232).
+Louis's notes: 2026-12-04: no exam after 2026-11-23, the course is over; ignore the relation to the BDK entry (same course code, PHAR 4232); BDK is all the drugs to know for any course, foundational.
