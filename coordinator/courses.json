@@ -318,21 +318,21 @@
       "name": "APC III: Outpatient Written Exam drill",
       "term": "Fall 2026",
       "repo": "lglouis3-create/APC",
-      "site": null,
+      "site": "https://lglouis3-create.github.io/APC/",
       "pagesBranch": "main",
       "siteKind": "kit",
       "courseFile": "src/course.js",
       "kit": {
         "core": "64302e2ff0831c225b8fcf576cc3ef60f03a001b"
       },
-      "siteNote": "The site address is not recorded in the repository's files and github.io was not reachable from the run (curl returned no answer, 2026-12-04), so the site is not verified. Not attached to the Kit updater session; read through a public shallow clone only.",
+      "siteNote": "Address from GitHub Pages' naming rule for this repository, not fetched: github.io did not answer from the run (2026-12-04). Pages deploys of main concluded success (b11ec55, 2026-11-23 18:13 UTC, 'pages build and deployment'). Attached to the Kit updater session with push access on 2026-12-04 at Louis's request.",
       "newCourse": {
         "found": "2026-12-04",
-        "status": "needs Louis's decision on onboarding",
-        "what": "Registered by the weekly coordinator run's new-course check, recording only. Not attached, edited, migrated or published. Decisions for Louis: attach it to the Kit updater session, whether the nightly (now weekly) kit-update run covers it, which kit features fit it. It shares the course code PHAR 4232 with BDK (COURSES.md calls BDK 'APC III' too), so how the two relate is also his to say."
+        "status": "onboarded 2026-12-04 (Louis: \"Yes onboard\")",
+        "what": "Attached to the Kit updater session (push access), cloned read-only for checks, COURSES.md entry added, covered by the kit-update run from its next run. src is byte-identical to the kit's core at 8e66c7b (the kit commit 64302e2 pin has no core change since). No migration needed: it is already a kit course. Open for Louis: whether the course has an exam after Mon 2026-11-23, and how it relates to BDK (same code PHAR 4232)."
       },
       "schedule": {
-        "uncertain": "read from the repository's src/course.js exams; whether the repository's page is published is not checked",
+        "uncertain": "read from the repository's src/course.js exams; whether the course has any exam after 2026-11-23 is not recorded",
         "exams": [
           {
             "id": "exam1",
