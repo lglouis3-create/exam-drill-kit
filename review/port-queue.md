@@ -72,7 +72,7 @@ with a plain summary for Louis, not by the nightly porter: several exams on one 
 the next exam by date, with multi-day quizzes (BDK, Intro to Pharmacology); true/false,
 fill-in and typed-recall item types; questions placed by their own `lecture`; a paper for
 pools with `marks:null` (it crashes today); select-all with more than 10 options; a
-converter hook for an older saved-progress format; a generator step in the build; course
+converter hook for an older saved-progress format; tidying a professor's quoted words in question fields and course pages (Intro-Pharmacology `tidyQuoted`, `tidyHtml`); a generator step in the build; course
 files kept beside the page and saved offline; the exam result kept after a reload, with
 past attempts; and four check fixes (the scheduler test's skill names, ids with an
 apostrophe, `test.js` under `fsrs`, a browser-test crash on large banks).
