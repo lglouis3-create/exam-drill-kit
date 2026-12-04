@@ -352,34 +352,14 @@
    "notes": "owner: the DEENT session (session_01LVkWFEkUuDubJgsfxiNBhr)"
   },
   {
-   "id": "deent-schedule-record-stale",
-   "title": "DEENT's schedule record lacks the exams its site lists (exam2, exam3, exam4)",
-   "sourceRepo": "lglouis3-create/DEENT",
-   "sourceCommit": "551caf4",
-   "kind": "course-specific",
-   "severity": "normal",
-   "studentBenefit": "the coordinator's exam-week rules and the kit-update run's exam-day hold read the true dates (DEENT's Exam 4 is Mon 2026-12-07 per its CLAUDE.md)",
-   "evidence": "node coordinator/coord.js published --course deent, 2026-12-04, at 551caf4 (the deployed commit): 'the site lists exam \"exam2\", which the schedule does not map to any exam' (same for exam3 and exam4) and 'the site opens on exam \"exam4\", which is not a published exam in the schedule'; the same check reports NOT RUN for the course file reading ('the file uses require ...; the COURSE literal holds code')",
-   "technicalRisk": "low: courses.json record only; dates to come from DEENT's course.js and Louis, not inferred",
-   "existsInKit": "coordinator/courses.json deent schedule",
-   "candidateCourses": [
-    "deent"
-   ],
-   "status": "discovered",
-   "prs": [],
-   "relatedQueueItems": [],
-   "decision": "none yet; the plan still shows 'Final Exam in 3.6 days' from the existing record",
-   "notes": "found by the 2026-12-04 weekly coordinator run; not fixed in this pull request because the exam dates, times and release statuses need a read of DEENT's course.js and Louis's confirmation (only facts already public or given by Louis go in courses.json)"
-  },
-  {
    "id": "coord-test-live-deent-and-lastseen",
    "title": "coord_test.js reads the real DEENT course.js (its live content breaks a check), and the offline-dashboard tests assume state.json lastSeen is empty, which RUN.md step 4 says to fill",
    "sourceRepo": "lglouis3-create/exam-drill-kit",
-   "sourceCommit": "64302e2",
+   "sourceCommit": "8e66c7b",
    "kind": "core-change",
    "severity": "normal",
    "studentBenefit": "none directly; keeps the 'Coordinator records and logic' required job meaningful and the run procedure consistent with its own tests",
-   "evidence": "2026-12-04: node coordinator/coord_test.js on origin/main 64302e2 gives 1 FAIL of 286, 'the real DEENT course.js, read without running it: only released exams on the site' (DEENT's course.js now uses require and lists exam2-exam4, which courses.json does not map); with the output of 'coord.js lastseen' committed into state.json lastSeen as RUN.md step 4 says, 4 further checks fail (the offline dashboard then shows the committed reads instead of 'not checked'), so this run did not commit lastSeen",
+   "evidence": "2026-12-04: node coordinator/coord_test.js on origin/main 64302e2 gave 1 FAIL of 286 (still failing after #104, 8e66c7b: DEENT's course.js holds code the reader refuses, recorded as waiting for Louis), 'the real DEENT course.js, read without running it: only released exams on the site' (DEENT's course.js now uses require and lists exam2-exam4, which courses.json does not map); with the output of 'coord.js lastseen' committed into state.json lastSeen as RUN.md step 4 says, 4 further checks fail (the offline dashboard then shows the committed reads instead of 'not checked'), so this run did not commit lastSeen",
    "technicalRisk": "low: test and record changes only; a test that reads another repository's current file fails whenever that file changes",
    "existsInKit": "coordinator/coord_test.js, coordinator/RUN.md step 4",
    "candidateCourses": [],
