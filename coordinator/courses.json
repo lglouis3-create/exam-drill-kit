@@ -311,6 +311,43 @@
       },
       "inDevelopment": [],
       "override": null
+    },
+    {
+      "id": "apc3-outpatient",
+      "code": "PHAR 4232",
+      "name": "APC III: Outpatient Written Exam drill",
+      "term": "Fall 2026",
+      "repo": "lglouis3-create/APC",
+      "site": null,
+      "pagesBranch": "main",
+      "siteKind": "kit",
+      "courseFile": "src/course.js",
+      "kit": {
+        "core": "64302e2ff0831c225b8fcf576cc3ef60f03a001b"
+      },
+      "siteNote": "The site address is not recorded in the repository's files and github.io was not reachable from the run (curl returned no answer, 2026-12-04), so the site is not verified. Not attached to the Kit updater session; read through a public shallow clone only.",
+      "newCourse": {
+        "found": "2026-12-04",
+        "status": "needs Louis's decision on onboarding",
+        "what": "Registered by the weekly coordinator run's new-course check, recording only. Not attached, edited, migrated or published. Decisions for Louis: attach it to the Kit updater session, whether the nightly (now weekly) kit-update run covers it, which kit features fit it. It shares the course code PHAR 4232 with BDK (COURSES.md calls BDK 'APC III' too), so how the two relate is also his to say."
+      },
+      "schedule": {
+        "uncertain": "read from the repository's src/course.js exams; whether the repository's page is published is not checked",
+        "exams": [
+          {
+            "id": "exam1",
+            "name": "Outpatient Written Exam",
+            "date": "2026-11-23",
+            "start": "13:00",
+            "minutes": 50,
+            "siteId": "exam1",
+            "status": "published",
+            "source": "APC src/course.js exams (b11ec55, read 2026-12-04): 30 questions, 15 Dr. Parsons and 15 Dr. Lahoud; the 'status' value is not verified"
+          }
+        ]
+      },
+      "inDevelopment": [],
+      "override": null
     }
   ]
 }
