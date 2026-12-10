@@ -63,17 +63,18 @@ this table are from c2f87ae; the plan cites BDK at 05c36c3. `field-colours`
 | 20 | short-answer page and graphs drill | Intro to Pharmacology `app.js` 2308-2351, 3518-3580 | 2026-11-02 11:00 CT | pending |
 | 21 | flags, one-page layout, keyboard shortcuts, strict exam mode | Intro to Pharmacology; BDK | 2026-11-02 11:00 CT | pending |
 | 22 | field-colours (the fields a course names as hardest coloured; the field a question asked shaded after the answer) | BDK at `05c36c3`: `assets/app.js` 903-934 (`ROW_KEY`, `ASKED_ROW`, the `asked` class, `kindClass`), the `k-cat`/`k-ind` classes in the list and Compare (for example 2598 and 2325), and `assets/style.css` 367-383; from `bf91dc0` | — | done (part 1: the headings; the after-answer card and its shading not ported, see FEATURES.md) |
-| 23 | drug-list-tab v2: per-fact outcomes kept in each profile's progress (`drug-list-persistent-outcomes`; a `DB.drugs` part keyed `drugId:field`; recognition or recall, outcome and self-rating, no typed text; a fact-to-question map so an answer on a fact with a bank question is counted once, on that question) | DEENT at `main` `b747e49`, read-only: `src/druglist_ui.js` 98-99 and 415-428 (this visit's ratings, `{key: 'drug:field', form, rating}`), 117-118 (Forgot, Partly, Knew); `src/drugfacts.js` 38-40 (fields and the question-to-fact map) and 128-142 (`status()`); `src/druglist_data.js` 120 onward (the card ids) | — | pending (develop and test only; merge and any course switching it on wait for Louis) |
+| 23 | drug-list-tab v2: per-fact outcomes kept in each profile's progress (`drug-list-persistent-outcomes`; a `DB.drugs` part keyed `drugId:field`; recognition or recall, outcome and self-rating, no typed text; a fact-to-question map so an answer on a fact with a bank question is counted once, on that question) | DEENT at `main` `b747e49`, read-only: `src/druglist_ui.js` 98-99 and 415-428 (this visit's ratings, `{key: 'drug:field', form, rating}`), 117-118 (Forgot, Partly, Knew); `src/drugfacts.js` 38-40 (fields and the question-to-fact map) and 128-142 (`status()`); `src/druglist_data.js` 120 onward (the card ids) | — | done (kit pull request #92, merged 2026-11-09 on Louis's "fix and then approve it"; off by default, and switching it on for a course waits for his yes) |
 
 ## Core changes found by the assessments (not nightly)
 
 These change the engine itself, so they are done in a kit session, one pull request each
 with a plain summary for Louis, not by the nightly porter: several exams on one site and
-the next exam by date, with multi-day quizzes (BDK, Intro to Pharmacology); true/false,
-fill-in and typed-recall item types; questions placed by their own `lecture`; a paper for
-pools with `marks:null` (it crashes today); select-all with more than 10 options; a
+the next exam by date, with multi-day quizzes (BDK, Intro to Pharmacology); true/false
+and typed-recall item types (fill in the blank is done: kit #97, 2026-11-09); questions placed by their own `lecture`; select-all with more than 10 options; a
 converter hook for an older saved-progress format; tidying a professor's quoted words in question fields and course pages (Intro-Pharmacology `tidyQuoted`, `tidyHtml`); a generator step in the build; course
 files kept beside the page and saved offline; the exam result kept after a reload, with
 past attempts; and four check fixes (the scheduler test's skill names, ids with an
-apostrophe, `test.js` under `fsrs`, a browser-test crash on large banks).
+apostrophe, `test.js` under `fsrs`, a browser-test crash on large banks). Done and taken off
+this list on 2026-12-10: fill in the blank (kit #97, 2026-11-09) and a paper for pools with
+`marks:null` (`core/nullexam.js`, 2026-11-01; CHANGELOG.md 2026-11-01).
 
