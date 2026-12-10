@@ -76,9 +76,12 @@ notices", and trial a feature switched on, compared with before) set these rules
   Kit update run (its own rules, `skill/SKILL.md` Mode 7) may build a course's `/preview/` with
   the module on, run the course's checks, compare the preview with the live page by the
   evaluation plan, and log the result. The coordinator does none of this.
-- **Decision.** A clear pass with no risk may be published as a routine update only where
-  `review/standing-autonomy-2026-11-08.md` allows it; a feature that changes how a student studies
-  is a meaningful decision, so it stays at `/preview/` and Louis is asked, with the comparison.
+- **Decision.** A clear pass with no risk may be published as a routine update where
+  `review/standing-autonomy-2026-11-08.md` and Louis's working rules of 2026-12-10
+  (`review/standing-autonomy-2026-12-10.md`) allow it: a kit feature that fits the course's
+  material and exam style is turned on and reported in the weekly summary. A feature that saves
+  new data in the browser, changes course content or removes a feature stays at `/preview/`
+  and Louis is asked, with the comparison and its pros and cons.
   When the evaluation cannot decide (no measure, a tie, or a mixed result), Louis is asked.
 - **Kit only for the run itself.** The coordinator opens nothing in a course repository.
 - **Not prepared by a run:** a core change, a change to progress storage, import, recovery or

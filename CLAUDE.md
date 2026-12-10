@@ -155,8 +155,10 @@ change to the design, a policy or an approval rule.
   "Kit updater") was created on 2026-11-30 at Louis's request. A run records improvements,
   registers a new course repository, and queues every reusable feature it notices
   as a port-queue entry, upgrades included (`coordinator/RUN.md` step 3, Louis 2026-12-02); no
-  automatic retrospectives, no course-repository changes by the coordinator, nothing switched on
-  in a live course without the Kit update run's preview comparison and Louis's decision.
+  automatic retrospectives, and no course-repository changes by the coordinator. A feature is
+  switched on in a live course only after the Kit update run's preview comparison: a fitting
+  feature on its own and reported weekly, and one that saves new browser data, changes content
+  or removes a feature with Louis's decision (his working rules, 2026-12-10).
 - **Kit-update previews paused for DEENT** (Louis, 2026-11-06; `coordinator/courses.json`
   `kitUpdate`, `node coordinator/coord.js kitupdate`): the nightly run keeps DEENT's
   read-only checks and reports the pause; its working branch and preview stay untouched.
