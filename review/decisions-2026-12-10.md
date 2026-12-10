@@ -2,7 +2,9 @@
 
 The channel put every waiting approval on one decision sheet (A1 to C4) on 2026-12-10, with a
 suggested answer for each. Louis approved the suggested list, with the note on A1 recorded
-in `review/standing-autonomy-2026-12-10.md` §1. Each approved pull request merges only after
+in his own words ("For A1: My only thing is the every feature stays off, the purpose of the
+exam drill is to evaluate the course material [...]"; the rule it sets is proposed in
+`review/standing-autonomy-2026-12-10.md`). Each approved pull request merges only after
 an independent review and green checks, and only while it is what the sheet described.
 
 | Code | Decision | Louis's answer | Pull requests |
@@ -20,8 +22,8 @@ an independent review and green checks, and only while it is what the sheet desc
 ## A1: storage approved
 
 Each feature below may keep what it names in the browser, once it is finished, reviewed and
-its checks pass. Turning one on in a course still saves new data there, so that first
-switch-on asks him (`review/standing-autonomy-2026-12-10.md` §2).
+its checks pass. Turning one on in a course still saves new data there, so the first
+switch-on in each course asks him.
 
 | Feature | What it keeps | Where it waits |
 |---|---|---|
