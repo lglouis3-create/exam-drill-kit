@@ -368,6 +368,25 @@
    "relatedQueueItems": [],
    "decision": "none yet; for the main kit session (owner of coordinator/ and .github/) and Louis's yes before any change",
    "notes": "found by the 2026-12-04 weekly coordinator run; the Kit checks job 'Coordinator records and logic' runs this test on every pull request, so check its conclusion on this pull request's head against main's"
+  },
+  {
+   "id": "pk-layout-more-menu",
+   "title": "Tab bar with a More menu, folded detail and cleaned source lines (built in Basic-Pharmacokinetics-)",
+   "sourceRepo": "lglouis3-create/Basic-Pharmacokinetics-",
+   "sourceCommit": "4fc78e3",
+   "kind": "optional-feature",
+   "studentBenefit": "five tabs in the bar and the other eight under More, each with a line saying what it holds; exam details, tab help and the textbook list folded until opened; source lines name the module's slides, the slide and the lecture day instead of file names, transcript codes and question ids; long Guides and Tell apart paragraphs one sentence per line",
+   "evidence": "built 2026-12-10 on Louis's request to carry DEENT's structure and presentation over to the PK drill; layout_test.py in Chromium at 390 and 1280 px (strip fits at 375, 360 and 320 px; strip buttons at least 44 by 44 px at 390, 375, 360 and 320 px; no file name or transcript code left on any tab with every fold open); WebKit and the Safari app NOT RUN; no learning-outcome evidence",
+   "technicalRisk": "low: src/layout.js is appended after views.js and wraps show(); the source-line cleaner rewrites text nodes on screen only and skips notes, inputs and code; it adds one stored setting (NS + ':proseLayout')",
+   "existsInKit": "no: the closest entry is deent-information-load (discovered, not evaluated)",
+   "candidateCourses": [
+    "pharmacokinetics"
+   ],
+   "status": "discovered",
+   "prs": [],
+   "relatedQueueItems": [],
+   "decision": null,
+   "notes": "course-built ahead of the kit (Basic-Pharmacokinetics- src/layout.js, src/layout_test.py; commits 4fc78e3 and the fixes after it); the central kit session's migration of this course carries it or replaces it with a kit module; related: deent-information-load"
   }
  ]
 }
