@@ -307,7 +307,7 @@
     "improvements bdk-study-features part 3"
    ],
    "decision": "Louis, 2026-11-09 (\"Whatever you recommend is the best\", answering the central session's recommendation): develop and test as drug-list-tab v2, off by default; the pull request goes to him before any merge or any course switches it on (handled as #81; not a decision 10 merge); port-queue item 23, porter policy section 1; merged 2026-11-09 on Louis's \"fix and then approve it\" after the fix and independent reviews; switching it on for a course needs his separate yes; the Import comparison of per-fact ratings (D2) is a separate core proposal",
-   "notes": "owner: the kit feature porter; keyed by a proposed fact id drugId:field, built from the stable drug ids in DEENT src/druglist_data.js; records outcome, recognition or recall, and self-rating, no raw text; DEENT's Phase 1 (no new storage) proceeds in DEENT under Louis's instruction there; merged 2026-11-09 as drug-list-tab v2 (kit pull request #92, 299da7b), off by default: no course switches it on yet Status corrected 2026-12-10: adopted in the kit (merged #92, 2026-11-09); no course switches it on yet."
+   "notes": "owner: the kit feature porter; keyed by a proposed fact id drugId:field, built from the stable drug ids in DEENT src/druglist_data.js; records outcome, recognition or recall, and self-rating, no raw text; DEENT's Phase 1 (no new storage) proceeds in DEENT under Louis's instruction there; merged 2026-11-09 as drug-list-tab v2 (kit pull request #92, 299da7b), off by default: no course switches it on yet. Status corrected 2026-12-10: adopted in the kit (merged #92, 2026-11-09); no course switches it on yet."
   },
   {
    "id": "blank-item-type",
@@ -330,7 +330,7 @@
     "port-queue \"Core changes found by the assessments (not nightly)\": true/false, fill-in and typed-recall item types"
    ],
    "decision": "kit part merged under decision 10 after three independent reviews and 24 of 24 final-head jobs; Louis chose strict spelling on 2026-11-09; switching it on for DEENT (a kit update, typed:true and blanks:n, and the blank items) needs his approval in the DEENT session, and typed:true also draws matching items on papers",
-   "notes": "owner: the central kit session; strict grading by default (normalized text), a one-edit near miss shown as a spelling note and counted right only with the course option blank.typo; Exam 2 is Mon 2026-11-16 Status corrected 2026-12-10: merged 2026-11-09 as kit pull request #97 (core item type, in DEENT's pin 64302e2); the near-miss note followed in #101."
+   "notes": "owner: the central kit session; strict grading by default (normalized text), a one-edit near miss shown as a spelling note and counted right only with the course option blank.typo; Exam 2 is Mon 2026-11-16. Status corrected 2026-12-10: merged 2026-11-09 as kit pull request #97 (core item type, in DEENT's pin 64302e2); the near-miss note followed in #101."
   },
   {
    "id": "deent-exam-difficulty",
