@@ -135,8 +135,8 @@ full text. In short:
   course's `reviews/LOG.md`. Scheduled runs follow the same rule.
 - **Asks Louis first:** anything that saves new data in the browser or could lose saved
   progress (also the first switch-on in a course of a feature whose storage he approved:
-  that ask tells and shows him, in plain, easy-to-read words, what it will do for the site
-  and how it helps him study); any change to questions, answers or course content, and removing a feature or
+  that ask tells and shows him, in plain, easy-to-read words, what it will do for the
+  site and how it helps him study, with an example on `/preview/`); any change to questions, answers or course content, and removing a feature or
   redesigning a whole site, each shown as an example on `/preview/` with its pros and
   cons; any change to a course's live site in the 3 days before one of its exams. Also:
   progress storage, import and recovery, scheduling behaviour, course migrations, building

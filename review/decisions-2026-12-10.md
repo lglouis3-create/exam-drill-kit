@@ -4,7 +4,7 @@ The channel put every waiting approval on one decision sheet (A1 to C4) on 2026-
 suggested answer for each. Louis approved the suggested list, with the note on A1 recorded
 in his own words ("For A1: My only thing is the every feature stays off, the purpose of the
 exam drill is to evaluate the course material [...]"; the rule it sets is proposed in
-`review/standing-autonomy-2026-12-10.md`, pull request #113, which waits for his yes). Each approved pull request merges only after
+`review/standing-autonomy-2026-12-10.md`, pull request #113, merged on his yes of 2026-12-10). Each approved pull request merges only after
 an independent review and green checks, and only while it is what the sheet described.
 Merged on 2026-12-10 this way: #23, #30, #49, #56, #103 and #107.
 
@@ -24,8 +24,8 @@ Merged on 2026-12-10 this way: #23, #30, #49, #56, #103 and #107.
 
 Each feature below may keep what it names in the browser, once it is finished, reviewed and
 its checks pass. Turning one on in a course still saves new data there, so the first
-switch-on in each course asks him; that ask shows him, in plain words, what it will do for
-the site (his answer of 2026-12-10, `review/standing-autonomy-2026-12-10.md` §4).
+switch-on in each course asks him; that ask tells and shows him, in plain words, what it
+will do for the site and how it helps him study, with a `/preview/` example (his answer of 2026-12-10, `review/standing-autonomy-2026-12-10.md` §4).
 
 | Feature | What it keeps | Where it waits |
 |---|---|---|
@@ -47,13 +47,13 @@ the site (his answer of 2026-12-10, `review/standing-autonomy-2026-12-10.md` §4
 
 Worksheet ink (draft #17) is not in this approval; it waits on C4.
 
-## Held
+## Held, and the storage report
 
 - **C3, the report (#66):** held at first, because the sheet described it as recommending
   a compressed record, while its document at head `0ff37ee` recommends keeping today's full
   copy and adopting no compression until phone timings exist. Louis was told, and on
-  2026-12-10 answered "Do whatever you feel is best": it is added as a record only, with
-  its title corrected. No storage change comes from it.
+  2026-12-10 answered "Do whatever you feel is best": it was merged as a record only on
+  2026-12-10, with its title corrected. No storage change comes from it.
 - **C2, the exam-paper fix (#53):** approved, but not merged. Bringing it up to date with
   `main` conflicts in `core/shell.html` and `core/views.js` (and in `CHANGELOG.md` and
   `core/run_checks.sh`) with the later change that parks
