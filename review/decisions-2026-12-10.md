@@ -4,8 +4,9 @@ The channel put every waiting approval on one decision sheet (A1 to C4) on 2026-
 suggested answer for each. Louis approved the suggested list, with the note on A1 recorded
 in his own words ("For A1: My only thing is the every feature stays off, the purpose of the
 exam drill is to evaluate the course material [...]"; the rule it sets is proposed in
-`review/standing-autonomy-2026-12-10.md`). Each approved pull request merges only after
+`review/standing-autonomy-2026-12-10.md`, pull request #113, which waits for his yes). Each approved pull request merges only after
 an independent review and green checks, and only while it is what the sheet described.
+Merged on 2026-12-10 this way: #23, #30, #49, #56, #103 and #107.
 
 | Code | Decision | Louis's answer | Pull requests |
 |---|---|---|---|
@@ -51,7 +52,8 @@ Worksheet ink (draft #17) is not in this approval; it waits on C4.
   compressed record; its document at head `0ff37ee` recommends keeping today's full copy
   and adopting no compression until phone timings exist. Louis is told before it merges.
 - **C2, the exam-paper fix (#53):** approved, but not merged. Bringing it up to date with
-  `main` conflicts in `core/shell.html` and `core/views.js` with the later change that parks
+  `main` conflicts in `core/shell.html` and `core/views.js` (and in `CHANGELOG.md` and
+  `core/run_checks.sh`) with the later change that parks
   a running paper per profile (`parkSession`, `resumeSession`, `EX.owner`, from `eaebd56`).
   Both change what happens to a paper on a profile switch, so the update is a redesign of
   that interplay, not a mechanical merge. It needs a rework, its checks and an independent
