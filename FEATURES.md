@@ -32,7 +32,9 @@ How the fields were filled:
   into `features/<name>/` (the build reads it since 2026-11-01; `features/README.md`).
   For a feature not yet ported, the line is the name it will have.
 - Courses: MC = Medicinal-chemistry (PHAR 4342), PK = Basic-Pharmacokinetics-
-  (PHAR 4221), PH = Intro-Pharmacology- (PHAR 4344), BDK = BDK (PHAR 4232).
+  (PHAR 4221), PH = Intro-Pharmacology- (PHAR 4344), BDK = BDK (PHAR 4232),
+  DEENT = DEENT (PHAR 4346; its features added by the retro of 2026-12-10 from `main`
+  `a9158c3`, each in a course file `src/<name>_ui.js` with its first commit named).
 
 Parts moved to the shared core rather than catalogued here (see
 `review/proposed-core.md`): course manifest, storage and profiles, scheduler and concept
@@ -53,9 +55,10 @@ Do not use when: the drill serves one exam only (MC's final drill).
 Enable: course.js → features.exam-groups = { version: 'v1' }
 Versions:
   v1  2026-10-05  from PH (`bffda5c`, `exGroup()`)   best for: multi-exam courses with per-exam pages   weaker at: not evaluated   current/
+  v2-deent  2026-11-14  from DEENT (`b7fb866` `examfold_ui.js`: Guides, Tell apart and Reference in one folder per exam, then per professor)   best for: a kit-core course with several exams   weaker at: not evaluated   course copy (`examfold_test.js`, `examswitch_test.js`)
 Evidence: none recorded.
-Used by: PH (v1)
-Known issues: adding an exam needs three page files and a `PAGE_BY_EXAM` entry (`share/FEATURES.md`).
+Used by: PH (v1), DEENT (v2-deent, its own copy)
+Known issues: adding an exam needs three page files and a `PAGE_BY_EXAM` entry (`share/FEATURES.md`). DEENT's v2-deent stores the exam shown and the folders open in `localStorage`.
 Test: none specific; `exam1-drill/src/test.js` checks anchors.
 
 ## focus-switch
@@ -122,16 +125,16 @@ Known issues: its run-time style made `sheets_test.py` mark the worksheet PDFs s
 Test: `src/modcolor_test.py` (PK).
 
 ## field-colours
-Does: colours chosen table fields (Category teal, Indications pink) and shades the field a question asks about.
+Does: colours the headings of the fields a course names as hardest (BDK: Pharmacologic category teal, Common indications pink) as text colour, in the panes of feature tabs: drug-list-tab's column headings now, and any element a later module marks `data-field="<field>"` in its pane (compare-tab's row headers, port queue item 12, once built). Display only; stores nothing.
 Use when: a fact table has fields the student finds hardest (BDK: category and indication "are the hardest of the basic info", 2026-10-22).
 Do not use when: the colour would mark the answer.
-Enable: course.js → features.field-colours = { version: 'v1', fields: [...] }
+Enable: course.js → features['field-colours'] = { version: 'v1', fields: [['category', '#0f766e', '#5eead4'], ['indication', '#a21caf', '#f0abfc']] } ([field, light colour, dark colour]; these are the defaults, BDK's), with drug-list-tab (or another module that marks its headings) on
 Versions:
-  v1  2026-10-22  from BDK (`bf91dc0`)   best for: drug-list tables   weaker at: not evaluated   current/
+  v1  2026-10-22  from BDK (`bf91dc0`)   best for: drug-list tables   weaker at: not evaluated   current/ (ported 2026-11-08 from BDK `05c36c3` `assets/style.css` 367-383 and `assets/app.js` 2598: the colours and the coloured list headings)
 Evidence: Louis's request (BDK notes §4).
-Used by: BDK (v1)
-Known issues: none recorded. Shares its purpose with module-colours; a later upgrade could merge them.
-Test: none specific.
+Used by: BDK (v1, its own copy); the kit module: none yet.
+Known issues: Shares its purpose with module-colours; a later upgrade could merge them. Themes: the kit core's page is light only (`core/shell.html` has no dark rule), so the dark colours apply only under the theme module's dark theme (kit #20, not merged: `:root[data-theme="dark"]`, and Match device on a dark device when the theme module is on); BDK's rule for a dark device (`style.css` line 370) is not ported, since on the core's light page it would put light text on a light background. Contrast, measured on 2026-11-08 by the test on the heading's own background (the headings are 12 px, weight 700, so 4.5:1 is needed): light, on `#F2F4F7` (the core's `--surface`), `#0f766e` 4.97:1 and `#a21caf` 5.74:1; dark, with the theme module of kit #20 (branch `port/theme` at `b4af772`) on `#10161D`, `#5eead4` 12.30:1 and `#f0abfc` 10.34:1. Not ported: the after-answer drug card's field colours and the `.asked` shading of the field a question asked (BDK `assets/app.js` `ROW_KEY` 903, `rowCard` 904-918, `kindClass` 934, `ASKED_ROW` 899-902; `style.css` 374-381, and the `.drug dt` parts of 372-373) and the field labels in question prompts (`style.css` 372-373, whose `th.k-cat` and `th.k-ind` parts are ported; their `.drug dt.k-cat`, `.drug dt.k-ind`, `.term-label .k-cat` and `.term-label .k-ind` parts are left out); they wait for a kit view that shows a question's drug fields. No field card is built.
+Test: `features/field-colours/current/test.js` (on BDK's 26 pages with drug-list-tab on, at 390 px and 820 px; contrast measured with the WCAG 2 formula; options; drug-list-tab off; the theme module's dark theme when that module is in the course; four build-step refusals).
 
 ## exam-countdown
 Does: shows the next exam or quiz by calendar days ("today", "in progress", "over"); BDK's version picks the lab day for lab-week quizzes.
@@ -182,8 +185,9 @@ Enable: course.js → features.most-likely-stars = { version: 'v2' }
 Versions:
   v1  2026-10-22  from PH (`449aa57`, `core:true`, `coreBtn()`)   best for: one professor's quiz format   weaker at: not evaluated   archive/v1/
   v2  2026-10-26  from PK (`f4710c3` fixed paper; `22bfe50` 2026-10-27 concept/calculation split)   best for: mixed concept and calculation exams   weaker at: not evaluated   current/
+  v3-deent  2026-11-08  from DEENT (`0281922` `likely_ui.js`; stars in Guides, Tell apart and Reference `4caff86` 2026-11-15 `likely_marks_ui.js`)   best for: stars carried into the reading tabs   weaker at: not evaluated   course copy (`likely_marks_test.js`, `likely_check.js`)
 Evidence: Louis asked for the stars and the split (PK notes §4).
-Used by: PH (v1), PK (v2)
+Used by: PH (v1), PK (v2), DEENT (v3-deent, its own copy)
 Known issues: separate code in PH `app.js` and PK `views.js`.
 Test: none specific.
 
@@ -278,16 +282,16 @@ Test: `tests/data.js` (BDK); scheduler-specific assertions not checked.
 ## Comparison and confusables
 
 ## compare-tab
-Does: 2 to 5 items side by side with differences in bold; tracks which items the student mixes up and uses those as wrong choices; feedback names "What you picked" and "What you missed".
+Does: 2 to 5 drugs side by side, one row per field (Drug class, Brand, Rx / OTC / schedule, Indications, Key side effects, US boxed warnings, Other notes, Activity against), each item marked shared (gray: every drug has it) or different (bold), a row the same for all marked "same", and Only differences; drugs chosen by page (a table picker), by Whole class chips or one at a time (the sixth drops the oldest); with drug-list-tab on, its detail row offers "Compare the N drugs in this class". Choices last for the visit only; nothing is stored. In BDK it also tracks which drugs the student mixes up and names "What you picked" and "What you missed" in feedback (not ported, below).
 Use when: the material has look-alike items (BDK drugs).
 Do not use when: items share no common fields.
-Enable: course.js → features.compare-tab = { version: 'v1' }
+Enable: course.js → features['compare-tab'] = { version: 'v1' }, with the tables in a data file listed in `files` (`const DRUG_TABLES = [...]`, the shape drug-list-tab reads); the options `rows`, `sectionLabels`, `ownField`, `seeAbove`, `classField`, `classSkip`, `labelField`, `brandField`, `max` and `defaultTable` default to BDK's (`module.json`)
 Versions:
-  v1  2026-10-22  from BDK (`0fab858`; feedback `577d5b6` 2026-10-28)   best for: drug tables   weaker at: not evaluated   current/
+  v1  2026-10-22  from BDK (`0fab858`; feedback `577d5b6` 2026-10-28)   best for: drug tables   weaker at: not evaluated   current/ (ported 2026-11-08 from BDK `05c36c3` `assets/app.js` `viewCompare` 2301-2374, `COMPARE_ROWS` 2290-2293, `factList` 2294-2299, `classmates` 879, `d.short` 297-299, `splitDepth0` 108-120, the Drug list's button 2611, and `assets/style.css` 90, 106, 310-323)
 Evidence: Louis's request (BDK notes §1).
-Used by: BDK (v1)
-Known issues: none open.
-Test: `tests/ui.js` (BDK).
+Used by: BDK (v1, its own copy); the kit module: none yet.
+Known issues: Adapted: BDK builds each drug's lists from its flashcards (`assets/app.js` 283-347), which split each field into items and reword them (abbreviations spelled out, first letters capitalised); the kit's data has no cards, so each row's list comes from the table's fields: Drug class and Brand as one item, Rx / OTC / schedule, Indications and Activity against split at ", ", Key side effects at "; " then ", ", US boxed warnings and Other notes at "; ", all at parentheses' depth 0 (BDK's `splitDepth0`), the essential-knowledge sections split and resolved as drug-list-tab does ("See above"; a section qualified with another drug of the page). Measured by the test against BDK's own lists for the 300 drugs: the same number of items for every drug in Drug class, Brand, Key side effects, US boxed warnings, Other notes and Activity against, for 296 in Rx / OTC / schedule and 292 in Indications (12 drugs differ in at least one row: where the list prints two items with no separator, such as "Elevated IOP Ocular redness" (page 2) or "PO: HTN IV: hypertensive crisis" (page 6), the kit has one item and BDK two); the same items, letter for letter, for 277, 300, 228, 99, 6, 186, 170 and 284 drugs (in that row order; 278, 300, 228, 145, 272, 269, 239 and 289 but for case). Items are compared without case and with spaces collapsed, each shown in its own words: the list writes one fact as "Asthma" for budesonide and "asthma" for montelukast (page 9), where BDK's cards write both alike. Against BDK's own marking (letter for letter, on its lists), over all 1738 pairs of drugs on one page (10781 rows shown), every row is marked "same" exactly where BDK marks it, and 10772 rows give each drug as many shared items as BDK does; over all 44850 pairs of the 300 drugs, "same" agrees in all 290386 rows and the shared-item counts in 290363. The 9 same-page rows that differ: the list prints two items with no separator (page 2's "Elevated IOP Ocular redness" against "Elevated IOP", 3 rows; page 8's "OTC: various omega-3 formulations Rx: Lovaza & Vascepa", 1); an item with commas inside it (page 27's "Advanced bladder, ovarian, and testicular cancer; various cancers", split by the kit at its commas, 2); a stray ";" in the list (page 27's "bone marrow suppression;", 1); BDK's cards put a route before each item ("IV: Hospital-acquired pneumonia (HAP)", page 12, where the list prints "IV: SSTI, HAP, ..." and the kit shares HAP with a drug without the route, 1); and BDK's cards write one fact in two capitalisations ("HIV Infection", "HIV infection", page 13), which BDK marks different and the kit marks shared (1). Across pages the cards also spell one fact two ways ("Community acquired", "Community-acquired pneumonia (CAP)", pages 10 and 11), where the kit, reading the list's "CAP", shares it. Gray and bold mean shared and different among the kit's items, as worded in the list. The tab opens on the option `defaultTable` or the first table; BDK opens on its next quiz's first page (`currentQuiz`, a date rule). Opening Compare with drugs (the Drug list's button) moves the page picker to their page; BDK's `go('compare', refs)` (`assets/app.js` 1250, 2304-2306) keeps the picker on its saved page. Column headings name the drug's table by its short name (BDK `pageName`, "p25 · Pain/Heme/Onc 1"). Row headings carry `data-field`, which field-colours colours (BDK `th.k-cat`, `th.k-ind`, line 2325). Not ported: the "Learn these N drugs together" button (starts Learn, which records answers: part 2, with learn-mode); "Drugs you have mixed up" (reads `PROGRESS.confusions`, stored: part 3); remembering the picked page and Only differences across visits (BDK `store.set('comparePage')`, `store.set('onlyDiff')`, lines 2361 and 2371: part 3; here they last for the visit); Compare links from question feedback and the "What you picked" / "What you missed" feedback (BDK `sourceBlock` lines 919-933, its Compare buttons 928-930, and the feedback at 1018-1019: no kit view shows a drug's feedback); the mix-up tracking used for wrong choices; the glossary links on each item (BDK draws each item with `gloss(x)`, line 2326; the kit shows plain text).
+Test: `features/compare-tab/current/test.js` (BDK `tests/regression.js` lines 110-117, the Compare checks that apply, ported, and more: on BDK's 26 pages at 390 px and 820 px; every drug's lists and every same-page pair against BDK's own; the selection rules; a known pair, oxycodone and methadone; Only differences; with drug-list-tab its Compare button; with field-colours the row headings; ten build-step refusals; with drug-list-tab its recall mode).
 
 ## pair-up
 Does: a page that pairs confusable items (PH Exam 2 work).
@@ -374,9 +378,10 @@ Do not use when: no structures.
 Enable: course.js → features.structure-atlas = { version: 'v1' }
 Versions:
   v1  2026-09-20  from MC (`7aa5816`, `src/atlas.js`, `src/gen_atlas_q.py`)   best for: functional-group recognition   weaker at: not evaluated   current/
+  v2-deent  2026-11-08  from DEENT (`0281922` `atlas_ui.js` and `gen_atlas.py`: structures drawn with RDKit from SMILES checked against PubChem and ChEMBL, priority badges, study controls; a structure inside a guide `262f8f4` 2026-12-05 `mol_ui.js`; "See it on the structure" `f6ddeec` 2026-11-09 `exfig_ui.js`)   best for: medicinal-chemistry structures across many drugs   weaker at: not evaluated   course copy (`atlas_check.js`, `atlas_fold_test.js`, `exfig_test.js`)
 Evidence: Louis: "I have a hard time remembering and distinguishing them" (2026-08-25; MC notes mark this from session memory, unverified).
-Used by: MC (v1)
-Known issues: ported from Louis's artifact `claude.ai/artifact/Qx3Zq6gMVACWS17UBnJiTi` (`src/atlas.js:4`).
+Used by: MC (v1), DEENT (v2-deent, its own copy)
+Known issues: ported from Louis's artifact `claude.ai/artifact/Qx3Zq6gMVACWS17UBnJiTi` (`src/atlas.js:4`). DEENT's v2-deent stores its study controls in `localStorage` under the fixed prefix `phar4346-atlas:`, which a kit version would key by the course's namespace.
 Test: a browser assertion guards the `FG`/`FGQ` split (MC corrected notes §1).
 
 ## structure-compare
@@ -399,8 +404,9 @@ Enable: course.js → features.source-page-viewer = { version: 'v1', when: 'afte
 Versions:
   v1  2026-09-22  from PK (`7b8338c`, `src/slides.py`)   best for: slides that print answers   weaker at: not evaluated   current/
   v1-bdk  2026-10-22  from BDK (`13ab5a6`, `tools/render_pages.py`)   best for: a list PDF   weaker at: not evaluated
+  v2-deent  2026-11-14  from DEENT (`b7fb866` `slide_ui.js`: every slide citation opens that slide in a movable viewer; the cited slide under an answer `342dd94` 2026-12-05 `slide_peek_ui.js`; "What this slide teaches" under the picture `ef15adf` 2026-12-04 `slide_explain_ui.js`)   best for: courses taught from slide decks   weaker at: not evaluated   course copy (`slide_test.js`, `slideview_test.js`, `slide_check.js`)
 Evidence: none recorded.
-Used by: PK, BDK
+Used by: PK, BDK, DEENT (v2-deent, its own copy)
 Known issues: both privacy incidents above.
 Test: none specific.
 
@@ -442,6 +448,7 @@ Versions:
   v2  2026-10-07  from PK (`164ac5a`; sheet print layout `33789e3` 2026-10-27)   best for: equation sheets   weaker at: not evaluated   current/ (the Equations tab and its drill, ported 2026-11-01 from PK `ac2eb73` by `features/equation-drill/port_from_pk.py`; each equation also opens its symbols, the condition it holds under, its derivation and its source)
 Evidence: Louis asked that reordered factors count as right while order still matters in some equations (PK notes §1, from session memory).
 Used by: PK (v2, its own copy); the kit module: none yet.
+Hold: not to be switched on in any course until the core fix for module parts in per-tab records (kit #69, `core/record_modules_test.js`) is merged (Louis, 2026-11-06). Without it, a tab's last save holding `DB.eq` that the stored progress lacked could be removed without a copy. That fix also covers the review's M1, a later record replacing a progress whose `DB.eq` it lacked, and M2, a record retired by Erase, Put back, Import or Delete the copies before it was placed. The same hold applies to worksheets-ink (`DB.ink`), whose catalog entry arrives with kit #17.
 Known issues: in PK, the set-up reasoning's `whySentences` uses regex lookbehind (`src/views.js:4937`, added in `0f266e5`); it is part of the set-up drill, which the kit module does not include, so the module has none (`device_lint.js`). Not ported: the set-up drill ("Set-up only") and "How she asks it" (both need plan-the-problem's set-up data), the variables quiz (variables-quiz, Tier 2), the sheet map and its print layouts (`sheet.js`), the exam chip. The normaliser keeps PK's kinetics spellings (half-life, clearance, the ideal-body-weight height term).
 Test: `features/equation-drill/current/test.js` (PK `src/equation_test.py` and `src/test.js` section 5d ported: 30 checks on the template course with 14 PK equations added); `src/review_test.py` (PK) was not ported, since the sheet map is not.
 
@@ -510,6 +517,22 @@ Used by: PK (v1)
 Known issues: a student's name was in four source comments (removed in `4ce505d`).
 Test: `src/sources_check.js` (PK).
 
+## drug-list-tab
+Does: a Drug list tab: one table per page or section of the course's drug data, under its title, with its legend; group chips (BDK: its quizzes, each naming pages, plus All pages) that narrow the tables shown; a search across every table, not only the chosen group's ("Showing matches from all pages.", "No matches"); a tap, Enter or Space on a row opens a detail row under it with the row's essential knowledge in sections (Key side effects, US boxed warning(s), Other notes), and closes it again; a jump strip to each table shown; a page-image view only when every table gives an image; a recall mode with a writing box and Reveal per row (below).
+Use when: the course hands out a drug list as tables, page by page (BDK's 26 pages, 300 drugs, `data/decks.json` at `05c36c3`).
+Do not use when: the course has no tables of drugs or items to look up.
+Enable: course.js → features['drug-list-tab'] = { version: 'v2', groups: [{label: 'Week 2', tables: [11, 12, 13]}, ..., {label: 'Cumulative', tables: 'all'}], defaultGroup: 'Week 14', headTag: 'p{id}', recallDefault: false }, with the tables in a data file listed in `files` (`const DRUG_TABLES = [{id, title, short, legend, color, image, imageSize, rows: [{generic, brand, ...}]}]`); the options `columns`, `searchFields`, `detailField`, `detailSections` and `detailOwnField` default to BDK's (`module.json`)
+Versions:
+  v1  2026-10-21  from BDK (`87d17e5`, `viewBrowse`; quiz chips and the search across pages `13ab5a6` 2026-10-22)   best for: drug lists printed as tables   weaker at: not evaluated   archive/v1/ (ported 2026-11-08 from BDK `05c36c3` `assets/app.js` 2553-2618, 42, 882-899 and `assets/style.css`)
+  v2  2026-11-09  v1 with Forgot / Partly / Knew ratings kept in the profile's progress (DEENT `b747e49` `src/druglist_ui.js` 98-99, 117-118, 415-428 and `src/drugfacts.js` 38-40, 120-141)   best for: a list a student recalls field by field across visits   weaker at: not evaluated   current/ (queue item 23; Louis, 2026-11-09: the pull request goes to him before any merge or any course switches it on)
+Evidence: none recorded.
+Used by: BDK (v1, its own copy); the kit module: none yet. DEENT keeps its own, larger copy (`src/druglist_ui.js`, `0281922` 2026-11-08: Browse by category folders, Quiz me, Recall, and Chart with the original chart pages; `druglist_check.js`, `druglist_list_test.js`), the source of this module's recall mode and v2.
+Known issues: the build step refuses a table without an id or rows, a group naming a table that does not exist, a column, searched field or detail field that no row has, images for some tables but not all, and a default group that is not a group. Adapted: BDK builds a row's essential knowledge from its flashcards, which split each section into items and reword them; the kit's data has no cards, so the module splits the row's `essential` text at its labels and shows each section as the list prints it, one entry per label, with its qualifier marked; a section qualified with another drug of the same page, such as "(only for ketorolac)", is shown only on that drug's row (on BDK's 300 rows this gives each row the sections and qualifiers its cards give it). That rule is a heuristic tuned on BDK's data: a qualifier counts as naming a drug only when its first word, after "only for", is the first word of a row's `detailOwnField` on the same table, and the row must hold every word of the qualifier, so a qualifier such as "(only for X and Y)" or one using an abbreviation would hide the section from the rows it names. Ported as BDK has it: resolveSeeAbove (`assets/app.js` lines 331-347): a qualified section whose text starts "See above" (option `detailSeeAbove`) shows instead the texts of the same section and qualifier on every row of every table (the row's own included), in the data's order without repeats (BDK's Set per qualifier); in BDK's data, the boxed warnings "(all opioid analgesics)" of methadone (p25) and of hydrocodone, oxycodone and codeine with acetaminophen (p26) show page 25's list, also when page 25 is not shown. The texts are the list's (`essential`); BDK's own detail shows the same six warnings from its cards, reworded ("Central nervous system (CNS) depressants"). BDK's gray marking of side effects shared by the whole class needs the card items and is not ported; "US boxed warning" is plural when a row has more than one such section or the list's label is plural, where BDK counts card items. The tab opens on the option `defaultGroup`: BDK opens on its next quiz, a rule that reads the student's stored lab day (`currentQuiz`, line 1381), and its "· next" chip mark is not ported. Group and view choices last for the visit only (BDK stores them as `listQuiz` and `listView`). Changed from BDK: the page tag beside a table's title is drawn at full colour, not BDK's opacity .75 (`assets/style.css` 268), which reads below 4.5 : 1 on 8 of BDK's 26 page colours (3.61 : 1 on `#ff5050`); the test measures every table's heading and tag. Not ported: saved personal lists ("My drug lists", BDK `lists` and `seededLists`: new storage, part 3); remembering the chosen group or view across visits (storage, part 3); the "Compare the N drugs in this class" button (compare-tab, queue item 12); the Quizlet download files; the glossary pop-ups (`gloss`: the kit's `glossify` adds inline definitions and has no tap pop-up to call); BDK's field colours on the category and indication headings (field-colours, queue item 22). With `recallFields` empty (the default), nothing is written to localStorage, sessionStorage, IndexedDB or the progress; with it, only the ratings below, in the progress.
+Recall mode (from DEENT `src/druglist_ui.js` at `0281922`, lines 31-32, 70-71, 160-174, 203-206, 209, 236, 248-253, 256-259; DEENT draws cards, the module draws table rows): a Recall mode chip; with it on, each row shows only the fields of the option `recallShow` (BDK: generic, brand) and every other cell is drawn empty but for a visually hidden "hidden", so no hidden text is in the page until the row is revealed (DEENT draws a card's answer only when it is open, line 174); under each drug row, a row of its own holds a writing box and a Reveal / Hide again button with `aria-expanded` and `aria-controls` (a cell of the table is too narrow to write in; the row spans the table as the detail row does); Reveal shows that row's cells and its detail row, and in recall mode a tap on the row opens nothing and drug rows take no focus and no pointer cursor (Reveal is the control); Show class shows the field of the option `recallClassField` (BDK: category; empty: no chip) on every row; Reveal all shown reveals the rows the chosen group and the search show, Hide all hides every row. What is typed and which rows are revealed are kept in memory for the visit (through a group change or a search) and are gone on a reload; nothing is stored. Differences from DEENT: DEENT opens with recall on, the module only when the option `recallDefault` is true (default false, so BDK's list opens as before); the box's label is the option `recallPrompt`, default "Write what you recall first (self-check: not graded, not saved)", adapted from DEENT's "Write the target or mechanism first"; the note is DEENT's line 209 adapted to the table; a group chip clears the search, as BDK's does, while the Recall mode and Show class chips keep it, as DEENT's do; in recall mode the search looks only in the `recallShow` fields and `recallClassField`, as DEENT's `findText` (line 99: name, other names, brands, class) does, and the note says so; with recall off it looks in `searchFields`, as BDK's does; recall mode draws the table only: while it is on, the Table / page-image choice is hidden, and turning it off brings back the choice and the view chosen before. Not ported from DEENT: its Flashcards (`flash`, `fi`; queue item 16, part 2).
+Ratings kept in the progress (v2; option `recallFields`, default empty: none, as in v1): recall mode asks for one field at a time ("Ask for", DEENT's Recall field), and once a row is revealed, Forgot / Partly / Knew with DEENT's criteria rate that fact, `<drug id>:<field>` (the drug id is a slug of the option `idField`, default `generic`: 300 BDK rows, 300 ids; the build refuses two rows with one id). The ratings are kept as `DB.drugs = {v: 1, ev: [{f, r, at}]}`, at most 2,000, the oldest by time dropped past that (at 2,000 BDK ratings the part is 140,245 characters, about 70 a rating, in the progress and again in this tab's own record, measured by the test): Reset clears them, each profile has its own, Export and Import carry them, and this tab's own record (#69) holds them. A second rating of the same opening replaces the first; a new opening is a new rating. A rating is written at once, and the note under the buttons says "Saved" only when the stored progress is this page's and the browser did not refuse the write; otherwise it says it is not saved and points to the core's notice. Nothing typed is kept, and a rating never goes through `record()`: it adds no answer, answer count or history entry. The line under each row shows the field's last rating and count and, apart from them, the status of the bank questions the course's optional `DRUG_FACTS` (`{question id: [fact ids]}`, DEENT's `drugfacts.js` MAP shape) maps to the fact, with DEENT's status words (Not practised, Forgot, Right, but unsure, Remembered, Kept on a later day), read from the answers only; so no event is counted twice. The ratings line adds "Kept on a later day" by DEENT's rule as the DEENT session gave it for ratings (2026-11-09): the last rating is Knew and an earlier Knew in the unbroken run of Knew ratings ending with it falls on an earlier day; Forgot or Partly breaks the run, same-day repeats never count. Days, for the ratings and the bank part, are the core's `dayKey` (the browser's calendar day), worked out when read: only the time is stored. "Not yet Knew" shows the rows whose last rating is not Knew. Import with only the ratings differing (measured by the test): the same file, nothing; a file without the ratings, nothing; an older file of the same profile one rating behind, or a file with one more rating, goes into a new profile (`core/README.md` 805-840), which is the Import behaviour the proposal in the pull request addresses.
+Each column heading carries `data-field="<field>"`, which field-colours colours (BDK marks its two coloured headings `th.k-cat`, `th.k-ind`, `assets/app.js` line 2598).
+Test: `features/drug-list-tab/current/test.js` (BDK `tests/ui.js` lines 7-28, the list checks that apply, ported, and more: 186 checks on BDK's 26 pages at 390 px and 820 px with recall mode off and on, a copy with other options (recall on at opening, one field shown), a copy whose one column carries a sub-field named in `recallShow` and an image per table, and eight build-step refusals; v2: 106 more on a copy with `recallFields` and `DRUG_FACTS`, at 390 px and 820 px, each storage check read back after a reload, the Import measurements, and six more refusals).
+
 ## worksheets-tab
 Does: the course's handouts, quizzes and reviews by module folder, with links to the originals, printable blank PDFs and separate solutions.
 Use when: the course hands out worksheets (PK).
@@ -561,8 +584,9 @@ Enable: course.js → features.recorded-narration = { version: 'v1', voice: '<id
 Versions:
   v1  2026-10-11  from PH (`429f485`, `NARR_Q`, `NAR`)   best for: explanations and processes   weaker at: not evaluated   current/
   v1-pk  2026-10-27  PK "Hear why" (`f013ced`, recorded `d923d9d`)   separate code in PK
+  v2-deent  2026-11-08  from DEENT (`0281922` `why_ui.js` "Hear the why"; narrated step-through figures `4d3b3f6` 2026-11-09 `dianarr_ui.js`)   best for: figures and questions explained aloud   weaker at: not evaluated   course copy (`dianarr_test.js`, `whyfig_test.js`)
 Evidence: Louis: "On all the most likely questions can we have the narrator explain the why please?" (PK notes §4).
-Used by: PH (v1), PK (v1-pk)
+Used by: PH (v1), PK (v1-pk), DEENT (v2-deent, its own copy)
 Known issues: quota ran out in both courses (PH 62 of 181 clips on 10/18; PK 166 of 197 recorded) (PH notes §2, PK notes §2).
 Test: `exam1-drill/src/test.js` checks spoken forms (PH); `src/why_test.py` (PK).
 
@@ -586,8 +610,9 @@ Enable: course.js → features.guide-walkthroughs = { version: 'v2' }
 Versions:
   v1  2026-10-23  from PH (`e1c893b` (branch); recorded `f9b4617` (branch))   best for: lecture guides   weaker at: wrong table shown when parts were tapped out of order (fixed `b307703`)   archive/v1/
   v2  2026-10-26  from PK (`bc8321d`; concept-first rewrite `71ce449`)   best for: concept-first explanation of formulas   weaker at: not evaluated   current/
+  v3-deent  2026-11-08  from DEENT (`0281922` `walk_ui.js`, the narration player under each guide objective)   best for: many short walkthroughs across several professors   weaker at: not evaluated   course copy (`walk_test.js`, `walk_check.js`)
 Evidence: Louis asked for PK's to be built the way PH built its walkthroughs (PK notes §1).
-Used by: PH (v1), PK (v2)
+Used by: PH (v1), PK (v2), DEENT (v3-deent, its own copy)
 Known issues: separate code in PH and PK; PH Exam 4 walkthroughs unrecorded pending approval of the cost (PH notes §5); PK's `gwSents` uses regex lookbehind (`src/views.js:5796`, added in `bc8321d`), which older Safari rejects.
 Test: `src/walk_test.py` (PK).
 
@@ -681,8 +706,9 @@ Versions:
   v1  2026-09-20  from MC (`7aa5816`, `GLOSS`, 33 terms per MC corrected notes §1)   best for: inline glossing   weaker at: not evaluated   archive/v1/
   v2  2026-09-28  from PH (`0327661`, `vTerms()`, `gen_terms.py`)   best for: a term bank with questions   weaker at: not evaluated   archive/v2/
   v3  2026-10-22  from BDK (`bf91dc0`, `data/glossary.json`)   best for: drug-list terms   weaker at: not evaluated   current/
+  v4-deent  2026-11-15  from DEENT (`450e39f` `glossary_ui.js`: a Glossary tab, "Words in this question" after an answer, and My words; a term that is its capitals only `b7fb866` `gloss_ui.js`)   best for: courses with many unfamiliar terms   weaker at: not evaluated   course copy (`glossary_test.js`); My words is new storage
 Evidence: Louis asked for tap-to-define (BDK notes §4).
-Used by: MC (v1), PH (v2), BDK (v3)
+Used by: MC (v1), PH (v2), BDK (v3), DEENT (v4-deent, its own copy)
 Known issues: BDK's MedlinePlus link points outside the course material; decision 3 bars outside content from questions, explanations and tables, and a link is not covered by its wording. **Decision for Louis.** BDK's `loadGlossary` builds a lookbehind pattern (`assets/app.js:655`); where that is rejected, tap-to-define would be missing.
 Test: `explain_check.js` `WEIGHTY` table (MC, PK).
 
@@ -712,6 +738,194 @@ Known issues: none recorded.
 Test: `exam1-drill/src/test.js` checks the hashes (PH notes §1).
 
 ---
+
+
+## Study tools and layout from DEENT (retro of 2026-12-10)
+
+These were built in DEENT as course files (`src/<name>_ui.js`, listed in `course.js` `files`)
+on top of the kit core at `64302e2`; none is a kit module yet. Each is queued in
+`review/port-queue.md` Tier 4 or in its core-change list. Source: DEENT `main` `a9158c3`
+(read 2026-12-10); the requests quoted are Louis's, as each file's header records them.
+
+## review-next-folders
+Does: replaces Weak spots' "What to review next" list with topic folders: a "Weakest now" card (the top topic, its weakest subtopic, Review and Drill), grouping by topic, professor or exam, a three-part bar per row (right, missed or unsure, not tried) with counts in words, and "Too few answers to judge" under 3 answers.
+Use when: a course has many topics and the student needs to see what was wrong and right, and what to review next.
+Do not use when: a bank is too small for topic-level counts to mean anything.
+Enable: course.js → features.review-next-folders = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-12-07  from DEENT (`ff22a18`, `review_ui.js`)   best for: multi-professor, multi-exam courses   weaker at: not evaluated
+Evidence: Louis: "how to see clear what was wrong and right. In top of what topics to review and what exactly about those topics" (DEENT `review_ui.js` header).
+Used by: DEENT (its own copy)
+Known issues: it replaces a block of the core's Weak spots view (views.js renderGaps) after each render; as a kit change it belongs in the core rather than a module. Stores nothing.
+Test: `flow_test.js` in DEENT checks the review list.
+
+## numbers-quiz
+Does: "Quiz these numbers" on any table of doses or values in the guides: hides the values, then reveal and self-mark.
+Use when: the professor names numbers to memorise (DEENT: Dr. Lam's "MUST KNOW" dose tables).
+Do not use when: the tables hold no values to recall.
+Enable: course.js → features.numbers-quiz = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-12-07  from DEENT (`ff22a18`, `numquiz_ui.js`; blur only the values `9303a0e`)   best for: dose tables   weaker at: not evaluated
+Evidence: Louis asked for a quick way to test and memorise the dose numbers in the guides' "must know" tables (DEENT `numquiz_ui.js` header).
+Used by: DEENT (its own copy)
+Known issues: self-marked only; nothing is stored.
+Test: none specific.
+
+## practice-modes
+Does: a Learn | Exam switch on Topics and in the Quiz. Learn mode starts a topic's quiz with foundation questions (tag-based level), offers "Add harder questions", two hints that cross out a wrong answer, "You may be mixing this up with ..." after a miss, a short "A way in" box after two misses on one concept, and an end-of-set summary. Exam mode is the core's behaviour.
+Use when: a bank is written exam-hard on purpose and students find practice discouraging (DEENT: classmates said the quiz made them feel they did not know the material).
+Do not use when: the bank has a difficulty field the scheduler already uses.
+Enable: course.js → features.practice-modes = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-11-26  from DEENT (`1e1449f`, `modes_ui.js`)   best for: hard banks   weaker at: not evaluated
+Evidence: classmates' report, recorded in DEENT `modes_ui.js` header (2026-11-25); no learning-outcome evidence.
+Used by: DEENT (its own copy)
+Known issues: stores only the chosen mode (`<NS>:mode` in `localStorage`; new browser storage: Louis's yes under the porter policy); writes no progress or history. The level comes from question tags (hard, case, two-facts, reasoning, reverse, exam-style, numbers), so a course needs those tags. Compare with learn-mode (BDK) before porting, so the two do not overlap.
+Test: `modes_test.js`, `modes_check.js` (DEENT).
+
+## topic-hub
+Does: "Study this topic" on a topic card opens one page for that topic: 1 Learn (the guide section, the narrated walkthrough, the drawn figure, the tell-apart rows, the reference tables, the drugs), 2 Check yourself (single-fact questions), 3 Challenge (exam-level questions). The pieces are copied from the existing tabs, not rewritten.
+Use when: a student studies topic by topic and would otherwise switch between Topics, Guides, Tell apart and Reference.
+Do not use when: the course has few reading tabs.
+Enable: course.js → features.topic-hub = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-11-26  from DEENT (`1e1449f`, `hub_ui.js`)   best for: lecture courses with several reading tabs   weaker at: not evaluated
+Evidence: DEENT `hub_ui.js` header (to learn one topic a student had to open Topics, Guides, Tell apart, Reference, Diagrams and the Drug list).
+Used by: DEENT (its own copy)
+Known issues: stores nothing; reads the other DEENT course files (slides, video), so a kit version needs those as options.
+Test: `hub_test.js`, `hub_check.js` (DEENT).
+
+## start-screen
+Does: a Start screen above the topic list and a shorter tab strip (DEENT: Start, Quiz, Exam sim, Drug list, Guides, More), so a new student knows where to go among many tabs.
+Use when: a course has more than about eight tabs.
+Do not use when: the core's "Start here" block (#70) is enough.
+Enable: course.js → features.start-screen = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-11-26  from DEENT (`1e1449f`, `start_ui.js`)   best for: sites with many tabs   weaker at: not evaluated
+Evidence: DEENT `start_ui.js` header (a new student did not know where to go among 14 tabs).
+Used by: DEENT (its own copy)
+Known issues: an upgrade of the core's "Start here" (#70) rather than a separate module.
+Test: `start_test.js` (DEENT).
+
+## site-search
+Does: a Search button in the header ("/" or Ctrl/Cmd+K) opens a full-screen search over the Drug list, Diseases, Reference, Guides, Tell apart, Diagrams, Atlas, terms, Topics and questions.
+Use when: a site has more reading than a student can browse.
+Do not use when: a small site with one reading tab.
+Enable: course.js → features.site-search = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-11-14  from DEENT (`4903bb6`, `search_ui.js`)   best for: large sites   weaker at: not evaluated
+Evidence: Louis: "build the search box" (DEENT `search_ui.js` header).
+Used by: DEENT (its own copy)
+Known issues: indexes DEENT's own tabs by name; a kit version indexes the core's tabs and asks each module for its own.
+Test: `search_test.js` (DEENT).
+
+## try-it-after-reading
+Does: "Try it" under a reading paragraph that links a slide: one practice question from the bank on that slide.
+Use when: guides are long and the student should practise while reading.
+Do not use when: no questions cite the slides the reading links.
+Enable: course.js → features.try-it-after-reading = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-12-05  from DEENT (`342dd94`, `qcheck_ui.js`)   best for: guide pages   weaker at: not evaluated
+Evidence: Louis: present the reading so it "gets the student learning instead of just reading" (DEENT `qcheck_ui.js` header).
+Used by: DEENT (its own copy)
+Known issues: stores nothing.
+Test: none specific.
+
+## practice-these-buttons
+Does: a "Practice these" button in a guide section starts a drill of the questions that section names.
+Use when: guide sections map to slides with questions.
+Do not use when: guides are not tied to questions.
+Enable: course.js → features.practice-these-buttons = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-11-15  from DEENT (`4caff86`, `guide_drill_ui.js`)   best for: guide pages   weaker at: not evaluated
+Evidence: DEENT `guide_drill_ui.js` header.
+Used by: DEENT (its own copy)
+Known issues: 48 lines; a good first port.
+Test: none specific.
+
+## one-page-layouts
+Does: a choice between one question at a time and all on one page, in the Quiz (`topic_list_ui.js`) and on the exam paper (`exam_all_ui.js`).
+Use when: the student reviews on a phone and wants to scroll a whole set.
+Do not use when: strict exam conditions only.
+Enable: course.js → features.one-page-layouts = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-11-08  from DEENT (`77dd18a` `topic_list_ui.js`; exam paper `59dd25d` 2026-11-16 `exam_all_ui.js`)   best for: phone review   weaker at: not evaluated
+Evidence: Louis, from his iPhone: "I don't see an option with answering questions in the topic to scroll and see all the questions" (his design: the layout toggle of his Intro to Pharmacology drill); "The exam sim should have the option of seeing all the questions by scrolling" (DEENT file headers).
+Used by: DEENT (its own copy); PH has its own one-page layout (port queue item 21)
+Known issues: stores the chosen layout in `localStorage` (Louis's yes under the porter policy); merge with item 21 rather than port twice.
+Test: `topic_list_test.js`, `exam_all_test.js` (DEENT).
+
+## diseases-tab
+Does: a Diseases tab of condition cards: what to know about each condition, the drugs involved in panels, tell-apart sets and terms, not in table form; filtered by exam.
+Use when: a therapeutics course is organised by condition.
+Do not use when: the course is organised by drug class only.
+Enable: course.js → features.diseases-tab = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-11-13  from DEENT (`e88e7fa`, `dz_ui.js`, data from `dz_build.py`)   best for: therapeutics courses   weaker at: not evaluated
+Evidence: Louis: "a section that properly map out all the diseases and what's needed to know ... all the drugs involved ... with recommendations" (DEENT `dz_ui.js` header).
+Used by: DEENT (its own copy)
+Known issues: stores nothing.
+Test: `dz_test.js`, `dz_check.js` (DEENT).
+
+## case-dropdowns
+Does: a short patient case followed by sentences with a drop-down menu for each blank ("Patient is experiencing [seasonal / perennial / episodic] AR").
+Use when: a professor teaches or tests by patient cases with chosen classifications (DEENT: Dr. Lam).
+Do not use when: no case format in the course.
+Enable: course.js → features.case-dropdowns = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-12-02  from DEENT (`a267577`, `dd_ui.js`)   best for: case-based therapeutics   weaker at: not evaluated
+Evidence: DEENT `dd_ui.js` header.
+Used by: DEENT (its own copy)
+Known issues: shown in Guides only and not graded; a graded version is a core item type (core-change list).
+Test: none specific.
+
+## lecture-video
+Does: the professor's recorded portions of a lecture, one button per slide, on the topic hub and in Guides.
+Use when: Louis supplies recordings of assigned slides.
+Do not use when: no recordings, or recordings that may not be shared on a public site.
+Enable: course.js → features.lecture-video = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-12-02  from DEENT (`c917797`, `video_ui.js`)   best for: assigned-slide recordings   weaker at: not evaluated
+Evidence: DEENT `video_ui.js` header.
+Used by: DEENT (its own copy)
+Known issues: DEENT's `video/` folder is 187 MB of the repository; see the core-change list on site size.
+Test: none specific.
+
+## handout-pages
+Does: the professor's handout, the document she teaches from by learning objective, as the main piece of her topic pages, connected to her slides.
+Use when: a professor teaches from a handout rather than slides alone.
+Do not use when: no handout.
+Enable: course.js → features.handout-pages = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-12-06  from DEENT (`bd0b951`, `handout_ui.js`)   best for: handout-led lectures   weaker at: not evaluated
+Evidence: DEENT `handout_ui.js` header.
+Used by: DEENT (its own copy)
+Known issues: stores nothing.
+Test: `handout_test.js` (DEENT).
+
+## professor-colours
+Does: one colour per professor, the same on every label across the site (Start, reading tabs, Diseases, question tags).
+Use when: a course has several professors with separate pools.
+Do not use when: one professor.
+Enable: course.js → features.professor-colours = { version: 'v1' } (proposed name)
+Versions:
+  v1  2026-12-06  from DEENT (`dcd0283`, `prof_ui.js`, `prof_marks_ui.js`)   best for: multi-professor courses   weaker at: not evaluated
+Evidence: Louis chose the layout "pick the exam, then the professor" and asked for the colours to mean the same everywhere (DEENT `prof_ui.js` header).
+Used by: DEENT (its own copy)
+Known issues: compare with module-colours (PK) and field-colours before porting; text contrast must be checked on every colour, as field-colours was.
+Test: `prof_colors_test.js` (DEENT).
+
+## reading-layout-deent
+Does: a set of reading-tab improvements: long table cells as lines and phone cards (`tables_ui.js`), one sentence to a line for long paragraphs (`prose_ui.js`), space between sections (`refsep_ui.js`), "On this page" buttons on long guide sections (`g2nav_ui.js`), landing on and highlighting the part a link points to (`jump_ui.js`), iPad and Mac layout with a pinned tab strip that hides while reading (`wide_ui.js`), Topics bars that count answered and right (`topicbar_ui.js`), the exam facts card on Topics (`topics_ui.js`), a purpose sentence on each drawn figure (`purpose_ui.js`), source captions without transcript codes (`figsrc_ui.js`), wider step-through figures (`figwide_ui.js`), and no working notes shown to students (`clean_ui.js`).
+Use when: any course with long reading tabs; most of these belong in the core.
+Do not use when: n/a.
+Enable: core changes (port-queue core-change list), not a module.
+Versions:
+  v1  2026-11-08 to 2026-11-27  from DEENT (`77dd18a` tables and jumps; `1949880` wide; `d11622d` exam facts card; `b7fb866` purpose and section spacing; `feb79be` page buttons; `8fe0057` Topics bars and figure sources; `78aad96` wide figures; `1e1449f` working notes hidden; `eeb24f2` one sentence to a line)   best for: phone and iPad reading   weaker at: not evaluated
+Evidence: Louis's layout rule of 2026-11-22, "If the information results in a bunch of paragraph tables, always find a better layout and a more efficient design" (DEENT `CLAUDE.md`).
+Used by: DEENT (its own copies)
+Known issues: `wide_ui.js` (the tab strip's auto-hide) and `prose_ui.js` (lines or bullet points, since `342dd94`, though its header still says nothing is stored) store a setting in `localStorage`; each wraps a core view after it draws, which a core version would not need.
+Test: `tables_test.js`, `wide_test.js`, `ux_test.js` (DEENT).
 
 ## Process features (scheduled tasks and agents)
 

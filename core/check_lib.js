@@ -13,13 +13,20 @@
 
    A check that ran over zero items has proved nothing, so a check that finds
    nothing to look at reports NOT RUN rather than PASS.
+
+   One case inside a check that cannot run in this browser is reported with
+   notRunCase(label, why): the line "  NOT RUN  <label>  — <why>", counted apart
+   from passes and skips (never as either), and named in the summary:
+     PASS: <check>: <n> checks passed, <k> NOT RUN (<label>: <why>; ...)
+   run_checks.sh lists each such case, and ci_course.sh fails the run on any
+   case that is not a documented exclusion (core/ci_exclusions.sh).
    ========================================================================== */
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'),
       crypto = require('crypto'), vm = require('vm'), child = require('child_process');
 const PAGE = require('./built_page');
 
 let fails = 0, passes = 0;
-const failed = [], skipped = [];
+const failed = [], skipped = [], notRunCases = [];
 function check(ok, label, detail){
   console.log((ok ? '  ok    ' : '  FAIL  ') + label +
     (!ok && detail !== undefined && detail !== '' ? '  — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
@@ -28,11 +35,16 @@ function check(ok, label, detail){
 }
 function skip(label, why){ console.log(`  skip  ${label}  — ${why}`); skipped.push(label); }
 function notRun(name, why){ console.log(`NOT RUN: ${name}: ${why}`); process.exit(2); }
+function notRunCase(label, why){
+  const l = String(label).replace(/\s+/g, ' ').trim(), w = String(why).replace(/\s+/g, ' ').trim();
+  console.log(`  NOT RUN  ${l}  — ${w}`); notRunCases.push({label: l, why: w});
+}
 function finish(name){
-  if(!fails && !passes) notRun(name, 'no check ran' + (skipped.length ? ` (${skipped.length} skipped)` : ''));
+  const nr = notRunCases.length ? `, ${notRunCases.length} NOT RUN (${notRunCases.map(c => `${c.label}: ${c.why}`).join('; ')})` : '';
+  if(!fails && !passes) notRun(name, 'no check ran' + (skipped.length ? ` (${skipped.length} skipped)` : '') + nr);
   const sk = skipped.length ? ` (${skipped.length} skipped: ${skipped.slice(0, 3).join('; ')}${skipped.length > 3 ? ' …' : ''})` : '';
-  if(fails) console.log(`FAIL: ${name}: ${fails} of ${fails + passes} checks failed: ${failed.slice(0, 3).join('; ')}${failed.length > 3 ? ' …' : ''}`);
-  else console.log(`PASS: ${name}: ${passes} checks passed${sk}`);
+  if(fails) console.log(`FAIL: ${name}: ${fails} of ${fails + passes} checks failed: ${failed.slice(0, 3).join('; ')}${failed.length > 3 ? ' …' : ''}${nr}`);
+  else console.log(`PASS: ${name}: ${passes} checks passed${nr}${sk}`);
   process.exit(fails ? 1 : 0);
 }
 
@@ -127,7 +139,7 @@ async function openAt(browser, url, ctxOpts, init){
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('dialog', d => d.accept());
+  page.on('dialog', d => d.accept().catch(() => {}));
   await page.goto(url);
   await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
   return {ctx, page, errors};
@@ -234,6 +246,7 @@ function engine(exportsExpr){
    a build can run without touching the real one. */
 function scratchRepo(srcDir, label){
   const root = fs.mkdtempSync(path.join(os.tmpdir(), (label || 'drill') + '-'));
+  scratchRoots.push(root);
   fs.cpSync(srcDir, path.join(root, 'src'), {recursive: true,
     filter: f => !/(^|\/)(node_modules|__pycache__|decks|ingest)(\/|$)/.test(path.relative(srcDir, f))});
   return root;
@@ -259,7 +272,38 @@ function scratchBuild(label, opts){
   if(opts.edit) opts.edit(src);
   const r = child.spawnSync('python3', ['build.py'], {cwd: src, encoding: 'utf8', timeout: 600000});
   return {repo, src, page: path.join(repo, 'index.html'), code: r.status, out: ((r.stdout || '') + (r.stderr || '')).trim(),
-          rm: () => fs.rmSync(repo, {recursive: true, force: true})};
+          rm: () => { if(!KEEP_TMP) fs.rmSync(repo, {recursive: true, force: true}); }};
+}
+
+/* Scratch copies are removed when the check passes and kept when it fails.
+   Every folder scratchRepo (and so scratchBuild) made in this process is listed
+   in scratchRoots; nothing else is ever removed. When the process exits with
+   code 0 (PASS or REPORT) or 2 (NOT RUN) and no check failed, the listed folders
+   are removed by their exact paths. On a FAIL, a crash (an uncaught error exits
+   1), any other exit code, or with KEEP_TEST_TMP=1 in the environment, they are
+   kept and one line names them: "kept for inspection: <paths>" (run_checks.sh
+   reads a check's summary from the last line before it). A check stopped by a
+   signal (run_checks.sh's 900 s timeout) keeps them and names them too.
+   Folders a check makes with its own fs.mkdtempSync are the check's to remove. */
+const KEEP_TMP = process.env.KEEP_TEST_TMP === '1';
+const scratchRoots = [];
+/* a folder this check made beside a scratch copy (state_check_test.js's shallow
+   clone), listed so the same rule applies to it */
+function scratchAdd(dir){ scratchRoots.push(dir); return dir; }
+function keptLine(why){
+  const left = scratchRoots.filter(r => fs.existsSync(r));
+  if(left.length) process.stdout.write(`kept for inspection: ${left.join(' ')}${why ? '  (' + why + ')' : ''}\n`);
+}
+let signalled = false;   // after SIGTERM or SIGINT nothing is removed, whatever the exit code
+process.on('exit', code => {
+  if(!scratchRoots.length || signalled) return;
+  if(KEEP_TMP) return keptLine('KEEP_TEST_TMP=1');
+  if((code === 0 || code === 2) && !fails){
+    for(const r of scratchRoots){ try { fs.rmSync(r, {recursive: true, force: true}); } catch(e){ process.stdout.write(`kept for inspection: ${r}  (could not remove it: ${e.message})\n`); } }
+  } else keptLine();
+});
+for(const sig of ['SIGTERM', 'SIGINT']){
+  process.once(sig, () => { signalled = true; keptLine(sig); process.kill(process.pid, sig); });
 }
 /* `course.js` line that switches module `name` on with these options (kept
    with any other module the course has on), at the version in its module.json. */
@@ -278,6 +322,6 @@ const quizOn = (page, ids) => page.evaluate(ids => {
   return !!Q.current;
 }, [].concat(ids));
 
-module.exports = {browserType, BROWSER, BROWSER_NAME, PAGE, check, skip, notRun, finish, playwright, launch, openFile, serve, engine, scratchRepo,
-                  scratchBuild, featureOn, openPage, quizOn, pageUrl, openFromDisk, OPEN_CTX,
-                  counts: () => ({fails, passes, skipped: skipped.length})};
+module.exports = {browserType, BROWSER, BROWSER_NAME, PAGE, check, skip, notRun, notRunCase, finish, playwright, launch, openFile, serve, engine, scratchRepo,
+                  scratchBuild, scratchAdd, featureOn, openPage, quizOn, pageUrl, openFromDisk, OPEN_CTX,
+                  counts: () => ({fails, passes, skipped: skipped.length, notRun: notRunCases.length})};

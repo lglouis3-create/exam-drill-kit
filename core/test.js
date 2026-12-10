@@ -30,7 +30,7 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 // DIA, DIAGRAMS and READ_LINKS are optional: a course without drawn figures or
 // read links may leave them out (views.js reads them the same way).
-code += "\nglobalThis.__X={QUESTIONS,TOPICS,IMAGES,COURSE,EXAM,DIA:typeof DIA!=='undefined'?DIA:{},DIAGRAMS:typeof DIAGRAMS!=='undefined'?DIAGRAMS:[],READ_LINKS:typeof READ_LINKS!=='undefined'?READ_LINKS:{},BUILD,record,pickNext,st,score,drawN,drawMixed,drawPaper,drawBlueprint,bpCat,EXAM_SATA,askProfile,markGuessed,markShaky,isMulti,gradeMulti,correctSet,gradeNumeric,NUMERIC:typeof NUMERIC!=='undefined'?NUMERIC:null,lecOf,skillOf,linksFor,sessionLog,solidEntry,getDB:()=>DB};\n";
+code += "\nglobalThis.__X={QUESTIONS,TOPICS,IMAGES,COURSE,EXAM,VIEWS,DIA_LIST,ATLAS:typeof ATLAS!=='undefined'?ATLAS:{boards:[]},GUIDE_HTML:typeof GUIDE_HTML!=='undefined'?GUIDE_HTML:'',TELL_HTML:typeof TELL_HTML!=='undefined'?TELL_HTML:'',REFERENCE_HTML:typeof REFERENCE_HTML!=='undefined'?REFERENCE_HTML:'',DIA:typeof DIA!=='undefined'?DIA:{},DIAGRAMS:typeof DIAGRAMS!=='undefined'?DIAGRAMS:[],READ_LINKS:typeof READ_LINKS!=='undefined'?READ_LINKS:{},BUILD,record,pickNext,st,score,drawN,drawMixed,drawPaper,drawBlueprint,bpCat,EXAM_SATA,askProfile,markGuessed,markShaky,isMulti,gradeMulti,correctSet,gradeNumeric,blankNorm,gradeBlank,NUMERIC:typeof NUMERIC!=='undefined'?NUMERIC:null,lecOf,skillOf,linksFor,sessionLog,solidEntry,getDB:()=>DB};\n";
 try { vm.runInContext(code, sandbox); }
 catch (e) { console.error('FAIL: script threw at load — ' + e.message + '\n' + e.stack); process.exit(1); }
 
@@ -63,6 +63,21 @@ for (const q of QUESTIONS) {
     if (typeof q.answer !== 'number') bad(`${q.id}: numeric item without a numeric answer`);
     if (!Array.isArray(q.steps) || q.steps.length < 2) bad(`${q.id}: numeric item needs worked steps`);
     (q.steps||[]).forEach(s => { if(!['setup','unit','algebra','round'].includes(s.k)) bad(`${q.id}: step kind "${s.k}" unknown`); });
+    if (!q.skill) bad(`${q.id}: typed item without a skill tag`);
+    continue;
+  }
+  if (q.type === 'blank') {
+    // accept: one or more answers, each a non-empty string, no two the same once normalized (views.js blankNorm)
+    if (!Array.isArray(q.accept) || !q.accept.length) bad(`${q.id}: fill-in-the-blank item needs a non-empty \`accept\` list`);
+    else {
+      if (q.accept.some(a => typeof a !== 'string' || !X.blankNorm(a))) bad(`${q.id}: fill-in-the-blank \`accept\` holds an empty or non-text entry`);
+      const norm = q.accept.filter(a => typeof a === 'string').map(X.blankNorm);
+      if (new Set(norm).size !== norm.length) bad(`${q.id}: fill-in-the-blank \`accept\` holds two entries that are the same once normalized`);
+    }
+    if (q.options) bad(`${q.id}: fill-in-the-blank item carries options`);
+    // the reveal shows the explanation, so a blank item needs one: `why` (text) or `teach` (text or parts)
+    { const has = v => Array.isArray(v) ? v.length > 0 : typeof v === 'string' && v.trim() !== '';
+      if (!has(q.why) && !has(q.teach)) bad(`${q.id}: fill-in-the-blank item needs a non-empty \`why\` or \`teach\` (the reveal shows it)`); }
     if (!q.skill) bad(`${q.id}: typed item without a skill tag`);
     continue;
   }
@@ -109,6 +124,20 @@ for (const t of TOPICS) {
   for (const s of t.subs) {
     const sp = pool.filter(q=>q.sub===s.id);
     if (!sp.length) warn(`subtopic "${t.id}/${s.id}" (${s.name}) has no questions`);
+  }
+}
+
+// An optional topic (shell.html OPTIONAL_TOPICS) keeps its questions out of the exam's sets,
+// but scheduling state is kept per concept (DB.concepts): a question of an optional topic that
+// shares its concept with a question outside optional topics would move that required
+// concept's readiness when answered, and bring itself back through the concept (review of #72).
+{
+  const optT = new Set(TOPICS.filter(t => t && t.optional).map(t => t.id));
+  if (optT.size) {
+    const reqC = new Set(QUESTIONS.filter(q => !optT.has(q.topic)).map(q => q.concept));
+    const shared = QUESTIONS.filter(q => optT.has(q.topic) && reqC.has(q.concept));
+    for (const q of shared) bad(`${q.id}: in optional topic "${q.topic}" but shares concept "${q.concept}" with a question outside optional topics; give it a concept of its own`);
+    if (!shared.length) console.log(`  ok    the ${QUESTIONS.filter(q => optT.has(q.topic)).length} questions of ${optT.size} optional topic(s) share no concept with the rest of the bank`);
   }
 }
 
@@ -228,8 +257,8 @@ if (!COUNT_SET) {
   if (paper.length !== EXAMQ) bad(`exam paper is ${paper.length} questions, expected ${EXAMQ}`);
   if (new Set(paper.map(q=>q.id)).size !== paper.length) bad('duplicate questions on one exam paper');
   else console.log('  ok    no duplicate questions on a single paper');
-  // with exams[].typed (exam_typed.js) numeric and matching items may be on the paper; nothing else typed is
-  if (paper.some(q => q.type && !(X.EXAM.typed && (q.type === 'numeric' || q.type === 'match')))) bad(X.EXAM.typed ? 'an item of a type the exam paper cannot draw reached the paper' : 'a typed (numeric or matching) item reached the paper');
+  // with exams[].typed (exam_typed.js) numeric, matching and fill-in-the-blank items may be on the paper; nothing else typed is
+  if (paper.some(q => q.type && !(X.EXAM.typed && (q.type === 'numeric' || q.type === 'match' || q.type === 'blank')))) bad(X.EXAM.typed ? 'an item of a type the exam paper cannot draw reached the paper' : 'a typed (numeric, matching or fill-in-the-blank) item reached the paper');
   // 20 papers never carry a question with its dupOf partner or a lowYield item
   let clash=0, low=0, shape=0;
   for(let k=0;k<20;k++){
@@ -267,6 +296,11 @@ if (!COUNT_SET) {
   if (nq){ const okA = X.gradeNumeric(nq, String(nq.answer)), okB = X.gradeNumeric(nq, String(nq.answer + (X.NUMERIC ? X.NUMERIC.tol(nq) : (nq.tol||1))*3)), okC = X.gradeNumeric(nq, 'abc');
     if (!okA || okB || okC) bad('numeric grading: exact answer, far answer or junk misgraded');
     else console.log('  ok    numeric grading accepts the answer within tolerance and rejects the rest'); } }
+// fill-in-the-blank grading: every accepted answer is right as written; junk is wrong
+{ const bq = QUESTIONS.filter(q => q.type === 'blank' && Array.isArray(q.accept));
+  if (bq.length){ const off = bq.filter(q => q.accept.some(a => !X.gradeBlank(q, a).ok) || X.gradeBlank(q, 'zzzz qqqq xxxx').ok);
+    if (off.length) bad(`fill-in-the-blank grading: an accepted answer graded wrong or junk graded right on ${off.slice(0, 6).map(q => q.id).join(', ')}`);
+    else console.log(`  ok    fill-in-the-blank grading accepts every accepted answer of the ${bq.length} items and rejects junk`); } }
 
 console.log('\n=== 6. Storage isolation ===');
 const keys = Object.keys(store);
@@ -367,13 +401,33 @@ console.log('\n=== 9. Figures, read links, change log, blueprint ===');
   });
   ok(!badSteps.length, `${steppers.length} step-through figure(s), each with a dot per step${badSteps.length ? ' — ' + badSteps.join(', ') : ''}`);
 
-  // read links point at a real tab, and resolve for at least the questions they name
-  const views = new Set(['guide', 'tell', 'ref']);
+  // read links point at a view jump() can open and at an anchor that view draws:
+  // a reading tab's section (an id written in it, or the generated <prefix>-<n>
+  // of a heading with none, as renderDoc numbers them), an Atlas board (at-<id>),
+  // a Diagrams figure or group (dg-<key>, dgg-<n>)
+  const docIds = (html, prefix) => {
+    const ids = new Set([...String(html).matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+    let n = 0;
+    [...String(html).matchAll(/<h3([^>]*)>/g)].forEach(m => { if(!/\bid=/.test(m[1])) ids.add(`${prefix}-${n++}`); });
+    return ids;
+  };
+  const anchors = {guide: docIds(X.GUIDE_HTML, 'guide'), tell: docIds(X.TELL_HTML, 'tell'), ref: docIds(X.REFERENCE_HTML, 'ref'),
+    atlas: new Set((X.ATLAS.boards || []).map(b => 'at-' + b.id)),
+    diagrams: new Set(X.DIA_LIST().flatMap(([, keys], gi) => ['dgg-' + gi].concat(keys.map(k => 'dg-' + k))))};
+  // the views this course shows: the Atlas and Diagrams tabs are dropped at start-up
+  // when the course draws nothing for them (views.js, the boot steps), so a link
+  // there would open a tab the reader cannot see
+  const views = new Set(X.VIEWS.filter(v =>
+    v === 'atlas' ? X.COURSE.atlas !== false && (X.ATLAS.boards || []).length > 0
+    : v === 'diagrams' ? X.DIA_LIST().length > 0 : true));
   const L = X.READ_LINKS || {};
   const all = [].concat((L.byKey || []).flatMap(([, ls]) => ls),
-                        Object.values(L.bySub || {}), Object.values(L.byLecture || {}));
+                        Object.values(L.bySub || {}), Object.values(L.byLecture || {}),
+                        QUESTIONS.flatMap(q => Array.isArray(q.read) ? q.read : []));
   const badView = all.filter(l => !views.has(l[0]));
-  ok(!badView.length, `${all.length} read link(s), every one naming guide, tell or ref${badView.length ? ' — ' + badView.map(l=>l[0]).join(', ') : ''}`);
+  ok(!badView.length, `${all.length} read link(s), every one naming a view this course shows${badView.length ? ' — ' + [...new Set(badView.map(l=>l[0]))].join(', ') : ''}`);
+  const badAnchor = all.filter(l => views.has(l[0]) && l[1] && anchors[l[0]] && !anchors[l[0]].has(l[1]));
+  ok(!badAnchor.length, `every read link's anchor is drawn by its view${badAnchor.length ? ' — ' + [...new Set(badAnchor.map(l => l[0] + ':' + l[1]))].slice(0, 6).join(', ') : ''}`);
   const resolved = QUESTIONS.filter(q => X.linksFor(q).length).length;
   console.log(`  ${resolved} of ${QUESTIONS.length} questions resolve to a reading section (the rest group by topic in the review plan)`);
 

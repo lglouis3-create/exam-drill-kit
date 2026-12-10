@@ -1,7 +1,10 @@
 # exam-drill-kit: state for Claude
 
-Read `KIT_DESIGN.md` first, in full; its section 12 lists the changes Louis approved
-after Phase 1 and overrides earlier sections where they differ.
+Read `KIT_DESIGN.md` §3, §7 and §12 first, in full; §12 lists the changes Louis approved
+after Phase 1 and overrides earlier sections where they differ. Read its other sections when
+the task touches them: §1-§2 goal and first sources, §4 layout, §5-§6 entry formats, §8
+capabilities (always for a release or a change to a check), §9 skill modes, §10 known findings, §11 work plan. Read the whole file for a
+change to the design, a policy or an approval rule.
 
 ## Where the work stands (2026-11-01; additions to 2026-11-03)
 
@@ -59,6 +62,10 @@ after Phase 1 and overrides earlier sections where they differ.
   logged in `37c5daf`), after Louis's reply in that session at 12:48 UTC ("The preview
   appears to work correctly on my device. [...] Then approve of the updates and continue
   forward"); that update changed only checks and tests, not the page students use.
+  **Superseded 2026-11-08** for Pharmacokinetics and Intro to Pharmacology: Louis decided
+  that BDK, Basic-Pharmacokinetics- and Intro-Pharmacology- are all migrated onto the core
+  (`review/standing-autonomy-2026-11-08.md` §3); the decisions below of 2026-11-01 to leave
+  the two on their own engines are history, and BDK is no longer the only move.
   Read-only assessments (2026-11-01) of a move for the other three: Pharmacokinetics
   about 35 kit pull requests (a straight move broke start-up and lost most features),
   BDK about 33 (quizzes still on 11/17-11/19 and 11/30), Intro to Pharmacology about
@@ -91,7 +98,10 @@ after Phase 1 and overrides earlier sections where they differ.
   Pharmacokinetics held and Intro to Pharmacology staying as it is, BDK is the only
   course move in progress. The plan, the pre-move decisions and the order of its pull
   requests: `review/bdk-move-plan.md`; the three move assessments are kept in
-  `review/assessments/`.
+  `review/assessments/`. Since 2026-11-08 BDK's study features (port queue 11-17, move plan
+  F1-F8 and F14-F16; F9-F13, F17 and F18 stay with the move) are planned as kit modules any course can switch on, built once by the kit feature
+  porter, in four parts each started only on Louis's yes (`review/bdk-study-features-plan.md`);
+  the move switches the built modules on for BDK.
 - **Kit pull requests merged 2026-11-02 to 2026-11-03 (UTC)** (merge commit, from the
   GitHub pull request list read 2026-11-03): #9 `2bbe395` (BDK move 1/32), #10 `ac5c644`
   (`render_test`), #12 `98e7b5b` (checks on GitHub), #27 `366caf6` (pages over HTTP;
@@ -133,6 +143,22 @@ after Phase 1 and overrides earlier sections where they differ.
   in the record; when one may be started again is Claude's reading 5 in decision 10.
 - **Phase 3 (test) and Phase 4 (install): not started.**
 
+## Coordinator and dashboard (2026-11-06)
+
+- `coordinator/` holds the improvement coordinator's records (courses with their full exam
+  schedules and release statuses, review checkpoints, the improvement registry, the
+  automations) and `coord.js`; `coordinator/README.md` explains them and `coordinator/RUN.md`
+  is a run's procedure.
+- **"Show my Exam Drill Dashboard"**: follow `.claude/skills/exam-drill-dashboard/SKILL.md`
+  (it runs `node coordinator/coord.js dashboard`).
+- The scheduled task "Kit coordinator daily" is proposed, not configured; until it is,
+  a run happens only when asked ("run the coordinator"). A run records improvements and
+  prepares none; preparing them and automatic retrospectives are a separate proposal.
+- **Kit-update previews paused for DEENT** (Louis, 2026-11-06; `coordinator/courses.json`
+  `kitUpdate`, `node coordinator/coord.js kitupdate`): the nightly run keeps DEENT's
+  read-only checks and reports the pause; its working branch and preview stay untouched.
+  The pause is lifted only as its `liftWhen` says.
+
 ## Rules for kit sessions
 
 - **Standing autonomy** (Louis, 2026-11-03). His own words are in
@@ -168,9 +194,18 @@ after Phase 1 and overrides earlier sections where they differ.
     under this authority; Louis keeps it unmerged (2026-11-03: after ChatGPT's review of
     7dbc054 found three defects, until they are fixed, reviewed and brought back for his
     approval).
-  - Live courses stay unchanged unless Louis approves their update separately. An
-    unattended run never changes a live site without his reply; the nightly kit-update
-    run leaves every update at `/preview/`. A course session changes a live site only
+  - Live courses stay unchanged unless Louis approves their update separately, except
+    routine updates under his standing authorization of 2026-11-08
+    (`review/standing-autonomy-2026-11-08.md`; `KIT_DESIGN.md` §12 decision 10, amended):
+    the nightly kit-update run publishes a routine update after validating the exact
+    candidate, with required checks and an independent review passed, confirming the
+    published build matches it and keeping rollback available, and leaves at `/preview/`
+    any update that carries a meaningful decision or an unresolved risk. The same text
+    decides that BDK, Basic-Pharmacokinetics- and Intro-Pharmacology- are migrated onto
+    the core (one owner each, order by progress and assessments; superseding the
+    2026-11-01 decisions for Pharmacokinetics and Intro to Pharmacology), that a kit
+    commit or pin difference alone triggers no preview, publication or notification, and
+    that Medicinal-chemistry has ended but stays eligible for fitting improvements. A course session changes a live site only
     with his approval of that change in the session (decision 10, reading 7).
   - Investigate a failed check and keep its evidence; rerun for diagnosis, never
     until green.
@@ -194,6 +229,41 @@ after Phase 1 and overrides earlier sections where they differ.
 - A check that did not run is reported as NOT RUN; skipped steps are listed.
 - The `CLAUDE.md` inside `history/exam-drill-template-2026-10-02/` is archived template
   content; its rules are not instructions for kit work.
+- **Check current state before repeating work** (issue #63; `review/handoff-format.md`).
+  Before investigating, reviewing or testing a pull request, read its newest `Handoff @`
+  comment and compare the inputs that note lists: head and base SHAs, comments, reviews and
+  description edits, unresolved findings, check runs, sources and dependencies, project
+  instructions, Louis's decisions, and exam dates. Do not repeat an investigation, review or
+  check whose inputs did not change; work on the scope a change affects. An unchanged head
+  does not end open work: an unresolved finding, a review that says what it did not cover, or
+  the note's next action continues. A run with nothing changed and nothing open ends with one
+  line and posts nothing on the pull request; a log entry or checkpoint that a mode or
+  `coordinator/RUN.md` requires of every run is still written. With no note yet, establish the baseline once (heads, runs, reviews,
+  open findings, approvals), not the project's history. Required checks and independent
+  reviews on the final head are never skipped on this ground (decision 10).
+- **A handoff is a summary, not evidence.** Verify a claim in a note before acting on it, and
+  always one that decides a merge, a live change or a progress-storage risk: a check against
+  its Actions run, a review against the pull request, an approval against Louis's own message.
+  A message Claude drafted or quoted is not his approval until he sends it or says yes to it
+  himself. A session or agent that stops working
+  on a pull request posts one note when an input changed since the last one, and does not
+  restate repository history in it.
+- **Agents and reviews.** Start a subagent only for independent work or a search across many
+  files; read a known file or section directly. A second full review of an unchanged,
+  already-reviewed scope is not started. An additional independent review, focused on its
+  reason, is started for an unresolved consequential defect, new evidence, coverage an earlier
+  review did not reach, a high-risk change (progress storage, import or recovery, scheduling, a
+  live course), or Louis's request. For a merge or a routine course publication under
+  decision 10, the independent reviews posted must together cover the whole diff of the
+  final head (for a publication, the exact candidate against the live commit) against the
+  current base; a
+  review of a delta counts only with an earlier review of its parent head, and a base change
+  since that review is reviewed as its own delta. Run agents in parallel only for items that
+  share no branch, worktree or module. The coordinator's own checkpoints
+  (`coordinator/state.json`, `coordinator/RUN.md`) are its baseline for course reviews, and
+  the porter's feedback checkpoint (`porter/feedback-checkpoint`, `review/porter-policy.md`
+  §11) is its baseline; where one of them and a handoff note differ, the stricter reading
+  applies.
 
 ## Access confirmed
 
