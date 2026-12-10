@@ -2,6 +2,13 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-10 (retro: DEENT's features catalogued and queued)
+- `FEATURES.md`: DEENT added to the course list; DEENT version lines on most-likely-stars, source-page-viewer, glossary, recorded-narration, guide-walkthroughs, exam-groups and structure-atlas, and a note on drug-list-tab; a new section with 14 entries built in DEENT as course files (review-next-folders, numbers-quiz, practice-modes, topic-hub, start-screen, site-search, try-it-after-reading, practice-these-buttons, one-page-layouts, diseases-tab, case-dropdowns, lecture-video, handout-pages, professor-colours) and reading-layout-deent. Source: DEENT `main` `a9158c3`, read-only.
+- `review/port-queue.md`: Tier 4, items 27 to 44 from DEENT (numbered after #107's proposed 22 to 26); the core-change list gains the reading-tab speed fix, review folders and the Start screen, the reading layout, graded case drop-downs, four small core fixes, DEENT's edits to nine core tests, and page and site size.
+- `coordinator/improvements.json`: `core-reading-tab-speed` and `site-size-budget` (proposed, high).
+- `COURSES.md`: DEENT's features line (core `64302e2`, 50 course files, the retro).
+- Louis asked for this on 2026-12-10 ("Okay do that", to the proposal to review DEENT and add its features to the kit's catalog and queue). No code changed; no course repository changed.
+
 ## 2026-12-10 (records: two merged items no longer shown as waiting)
 - `coordinator/improvements.json`: `blank-item-type` and `drug-list-persistent-outcomes` are `adopted`. Both merged on 2026-11-09 (kit pull requests #97 and #92) and still read `awaiting-approval`.
 - `review/port-queue.md`: item 23 (drug-list-tab v2) is done (#92). The core-change list no longer names fill in the blank (#97) or a paper for pools with `marks:null` (`core/nullexam.js`, 2026-11-01) as open; a closing line records both.
