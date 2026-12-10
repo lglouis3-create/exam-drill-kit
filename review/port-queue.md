@@ -71,7 +71,7 @@ Louis asked on 2026-12-10 for DEENT's own features to go into the kit so other c
 use them ("Okay do that", to the proposal to review DEENT now that its final is over). Each
 row is a course file in DEENT `src/` at `main` `a9158c3`, read-only; its `FEATURES.md` entry
 names the first commit. DEENT's last exam was on 2026-12-07, so no "Not before" date
-applies. Numbers start at 27 because open pull request #107 proposes 22 to 26 for APC.
+applies. Numbers start at 27; APC's starters, proposed on 2026-12-04 as 22 to 26, are Tier 5, items 45 to 49 (renumbered on 2026-12-10, because 22 and 23 were already used).
 Rows marked "stores a setting" add browser storage: the porter may build and test them, and
 the merge waits for Louis's yes (porter policy). Order: small and widely useful first.
 
@@ -145,4 +145,23 @@ each:
   2026-12-10). Splitting the page so each tab loads its data when opened, and keeping audio and
   video within a budget per course, would keep later courses under the limit and faster on a
   phone.
+
+## Tier 5: starter features from APC (added 2026-12-04, numbered 2026-12-10)
+
+Louis, 2026-12-04: "whatever features you think are new or useful that we don't have", and
+that each is a headstart the course using it improves over time; when a course improves
+one, the kit's version is updated as that happens. A starter is a first kit version. When
+a course's own version of it gets better, the coordinator records an upgrade entry (a new
+module version) in `coordinator/improvements.json`, found by its duplicate check, and the
+porter builds it like any other port. The source is lglouis3-create/APC at `b11ec55`, from
+a read-only scan on 2026-12-04; a port re-reads the lines. Proposed as items 22 to 26; numbered 45 to 49 on 2026-12-10 because Tier 2b already uses 22 and 23 and Tier 4 (DEENT) uses 27 to 44. Nothing is switched on in a live
+course. Each port is one pull request for Louis's yes.
+
+| Order | Item | APC source | Improvement entry | Status |
+|---|---|---|---|---|
+| 45 | rx-case-cards (prescription, label, stock bottle as cards; needs a new generator) | `images.json` `case_sl01..sl17`; `q99_order.js` 15-21 | `apc-rx-case-cards` | pending |
+| 46 | guide-layout (cards, stations, ladders, layers, calculation cards; merge with DEENT's cardsx) | `q99_order.js` 23-55; `guide.js` | `apc-guide-layout-pieces` | pending |
+| 47 | topic-order (`course.js` `topicOrder`; core pull request) | `q99_order.js` 7-13 | `apc-topic-order` | pending |
+| 48 | sbar-practice (template section and question pattern) | `reference.js` 10; `q15_sbar.js` | `apc-sbar-practice` | pending |
+| 49 | colored-chart-cases (compare with source-page-viewer first) | `q14_aafp_chart.js`; `images.json` `aafp_*` | `apc-colored-chart-cases` | pending |
 
