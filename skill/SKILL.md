@@ -236,7 +236,8 @@ and 5 start in no course; say so in the recommendation.
    professor's cue validity (V1) has been measured on a scored exam; uncued topics are
    never dropped. Before proposing a new feature, search `FEATURES.md` and propose an
    upgrade to a close match instead of a near copy (§7.2).
-3. **Louis approves** before anything is built (decision 7). A declined proposal is
+3. **Louis approves** before a new feature or upgrade is built (decision 7). Turning on
+   a kit feature that already exists follows "Louis's working rules" instead. A declined proposal is
    recorded in `COURSES.md` with his reason and is not proposed again without new
    evidence.
 4. **Test an approved feature** against the current default inside the course. Before
@@ -402,9 +403,11 @@ The checks fail the build when `CLAUDE.md` was not updated after the newest lect
    with its `skill` and `concept`; add tell-apart rows and reference tables; append every
    poll and question put to the room to `STYLE.md` verbatim.
 2. **Design check.** Profile the new material and compare it with the drill's features.
-   The result is one of: fits (no change); adjust (propose turning a feature on or off,
-   citing the slides); redesign (explain what changed and build a `/preview/`). Nothing
-   changes without Louis's approval; a scheduled run only leaves the proposal.
+   The result is one of: fits (no change); adjust (turn a fitting kit feature on, or one
+   that no longer fits off, citing the slides, under "Louis's working rules": decided on
+   its own and reported weekly, unless it saves new data in the browser or removes a
+   feature, which asks Louis first); redesign of the whole site (explain what changed,
+   build a `/preview/` with the pros and cons, and wait for Louis).
 3. If the material needs a feature the catalog lacks, or one it has cannot handle,
    propose a new feature or an upgrade; after approval and preview, it goes to the kit by
    pull request with its catalog entry and test.
@@ -445,10 +448,12 @@ Create one scheduled task per course with the scheduled-task tools, **with write
 to the course repo and the kit attached**, at a time Louis chooses. Its prompt is
 standalone: load this skill, follow "Before anything else", do the ingest or the
 review, and append one entry to `reviews/LOG.md`. What an ingest adds to the site, and a
-review's fixes with its log entry, wait at `/preview/` or on a branch with a pull request
-for Louis's reply (as the scheduled task "BDK daily review" does since 2026-11-03: branch
-`daily-review/<date>`): an unattended run never changes a live site (`KIT_DESIGN.md` §12
-decision 10). Each run confirms that it wrote and pushed its log entry (to that branch
+review's content fixes with its log entry, wait at `/preview/` or on a branch with a pull
+request for Louis's reply (as the scheduled task "BDK daily review" does since 2026-11-03:
+branch `daily-review/<date>`), because new or changed questions are course content. A
+review's design, layout, navigation or speed fixes follow "Louis's working rules"
+(2026-12-10): they go live after their checks and review and are reported weekly
+(`KIT_DESIGN.md` §12 decision 10). Each run confirms that it wrote and pushed its log entry (to that branch
 when it works on one); a run that wrote nothing, or could not push, reports failure and
 never ends as succeeded. A run that finds the push refused reports that the task needs
 write access. Never create one for a course that has ended.

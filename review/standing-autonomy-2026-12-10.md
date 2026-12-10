@@ -58,6 +58,11 @@ His correction, two minutes later:
 > draft a message for ChatGPT right now I meant when the time is needed or you feel like you
 > need to.
 
+The part of his first message left out above ("[...]") asks how the drill improves a
+student's weak spots, how that is recorded, and how to research and redesign it if needed.
+Under his correction, it becomes a question for an outside-view message when one is needed
+(below), not a message written now.
+
 Rules: keep building study methods from what has worked across his courses; research
 (learning science included) only when the session judges it needed; bring larger ideas to
 him as options with sources. When a design question is stuck or an outside view would help,

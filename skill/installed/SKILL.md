@@ -116,23 +116,41 @@ The kit is the place where a feature is built once and reaches every course.
 - Personal names and personal mnemonics stay out of a shared build unless Louis asks.
   A figure never carries its own answer, including in an `aria-label`.
 
-## What waits for Louis
+## What runs on its own and what waits for Louis
 
-The kit's `skill/SKILL.md` ("Kit pull requests", "Publishing") and `KIT_DESIGN.md` §12
-decision 10 give the full rules. In short:
+Louis set these rules on 2026-12-10. The kit's `skill/SKILL.md` ("Louis's working rules for
+every drill", "Kit pull requests", "Publishing") and `KIT_DESIGN.md` §12 decision 10 give the
+full text. In short:
 
-- New features, design changes and redesigns are proposed first and built at `/preview/`;
-  nothing goes live before Louis approves.
-- Progress storage, import and recovery, scheduling behaviour, course migrations, live-site
-  changes (except a routine kit update under his standing authorization of 2026-11-08),
-  destructive actions, and weakening or skipping a required check wait for his yes.
-- Kit pull requests that only change documentation, the catalog, bookkeeping or tests, or
-  add an optional feature that is off by default and touches no existing behaviour, may
-  be merged after an independent review and green required checks. Every other kit pull
-  request waits for him.
-- An unattended run (a scheduled task) never changes a live site without his reply.
-- Learning-science ideas are proposals, with citations in AMA 11th edition style; nothing
-  is built before he approves.
+- **Choosing features.** At a new course setup, at each exam build and at each retro, review
+  the course material, what the professor expects and how the exams are set up, decide
+  which kit features fit, and turn them on under the next point. Bring bigger study
+  choices to Louis as working options at `/preview/`, with how each would work for
+  studying, and let him pick.
+- **Decided on its own, then reported in the weekly summary:** design, layout and
+  navigation improvements; speed fixes; turning on a kit feature that fits the course's
+  material and exam style; carrying an improvement from one course into the others;
+  updating each course to the newest kit version. Each passes its checks and an
+  independent review before it goes live, stays possible to undo, and is logged in the
+  course's `reviews/LOG.md`. Scheduled runs follow the same rule.
+- **Asks Louis first:** anything that saves new data in the browser or could lose saved
+  progress; any change to questions, answers or course content, and removing a feature or
+  redesigning a whole site, each shown as an example on `/preview/` with its pros and
+  cons; any change to a course's live site in the 3 days before one of its exams. Also:
+  progress storage, import and recovery, scheduling behaviour, course migrations, building
+  a new feature, destructive actions, and weakening or skipping a required check.
+- **Kit pull requests** that only change documentation, the catalog, bookkeeping or tests,
+  or add an optional feature that is off by default and touches no existing behaviour,
+  may be merged after an independent review and green required checks. Every other kit
+  pull request waits for him.
+- **Study methods and research.** Keep building study methods from what has worked across
+  his courses. Research, learning science included, only when it is needed to improve a
+  site or a study method. Larger ideas go to him as options, with citations in AMA 11th
+  edition style.
+- **An outside view.** When a design question is stuck or an outside view would help,
+  write a message he can paste into ChatGPT himself: what the drill is trying to do, the
+  specific questions, and nothing private. Send it to him; never send it anywhere
+  yourself.
 
 ## Checks and reporting
 

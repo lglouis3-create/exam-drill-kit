@@ -55,7 +55,8 @@ repo's history.
    that Louis merges. Catalog bookkeeping (a "used by <course>" line, a dated
    evidence note) may merge automatically. Course repos keep their existing
    rule of merging automatically (amended by §12 decision 10, 2026-11-03: not where
-   it would change a live site without Louis's approval).
+   it would change a live site without Louis's approval; widened 2026-12-10 for the
+   changes his working rules leave to Claude, `review/standing-autonomy-2026-12-10.md`).
 2. **Learning-science research is a proposal.** When the skill sees an
    opportunity to improve how material is presented or practised, it may read
    learning-science research and then present a plan for Louis to review. It
@@ -441,7 +442,7 @@ changes an earlier section, this section is current.
     - **Louis's approval stays required**, inside or outside a pull request, for:
       - progress storage, import and recovery, and scheduling behaviour;
       - course migrations, and live-course updates other than the routine updates of the
-        2026-11-08 amendment below;
+        2026-11-08 amendment and the changes of the 2026-12-10 amendment below;
       - destructive actions, permission changes, and consequential design choices that
         are not resolved;
       - weakening, skipping or exempting a required check.
@@ -449,8 +450,9 @@ changes an earlier section, this section is current.
       Every other pull request also waits for his yes, for example a core change outside
       the list above. #32 (Import) is not merged under this decision (Louis,
       2026-11-03).
-    - **Amended 2026-12-10** (`review/standing-autonomy-2026-12-10.md`, his words; the
-      rest of this bullet stands where it does not conflict): Claude decides on its own,
+    - **Louis's working rules, 2026-12-10** (`review/standing-autonomy-2026-12-10.md`, his
+      words; they amend the "Live courses" bullet below, which stands where it does not
+      conflict): Claude decides on its own,
       and reports in the weekly summary, design, layout and navigation improvements, speed
       fixes, turning on a kit feature that fits a course's material and exam style,
       carrying an improvement from one course into the others, and updating courses to
@@ -460,10 +462,11 @@ changes an earlier section, this section is current.
       course content, and removing a feature or redesigning a whole site, each shown as an
       example on `/preview/` with pros and cons; and any change to a course's live site in
       the 3 days before one of that course's exams.
-    - **Live courses** stay unchanged unless Louis approves their update separately. An
-      unattended run (the kit-update run, a Mode 5 scheduled ingest, any scheduled task)
-      never changes a live site without his reply; its work waits at `/preview/` or on a
-      branch. **Amended 2026-11-08** (`review/standing-autonomy-2026-11-08.md` §1, his
+    - **Live courses** stay unchanged unless Louis approves their update separately, except
+      the changes his working rules of 2026-12-10 (above) leave to Claude. An unattended run
+      (the kit-update run, a Mode 5 scheduled ingest, any scheduled task) never changes a
+      live site without his reply, except for those changes; its other work waits at
+      `/preview/` or on a branch. **Amended 2026-11-08** (`review/standing-autonomy-2026-11-08.md` §1, his
       words): a *routine* course update is prepared, validated and published without his
       reply, after the exact candidate is verified, the required checks and independent
       review have passed, and the published build is confirmed to match the validated
@@ -480,7 +483,8 @@ changes an earlier section, this section is current.
       decisions come to him before a live course is switched. Recorded holds (DEENT's pending release and its kit-preview
       pause) stay until their conditions are resolved or he lifts them. The rest of this
       bullet stands for every other case. A course session changes a live site only with Louis's approval of that
-      change given in the session (his request for it, or his yes to a summary of it).
+      change given in the session (his request for it, or his yes to a summary of it),
+      or under his working rules of 2026-12-10 (above).
       Louis confirmed the part on unattended runs on 2026-11-03: the scheduled task "BDK
       daily review" prepares its work on a branch with a pull request, and, until
       2026-11-08, the "Kit update run" promoted a preview to live only after his reply. The part on course
@@ -547,7 +551,8 @@ changes an earlier section, this section is current.
          `checks.yml` ran WebKit on the template course only, and the merge waited).
       7. A course session changes a live site only with Louis's approval of that change
          given in the session (the part of "Live courses" above that his first text left
-         open; `CLAUDE.md`, open question 3, settled by his acceptance).
+         open; `CLAUDE.md`, open question 3, settled by his acceptance). Widened on
+         2026-12-10 by his working rules (`review/standing-autonomy-2026-12-10.md`).
 
 Facts from Phase 1 that correct §2 and §10: BDK has no `course.js`; v2 was written
 before PK's first engine commit, not after it; `exam-drill-template/` was never on
