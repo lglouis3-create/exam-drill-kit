@@ -1,6 +1,6 @@
 ---
-name: exam-drill-builder
-description: "Build, extend or improve an exam drill study site for one of Louis's courses with the shared exam-drill-kit (lglouis3-create/exam-drill-kit): set up a new course, add lecture material, prepare an exam build, review a question bank, schedule ingest or review, run a retro that brings a course's new features into the kit, update a drill to the latest kit, record an exam outcome, or show the drill dashboard."
+name: "exam-drill-builder"
+description: "Build, extend or improve an exam drill study site for one of Louis's courses with the shared exam-drill-kit: new course, add lecture, exam build, bank review, scheduled runs, retro into the kit, kit update, exam outcome, or dashboard."
 ---
 
 # Exam drill builder
