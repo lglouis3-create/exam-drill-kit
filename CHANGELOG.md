@@ -22,6 +22,9 @@ Dated kit changes, newest first.
 ## 2026-12-04 (port queue: a core change moved off the porter's list)
 - `review/port-queue.md`: "Core changes found by the assessments (not nightly)" now lists tidying a professor's quoted words in question fields and course pages (Intro-Pharmacology `tidyQuoted`, `tidyHtml`). The porter's scope check of 2026-11-09 (PR #15, comment 6734123022) found that neither is part of the short-answer and graphs source, and that the kit's core draws question fields. Louis approved the move in the porter session on 2026-12-04 ("Do everything you recommend needs to be done", after the porter's list named this proposal). No code changed.
 
+## 2026-12-04 (APC is a reference course; five starter features queued)
+- `coordinator/improvements.json`: five entries from APC (rx case cards, guide layout pieces, topic order, SBAR practice, colored-chart cases), status proposed, each a starter that the course improves and the kit then upgrades. `review/port-queue.md` Tier 5 items 45 to 49 (proposed as 22 to 26; renumbered on 2026-12-10, because 22 and 23 were already used), status pending. `COURSES.md` and `coordinator/courses.json`: APC recorded as a reference course (Louis, 2026-12-04); the kit session does not edit it. No course changes; nothing switched on.
+
 ## 2026-12-02 (coordinator records: DEENT Exams 2 and 3 are published)
 - `coordinator/courses.json`: DEENT's Exam 2 (Mon 11/16) and Exam 3 (Mon 11/23) are recorded as published with their site ids; source: DEENT `CLAUDE.md` (read 2026-12-02). `coord_test.js` keeps its logic tests on the 2026-11-06 state (a clone with those two exams planned) and the dashboard row test follows the new record. Not changed: DEENT's question counts, kit pin, `inDevelopment` list and the kit-update pause, which are still the 2026-11-06 records and wait for a coordinator run to read them.
 
