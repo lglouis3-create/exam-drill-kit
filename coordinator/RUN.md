@@ -80,7 +80,10 @@ separate kit pull request for Louis's yes or no; this step changes only when tha
 
 ## 5. Report
 
-One message to Louis, only when something waits for him (a pull request for his yes or no, a
-preview, a design decision) or when there is a confirmed progress-loss risk or a live site
-problem; a push notification only for those two. A run with nothing new ends with one line
+One message to Louis when something waits for him (a pull request for his yes or no, a
+preview, a design decision), when there is a confirmed progress-loss risk or a live site
+problem, or when any course changed on its own since the last run. That last part is the
+weekly summary of Louis's working rules (2026-12-10, `skill/SKILL.md`): each change made
+without asking him, read from the course's `reviews/LOG.md` and its commits, with the
+course, what changed, why, and how to undo it; a push notification only for those two. A run with nothing new ends with one line
 per course.

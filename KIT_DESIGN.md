@@ -68,7 +68,11 @@ repo's history.
    previous version.
 5. **A design check runs every time material is added.** See Mode 2.
 6. **Design changes are previewed** at `/preview/` on the course's own site
-   before they replace the live page.
+   before they replace the live page. **Amended 2026-12-10**
+   (`review/standing-autonomy-2026-12-10.md`): design, layout and navigation
+   improvements go live after their checks and review, are reported weekly and stay
+   possible to undo; removing a feature or redesigning a whole site is still previewed,
+   with its pros and cons, and waits for Louis.
 7. **New features and upgrades are built when the material calls for them**
    and stored in the kit for later courses.
 8. **The skill creates each new course's repo** (Mode 1). Louis reports that
@@ -445,6 +449,17 @@ changes an earlier section, this section is current.
       Every other pull request also waits for his yes, for example a core change outside
       the list above. #32 (Import) is not merged under this decision (Louis,
       2026-11-03).
+    - **Amended 2026-12-10** (`review/standing-autonomy-2026-12-10.md`, his words; the
+      rest of this bullet stands where it does not conflict): Claude decides on its own,
+      and reports in the weekly summary, design, layout and navigation improvements, speed
+      fixes, turning on a kit feature that fits a course's material and exam style,
+      carrying an improvement from one course into the others, and updating courses to
+      the newest kit version, an unattended run included, each after its required checks
+      and independent review, with rollback kept. Louis is asked first for anything that
+      saves new browser data or could lose saved progress; changes to questions, answers or
+      course content, and removing a feature or redesigning a whole site, each shown as an
+      example on `/preview/` with pros and cons; and any change to a course's live site in
+      the 3 days before one of that course's exams.
     - **Live courses** stay unchanged unless Louis approves their update separately. An
       unattended run (the kit-update run, a Mode 5 scheduled ingest, any scheduled task)
       never changes a live site without his reply; its work waits at `/preview/` or on a
