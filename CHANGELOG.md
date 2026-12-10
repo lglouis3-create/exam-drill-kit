@@ -2,6 +2,13 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-10 (retro: DEENT's features catalogued and queued)
+- `FEATURES.md`: DEENT added to the course list; DEENT version lines on most-likely-stars, source-page-viewer, glossary, recorded-narration, guide-walkthroughs, exam-groups and structure-atlas, and a note on drug-list-tab; a new section with 14 entries built in DEENT as course files (review-next-folders, numbers-quiz, practice-modes, topic-hub, start-screen, site-search, try-it-after-reading, practice-these-buttons, one-page-layouts, diseases-tab, case-dropdowns, lecture-video, handout-pages, professor-colours) and reading-layout-deent. Source: DEENT `main` `a9158c3`, read-only.
+- `review/port-queue.md`: Tier 4, items 27 to 44 from DEENT (numbered after #107's proposed 22 to 26); the core-change list gains the reading-tab speed fix, review folders and the Start screen, the reading layout, graded case drop-downs, four small core fixes, DEENT's edits to nine core tests, and page and site size.
+- `coordinator/improvements.json`: `core-reading-tab-speed` and `site-size-budget` (proposed, high).
+- `COURSES.md`: DEENT's features line (core `64302e2`, 50 course files, the retro).
+- Louis asked for this on 2026-12-10 ("Okay do that", to the proposal to review DEENT and add its features to the kit's catalog and queue). No code changed; no course repository changed.
+
 ## 2026-12-04 (port queue: a core change moved off the porter's list)
 - `review/port-queue.md`: "Core changes found by the assessments (not nightly)" now lists tidying a professor's quoted words in question fields and course pages (Intro-Pharmacology `tidyQuoted`, `tidyHtml`). The porter's scope check of 2026-11-09 (PR #15, comment 6734123022) found that neither is part of the short-answer and graphs source, and that the kit's core draws question fields. Louis approved the move in the porter session on 2026-12-04 ("Do everything you recommend needs to be done", after the porter's list named this proposal). No code changed.
 
