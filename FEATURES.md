@@ -58,7 +58,7 @@ Versions:
   v2-deent  2026-11-14  from DEENT (`b7fb866` `examfold_ui.js`: Guides, Tell apart and Reference in one folder per exam, then per professor)   best for: a kit-core course with several exams   weaker at: not evaluated   course copy (`examfold_test.js`, `examswitch_test.js`)
 Evidence: none recorded.
 Used by: PH (v1), DEENT (v2-deent, its own copy)
-Known issues: adding an exam needs three page files and a `PAGE_BY_EXAM` entry (`share/FEATURES.md`).
+Known issues: adding an exam needs three page files and a `PAGE_BY_EXAM` entry (`share/FEATURES.md`). DEENT's v2-deent stores the exam shown and the folders open in `localStorage`.
 Test: none specific; `exam1-drill/src/test.js` checks anchors.
 
 ## focus-switch
@@ -381,7 +381,7 @@ Versions:
   v2-deent  2026-11-08  from DEENT (`0281922` `atlas_ui.js` and `gen_atlas.py`: structures drawn with RDKit from SMILES checked against PubChem and ChEMBL, priority badges, study controls; a structure inside a guide `262f8f4` 2026-12-05 `mol_ui.js`; "See it on the structure" `f6ddeec` 2026-11-09 `exfig_ui.js`)   best for: medicinal-chemistry structures across many drugs   weaker at: not evaluated   course copy (`atlas_check.js`, `atlas_fold_test.js`, `exfig_test.js`)
 Evidence: Louis: "I have a hard time remembering and distinguishing them" (2026-08-25; MC notes mark this from session memory, unverified).
 Used by: MC (v1), DEENT (v2-deent, its own copy)
-Known issues: ported from Louis's artifact `claude.ai/artifact/Qx3Zq6gMVACWS17UBnJiTi` (`src/atlas.js:4`).
+Known issues: ported from Louis's artifact `claude.ai/artifact/Qx3Zq6gMVACWS17UBnJiTi` (`src/atlas.js:4`). DEENT's v2-deent stores its study controls in `localStorage` under the fixed prefix `phar4346-atlas:`, which a kit version would key by the course's namespace.
 Test: a browser assertion guards the `FG`/`FGQ` split (MC corrected notes §1).
 
 ## structure-compare
@@ -924,7 +924,7 @@ Versions:
   v1  2026-11-08 to 2026-11-27  from DEENT (`77dd18a` tables and jumps; `1949880` wide; `d11622d` exam facts card; `b7fb866` purpose and section spacing; `feb79be` page buttons; `8fe0057` Topics bars and figure sources; `78aad96` wide figures; `1e1449f` working notes hidden; `eeb24f2` one sentence to a line)   best for: phone and iPad reading   weaker at: not evaluated
 Evidence: Louis's layout rule of 2026-11-22, "If the information results in a bunch of paragraph tables, always find a better layout and a more efficient design" (DEENT `CLAUDE.md`).
 Used by: DEENT (its own copies)
-Known issues: `wide_ui.js` stores a setting in `localStorage`; each wraps a core view after it draws, which a core version would not need.
+Known issues: `wide_ui.js` (the tab strip's auto-hide) and `prose_ui.js` (lines or bullet points, since `342dd94`, though its header still says nothing is stored) store a setting in `localStorage`; each wraps a core view after it draws, which a core version would not need.
 Test: `tables_test.js`, `wide_test.js`, `ux_test.js` (DEENT).
 
 ## Process features (scheduled tasks and agents)

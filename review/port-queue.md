@@ -87,11 +87,11 @@ the merge waits for Louis's yes (porter policy). Order: small and widely useful 
 | 34 | practice-modes (Learn and Exam modes for the Quiz) | `src/modes_ui.js`; tests `modes_test.js`, `modes_check.js` | — | pending (stores a setting: the mode) |
 | 35 | most-likely-stars v3-deent (stars in the reading tabs, by exam) | `src/likely_ui.js`, `src/likely_marks_ui.js`; tests `likely_marks_test.js`, `likely_check.js` | — | pending |
 | 36 | professor-colours (one colour per professor across the site) | `src/prof_ui.js`, `src/prof_marks_ui.js`; test `prof_colors_test.js` | — | pending |
-| 37 | exam-groups v2-deent (reading tabs in exam, then professor, folders) | `src/examfold_ui.js`; tests `examfold_test.js`, `examswitch_test.js` | — | pending |
+| 37 | exam-groups v2-deent (reading tabs in exam, then professor, folders) | `src/examfold_ui.js`; tests `examfold_test.js`, `examswitch_test.js` | — | pending (stores a setting: the exam and folders open) |
 | 38 | narration on the kit core (guide walkthroughs, Hear the why, narrated figures) | `src/walk_ui.js`, `src/why_ui.js`, `src/dianarr_ui.js`; tests `walk_test.js`, `dianarr_test.js` | — | pending (stores a setting: the player's place) |
 | 39 | glossary v4-deent (Glossary tab, Words in this question, My words; merge with item 18) | `src/glossary_ui.js`, `src/gloss_ui.js`; test `glossary_test.js` | — | pending (My words is new storage) |
 | 40 | one-page-layouts (Quiz and exam paper all on one page; merge with item 21) | `src/topic_list_ui.js`, `src/exam_all_ui.js`; tests `topic_list_test.js`, `exam_all_test.js` | — | pending (stores a setting: the layout) |
-| 41 | structure-atlas v2-deent (RDKit drawings, priority badges, structure in a guide) | `src/atlas_ui.js`, `src/gen_atlas.py`, `src/mol_ui.js`, `src/exfig_ui.js`; `coordinator/improvements.json` `rdkit-atlas-generator` | — | pending |
+| 41 | structure-atlas v2-deent (RDKit drawings, priority badges, structure in a guide) | `src/atlas_ui.js`, `src/gen_atlas.py`, `src/mol_ui.js`, `src/exfig_ui.js`; `coordinator/improvements.json` `rdkit-atlas-generator` | — | pending (stores a setting: the Atlas study controls) |
 | 42 | case-dropdowns, display only (graded version: core-change list) | `src/dd_ui.js` | — | pending |
 | 43 | handout-pages (the professor's handout as the topic page) | `src/handout_ui.js`; test `handout_test.js` | — | pending |
 | 44 | lecture-video (recorded slides on the topic hub and in Guides) | `src/video_ui.js`, `src/video_data.js` | — | pending (after the site-size item in the core-change list) |
@@ -123,7 +123,7 @@ each:
   **Start screen with a shorter tab strip** (`src/start_ui.js`, `1e1449f`): upgrades of core views.
 - **Reading layout** (`FEATURES.md` reading-layout-deent): table cells as lines and phone cards,
   one sentence to a line, section spacing, "On this page" buttons, landing highlights, iPad and
-  Mac layout with an auto-hiding tab strip (stores a setting), Topics bars, the exam facts card,
+  Mac layout with an auto-hiding tab strip (stores a setting), one sentence to a line or bullet points (stores a setting), Topics bars, the exam facts card,
   figure purpose sentences and source captions, wider step-through figures, and no working notes
   shown to students (`clean_ui.js`).
 - **Graded case drop-downs**: a core item type for DEENT's display-only `dd_ui.js`.
