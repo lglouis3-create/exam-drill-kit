@@ -2,6 +2,12 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-10 (Louis's working rules and his decisions on the waiting approvals)
+- `skill/SKILL.md`: "Louis's working rules for every drill": features chosen from each course's material and exams; what runs on its own and is reported weekly; what asks him first, with a `/preview/` example and pros and cons for content changes and for removals or whole-site redesigns; research only when needed; an outside-view message he sends himself. Mode 1 step 3, Mode 2's design check, Mode 5, Publishing, Mode 7 step 2 and the recommendation method follow it.
+- `skill/installed/SKILL.md`: the rules section rewritten to match; Louis reinstalls it from a review card.
+- `KIT_DESIGN.md` (decisions 1, 6 and 10), `CLAUDE.md` and `coordinator/RUN.md` (the weekly summary) widened to match. Unattended runs may now change a live site for the "decides on its own" list.
+- `review/standing-autonomy-2026-12-10.md` (his words) and `review/decisions-2026-12-10.md` (his answers to the decision sheet, A1 to C4, and what is held).
+
 ## 2026-12-10 (the installed skill loads this kit's skill)
 - `skill/installed/SKILL.md` (new): the proposed installed `exam-drill-builder` skill. It attaches the kit, reads `skill/SKILL.md` from `origin/main` at the start of every session, and keeps Louis's standing rules. It replaces the installed version that still pointed new courses to `exam-drill-template/` in Medicinal-chemistry, a folder no longer on that repository's `main` (read 2026-12-10). Louis chose this fix on 2026-12-10 ("Yes do that please", to the proposal to update the drill skill first).
 - `skill/SKILL.md`: a note on the installed copy; "harvest <course> into the kit" starts Mode 6; reuse before building (search the catalog, the modules, the improvement registry and the other courses first; a feature built in a course before an exam is recorded in `coordinator/improvements.json` the same session); the kit-update run is described as weekly, Thursday 11:47 PM Central, as `coordinator/automations.json` records (it said every day at 2:47 AM).

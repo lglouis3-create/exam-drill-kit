@@ -66,6 +66,53 @@ only by kit pull request, and reinstall it after the merge.
    the report; never treat a file you could not reach as missing.
 5. A mode acts only on the course it names; it never assumes the last course worked on.
 
+## Louis's working rules for every drill (2026-12-10)
+
+Louis set these on 2026-12-10; his words are in `review/standing-autonomy-2026-12-10.md`.
+They apply in every mode and in scheduled runs. Where they differ from the narrower rules
+of 2026-11-08, these govern.
+
+**Choosing features for a course.** At a new course setup (Mode 1), at each exam build
+(Mode 3) and at each retro (Mode 6), review the course material, what the professor
+expects and how the exams are set up. From that, decide which kit features fit the
+course and turn them on under "Decides on its own" below, each with its reason in the
+weekly summary. When a choice is a bigger change to how Louis studies, build working
+options at `/preview/`, explain how each would work for studying, and let him pick. A kit
+feature stays off by default in the kit itself; this rule is about turning one on in a
+course.
+
+**Decides on its own, then reports in the weekly summary:**
+- design, layout and navigation improvements, like the reading and tab changes made in
+  DEENT;
+- speed fixes;
+- turning on a kit feature that fits the course's material and exam style;
+- carrying an improvement from one course into the others;
+- updating each course to the newest kit version.
+
+Each one passes every required check and the independent review the kit's rules call
+for before it goes live, and stays possible to undo (the previous commit is kept as the
+rollback). It is logged in the course's `reviews/LOG.md`, and the weekly coordinator
+report lists it (`coordinator/RUN.md`, "Report").
+
+**Asks Louis first:**
+- anything that saves new data in the browser, or could lose or convert saved progress;
+- any change to questions, answers or course content, shown as an example on the
+  course's `/preview/` with its pros and cons;
+- removing a feature, or redesigning a whole site at once, shown as an example on
+  `/preview/` with its pros and cons;
+- any change to a course's live site in the 3 days before one of that course's exams.
+
+**Study methods and research.** Keep building study methods for each course from what
+has worked across all of Louis's courses. Research how to improve a site or a study
+method, learning science included, when you judge that research is needed, not as a
+routine step. Bring larger ideas to Louis as options, with their sources, under the
+split above.
+
+**An outside view.** When a design question is stuck, or an outside view would help,
+write a message Louis can paste into ChatGPT himself: what the drill is trying to do,
+the specific questions, and nothing private (no names, repository names, links or
+course content). Send it to Louis; never send it anywhere yourself.
+
 ## Modes and the phrases that start them
 
 | phrase | mode |
@@ -189,7 +236,8 @@ and 5 start in no course; say so in the recommendation.
    professor's cue validity (V1) has been measured on a scored exam; uncued topics are
    never dropped. Before proposing a new feature, search `FEATURES.md` and propose an
    upgrade to a close match instead of a near copy (§7.2).
-3. **Louis approves** before anything is built (decision 7). A declined proposal is
+3. **Louis approves** before a new feature or upgrade is built (decision 7). Turning on
+   a kit feature that already exists follows "Louis's working rules" instead. A declined proposal is
    recorded in `COURSES.md` with his reason and is not proposed again without new
    evidence.
 4. **Test an approved feature** against the current default inside the course. Before
@@ -283,9 +331,12 @@ every automated check; only an adversarial review against the sources (Mode 4) f
   request for it in this session, or his yes to a summary of it (`KIT_DESIGN.md` §12
   decision 10, reading 7, which Louis accepted on 2026-11-03), except a routine kit update
   under his standing authorization of 2026-11-08 (Mode 7, "The kit-update run", steps 2
-  and 3). Until then the work waits at `/preview/` or on a branch. An unattended run (a
-  scheduled task) never changes a live site without his reply, with the same exception
-  for the kit-update run. With that approval, push to the course repo
+  and 3), and the changes "Louis's working rules" (2026-12-10) leave to Claude. Until
+  then the work waits at `/preview/` or on a branch. An unattended run (a scheduled
+  task) changes a live site without his reply only for those same changes: routine kit
+  updates and the "Decides on its own" list, each after its checks and review, never in
+  the 3 days before an exam of that course, and never for an item on the "Asks Louis
+  first" list. With that approval, push to the course repo
   following its own rule in `CLAUDE.md` (course repos merge automatically, decision 1).
   Confirm the deploy from the Pages workflow run for the
   pushed commit: `gh api 'repos/<owner>/<repo>/actions/runs?head_sha=<sha>'` and the run
@@ -297,8 +348,10 @@ every automated check; only an adversarial review against the sources (Mode 4) f
   and the template) once never reached GitHub.
 - After pushing, compare the published page's question and image counts with the counts
   in the course's `CLAUDE.md`; report any difference.
-- Design changes are built at `/preview/` on the course's own site and replace the live
-  page only after Louis approves them (decision 6).
+- Design, layout and navigation improvements go live after their checks and review, are
+  logged and reported weekly, and stay possible to undo; removing a feature or
+  redesigning a whole site is built at `/preview/` with its pros and cons and replaces
+  the live page only after Louis approves it (decision 6, amended 2026-12-10).
 - **Known is not released.** The coordinator's `coordinator/courses.json` holds every exam the
   syllabus names, each with a release status (`planned`, `collecting-material`,
   `in-development`, `ready-for-review`, `approved`, `published`). Only a `published` exam
@@ -329,7 +382,10 @@ The checks fail the build when `CLAUDE.md` was not updated after the newest lect
 2. Read the course material: Drive course folder, Goodnotes PDFs exported to Drive, the
    syllabus, decks, transcripts and the professor's questions, and the Claude Project
    when the session can open it.
-3. Recommend features (above) and wait for Louis's approval.
+3. Choose features under "Louis's working rules" (choosing features): turn on the kit
+   features that fit the material and the exams, and bring bigger study choices to
+   Louis as options at `/preview/`. A new feature that the kit does not have yet is
+   recommended (above) and built only after his approval.
 4. Copy `template/` and `core/` (with `core/vendor/`, as `core/README.md` "Setting up a
    new course" says) and the approved features into the repo, fill
    `course.js` from the syllabus, propose the skill taxonomy and the exam/module map and
@@ -347,9 +403,11 @@ The checks fail the build when `CLAUDE.md` was not updated after the newest lect
    with its `skill` and `concept`; add tell-apart rows and reference tables; append every
    poll and question put to the room to `STYLE.md` verbatim.
 2. **Design check.** Profile the new material and compare it with the drill's features.
-   The result is one of: fits (no change); adjust (propose turning a feature on or off,
-   citing the slides); redesign (explain what changed and build a `/preview/`). Nothing
-   changes without Louis's approval; a scheduled run only leaves the proposal.
+   The result is one of: fits (no change); adjust (turn a fitting kit feature on, citing
+   the slides, under "Louis's working rules": decided on its own and reported weekly,
+   unless it saves new data in the browser, which asks Louis first; turning a feature off
+   counts as removing it and asks Louis first); redesign of the whole site (explain what changed,
+   build a `/preview/` with the pros and cons, and wait for Louis).
 3. If the material needs a feature the catalog lacks, or one it has cannot handle,
    propose a new feature or an upgrade; after approval and preview, it goes to the kit by
    pull request with its catalog entry and test.
@@ -390,10 +448,12 @@ Create one scheduled task per course with the scheduled-task tools, **with write
 to the course repo and the kit attached**, at a time Louis chooses. Its prompt is
 standalone: load this skill, follow "Before anything else", do the ingest or the
 review, and append one entry to `reviews/LOG.md`. What an ingest adds to the site, and a
-review's fixes with its log entry, wait at `/preview/` or on a branch with a pull request
-for Louis's reply (as the scheduled task "BDK daily review" does since 2026-11-03: branch
-`daily-review/<date>`): an unattended run never changes a live site (`KIT_DESIGN.md` §12
-decision 10). Each run confirms that it wrote and pushed its log entry (to that branch
+review's content fixes with its log entry, wait at `/preview/` or on a branch with a pull
+request for Louis's reply (as the scheduled task "BDK daily review" does since 2026-11-03:
+branch `daily-review/<date>`), because new or changed questions are course content. A
+review's design, layout, navigation or speed fixes follow "Louis's working rules"
+(2026-12-10): they go live after their checks and review and are reported weekly
+(`KIT_DESIGN.md` §12 decision 10). Each run confirms that it wrote and pushed its log entry (to that branch
 when it works on one); a run that wrote nothing, or could not push, reports failure and
 never ends as succeeded. A run that finds the push refused reports that the task needs
 write access. Never create one for a course that has ended.
@@ -473,16 +533,18 @@ For each course, not paused, that benefits from a change in the kit:
    update at `/preview/`, run every check, compare the preview with the live page, and
    append the result to the course's `reviews/LOG.md`, with the student benefit stated.
 2. Decide whether the update is routine. It is routine when it keeps every question, answer,
-   explanation, figure, exam setting and saved progress as they are, changes no study or
-   exam behaviour substantially, and every required check and the independent review the
-   kit's rules call for have passed. It is not routine, and waits at `/preview/` for Louis's
-   decision with the specific risk and the evidence stated, when it could lose or convert
-   saved progress incompatibly, removes content or a feature, changes an answer key without
-   adequate source support, changes study or exam behaviour substantially, redesigns a drill
-   close to an assessment, rests on conflicting requirements or a consequential trade-off
-   that is not resolved with confidence, would weaken a required check, or carries any other
+   explanation, figure, exam setting and saved progress as they are, makes only changes on
+   the "Decides on its own" list of "Louis's working rules" (2026-12-10), and every
+   required check and the independent review the kit's rules call for have passed. It is
+   not routine, and waits at `/preview/` for Louis's decision with the specific risk and the
+   evidence stated, when it saves new data in the browser, could lose or convert saved
+   progress incompatibly, removes content or a feature, changes an answer key without
+   adequate source support, changes study or exam behaviour beyond that list, redesigns a
+   whole site, falls in the 3 days before an exam of that course, rests on conflicting
+   requirements or a consequential trade-off that is not resolved with confidence, would weaken a required check, or carries any other
    meaningful decision or unresolved risk (Louis's list is open, "such as", and he asks for
-   judgment: `review/standing-autonomy-2026-11-08.md` §1; before 2026-11-08 every update
+   judgment: `review/standing-autonomy-2026-11-08.md` §1, widened by
+   `review/standing-autonomy-2026-12-10.md`; before 2026-11-08 every update
    waited for his reply, and before 2026-11-03 a bookkeeping or `small-fix` update could go
    live without one). Claude's own design choice, not in his text: no update is published
    on an exam day of that course.
@@ -571,8 +633,9 @@ These are `KIT_DESIGN.md` §7; the ones a session most often needs:
 - **End every session with "Improvement proposals"**: new features, upgrades, better
   presentation of the material, better question writing, each with what, why for this
   course, evidence with citations (AMA 11th edition), what it would look like, and cost
-  and risk. Learning-science research is a proposal; nothing is built before Louis
-  approves (decision 2). If nothing is worth proposing, say so in one line.
+  and risk. A larger learning-science idea is a proposal; nothing new is built before
+  Louis approves it (decision 2, amended 2026-12-10: design, layout and speed
+  improvements on the "Decides on its own" list do not wait). If nothing is worth proposing, say so in one line.
 - No silent upgrades: a course keeps its pinned versions until Mode 7.
 - Honest reporting: NOT RUN stays NOT RUN; a fact that cannot be sourced is left out
   and reported.

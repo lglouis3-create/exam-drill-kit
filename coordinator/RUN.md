@@ -76,9 +76,12 @@ notices", and trial a feature switched on, compared with before) set these rules
   Kit update run (its own rules, `skill/SKILL.md` Mode 7) may build a course's `/preview/` with
   the module on, run the course's checks, compare the preview with the live page by the
   evaluation plan, and log the result. The coordinator does none of this.
-- **Decision.** A clear pass with no risk may be published as a routine update only where
-  `review/standing-autonomy-2026-11-08.md` allows it; a feature that changes how a student studies
-  is a meaningful decision, so it stays at `/preview/` and Louis is asked, with the comparison.
+- **Decision.** A clear pass with no risk may be published as a routine update where
+  `review/standing-autonomy-2026-11-08.md` and Louis's working rules of 2026-12-10
+  (`review/standing-autonomy-2026-12-10.md`) allow it: a kit feature that fits the course's
+  material and exam style is turned on and reported in the weekly summary. A feature that saves
+  new data in the browser, changes course content or removes a feature stays at `/preview/`
+  and Louis is asked, with the comparison and its pros and cons.
   When the evaluation cannot decide (no measure, a tie, or a mixed result), Louis is asked.
 - **Kit only for the run itself.** The coordinator opens nothing in a course repository.
 - **Not prepared by a run:** a core change, a change to progress storage, import, recovery or
@@ -108,7 +111,11 @@ notices", and trial a feature switched on, compared with before) set these rules
 
 ## 5. Report
 
-One message to Louis, only when something waits for him (a pull request for his yes or no, a
-preview, a design decision) or when there is a confirmed progress-loss risk or a live site
-problem; a push notification only for those two. A run with nothing new ends with one line
-per course.
+One message to Louis when something waits for him (a pull request for his yes or no, a
+preview, a design decision), when there is a confirmed progress-loss risk or a live site
+problem, or when any course changed on its own since the last run. That last part is the
+weekly summary of Louis's working rules (2026-12-10, `skill/SKILL.md`): each change made
+without asking him, read from the course's `reviews/LOG.md` and its commits, with the
+course, what changed, why, and how to undo it. A push notification goes out only for a
+confirmed progress-loss risk or a live site problem. A run with nothing new ends with one
+line per course.

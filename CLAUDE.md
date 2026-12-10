@@ -155,8 +155,10 @@ change to the design, a policy or an approval rule.
   "Kit updater") was created on 2026-11-30 at Louis's request. A run records improvements,
   registers a new course repository, and queues every reusable feature it notices
   as a port-queue entry, upgrades included (`coordinator/RUN.md` step 3, Louis 2026-12-02); no
-  automatic retrospectives, no course-repository changes by the coordinator, nothing switched on
-  in a live course without the Kit update run's preview comparison and Louis's decision.
+  automatic retrospectives, and no course-repository changes by the coordinator. A feature is
+  switched on in a live course only after the Kit update run's preview comparison: a fitting
+  feature on its own and reported weekly, and one that saves new browser data, changes content
+  or removes a feature with Louis's decision (his working rules, 2026-12-10).
 - **Kit-update previews paused for DEENT** (Louis, 2026-11-06; `coordinator/courses.json`
   `kitUpdate`, `node coordinator/coord.js kitupdate`): the nightly run keeps DEENT's
   read-only checks and reports the pause; its working branch and preview stay untouched.
@@ -209,7 +211,7 @@ change to the design, a policy or an approval rule.
     2026-11-01 decisions for Pharmacokinetics and Intro to Pharmacology), that a kit
     commit or pin difference alone triggers no preview, publication or notification, and
     that Medicinal-chemistry has ended but stays eligible for fitting improvements. A course session changes a live site only
-    with his approval of that change in the session (decision 10, reading 7).
+    with his approval of that change in the session (decision 10, reading 7) (widened on 2026-12-10: the changes on the "Decides on its own" list of Louis's working rules, `review/standing-autonomy-2026-12-10.md`, go live without his reply after their checks and review).
   - Investigate a failed check and keep its evidence; rerun for diagnosis, never
     until green.
   - Put explanations, test results, uncertainties and review requests on the pull
@@ -299,7 +301,7 @@ change to the design, a policy or an approval rule.
    says that its in-course comparison starts nowhere until then.
 3. "Keep live courses unchanged unless I separately approve their updates" (2026-11-03):
    which course changes count as separately approved? Settled on 2026-11-03. Louis
-   settled the unattended runs: they never change a live site without his reply. He then
+   settled the unattended runs: they never change a live site without his reply (widened on 2026-12-10: the changes on the "Decides on its own" list of Louis's working rules, `review/standing-autonomy-2026-12-10.md`, go live without his reply after their checks and review). He then
    accepted Claude's reading for course sessions (`KIT_DESIGN.md` §12 decision 10,
    reading 7): a course session changes a live site only with his approval of that
    change given in the session (his request for it, or his yes to a summary of it), also
