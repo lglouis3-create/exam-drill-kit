@@ -8,6 +8,7 @@ Dated kit changes, newest first.
 - `coordinator/improvements.json`: `core-reading-tab-speed` and `site-size-budget` (proposed, high).
 - `COURSES.md`: DEENT's features line (core `64302e2`, 50 course files, the retro).
 - Louis asked for this on 2026-12-10 ("Okay do that", to the proposal to review DEENT and add its features to the kit's catalog and queue). No code changed; no course repository changed.
+
 ## 2026-12-10 (records: two merged items no longer shown as waiting)
 - `coordinator/improvements.json`: `blank-item-type` and `drug-list-persistent-outcomes` are `adopted`. Both merged on 2026-11-09 (kit pull requests #97 and #92) and still read `awaiting-approval`.
 - `review/port-queue.md`: item 23 (drug-list-tab v2) is done (#92). The core-change list no longer names fill in the blank (#97) or a paper for pools with `marks:null` (`core/nullexam.js`, 2026-11-01) as open; a closing line records both.
