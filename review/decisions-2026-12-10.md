@@ -48,6 +48,12 @@ Worksheet ink (draft #17) is not in this approval; it waits on C4.
 - **C3, the report (#66):** held, not merged. The sheet described it as recommending a
   compressed record; its document at head `0ff37ee` recommends keeping today's full copy
   and adopting no compression until phone timings exist. Louis is told before it merges.
+- **C2, the exam-paper fix (#53):** approved, but not merged. Bringing it up to date with
+  `main` conflicts in `core/shell.html` and `core/views.js` with the later change that parks
+  a running paper per profile (`parkSession`, `resumeSession`, `EX.owner`, from `eaebd56`).
+  Both change what happens to a paper on a profile switch, so the update is a redesign of
+  that interplay, not a mechanical merge. It needs a rework, its checks and an independent
+  review before it can merge.
 - **C3, the per-save time limit:** the report proposes 200 ms; Louis has not set it.
 - **C4, ink storage (#81):** waits for real iPhone or iPad and Android tests.
 - **B1, E and F:** the two optional core changes.
