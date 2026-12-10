@@ -2,6 +2,10 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-10 (the first switch-on of a feature with approved storage)
+- `skill/SKILL.md` and `skill/installed/SKILL.md`: the first time a feature whose storage Louis approved is turned on in a course, the ask tells and shows him in plain, easy-to-read words what it will do for the site and how it helps him study, with a `/preview/` example (Louis, 2026-12-10).
+- `review/standing-autonomy-2026-12-10.md` §4: his words. `review/decisions-2026-12-10.md`: that condition, and the storage report (#66) added as a record.
+
 ## 2026-12-10 (Louis's working rules and his decisions on the waiting approvals)
 - `skill/SKILL.md`: "Louis's working rules for every drill": features chosen from each course's material and exams; what runs on its own and is reported weekly; what asks him first, with a `/preview/` example and pros and cons for content changes and for removals or whole-site redesigns; research only when needed; an outside-view message he sends himself. Mode 1 step 3, Mode 2's design check, Mode 5, Publishing, Mode 7 step 2 and the recommendation method follow it.
 - `skill/installed/SKILL.md`: the rules section rewritten to match; Louis reinstalls it from a review card.

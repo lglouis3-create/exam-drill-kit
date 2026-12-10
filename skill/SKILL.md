@@ -95,7 +95,11 @@ rollback). It is logged in the course's `reviews/LOG.md`, and the weekly coordin
 report lists it (`coordinator/RUN.md`, "Report").
 
 **Asks Louis first:**
-- anything that saves new data in the browser, or could lose or convert saved progress;
+- anything that saves new data in the browser, or could lose or convert saved progress.
+  This includes the first time a feature whose storage Louis already approved is turned on
+  in a course. That ask tells and shows him, in plain, easy-to-read words, what the feature
+  will do for the site and how it helps him study, with an example on the course's
+  `/preview/`;
 - any change to questions, answers or course content, shown as an example on the
   course's `/preview/` with its pros and cons;
 - removing a feature, or redesigning a whole site at once, shown as an example on
