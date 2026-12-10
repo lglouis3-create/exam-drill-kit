@@ -2,6 +2,10 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-10 (the installed skill loads this kit's skill)
+- `skill/installed/SKILL.md` (new): the proposed installed `exam-drill-builder` skill. It attaches the kit, reads `skill/SKILL.md` from `origin/main` at the start of every session, and keeps Louis's standing rules. It replaces the installed version that still pointed new courses to `exam-drill-template/` in Medicinal-chemistry, a folder no longer on that repository's `main` (read 2026-12-10). Louis chose this fix on 2026-12-10 ("Yes do that please", to the proposal to update the drill skill first).
+- `skill/SKILL.md`: a note on the installed copy; "harvest <course> into the kit" starts Mode 6; reuse before building (search the catalog, the modules, the improvement registry and the other courses first; a feature built in a course before an exam is recorded in `coordinator/improvements.json` the same session); the kit-update run is described as weekly, Thursday 11:47 PM Central, as `coordinator/automations.json` records (it said every day at 2:47 AM).
+
 ## 2026-12-04 (port queue: a core change moved off the porter's list)
 - `review/port-queue.md`: "Core changes found by the assessments (not nightly)" now lists tidying a professor's quoted words in question fields and course pages (Intro-Pharmacology `tidyQuoted`, `tidyHtml`). The porter's scope check of 2026-11-09 (PR #15, comment 6734123022) found that neither is part of the short-answer and graphs source, and that the kit's core draws question fields. Louis approved the move in the porter session on 2026-12-04 ("Do everything you recommend needs to be done", after the porter's list named this proposal). No code changed.
 
