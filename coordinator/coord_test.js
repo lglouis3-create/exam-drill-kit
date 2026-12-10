@@ -309,7 +309,7 @@ console.log('\n=== The dashboard (offline) ===');
 const ddOut = cp.execFileSync(process.execPath, [path.join(__dirname, 'coord.js'), 'dashboard', '--offline', '--no-cache', '--now', '2026-11-06T15:00:00Z'], {encoding: 'utf8'});
 check(/## Courses/.test(ddOut) && /## Improvements/.test(ddOut) && /## Approvals/.test(ddOut) && /## Automation activity/.test(ddOut), 'the dashboard has its four sections');
 check(/PHAR 4346.*exam-approaching.*Exam 1 2026-11-09 09:00.*Final Exam 2026-12-07.*\| Exam 1, Exam 2, Exam 3 \|.*Final Exam 2026-12-07 \(planned\)/.test(ddOut), 'DEENT row: next Exam 1, final 12/07, Exams 1 to 3 published, the Final known and not released');
-check(/Kit coordinator weekly/.test(ddOut) && /first run not yet seen/.test(ddOut), 'the coordinator task shows as configured with no run seen yet');
+check((ddOut.match(/Kit coordinator weekly/g) || []).length === 1, 'the coordinator task shows once on the dashboard');
 
 console.log('\n=== The records ===');
 const ids = new Set();

@@ -540,10 +540,10 @@ answer log, and turn what it shows into improvement proposals.
   - completed: monthly, with a quarterly deep audit;
   - archived: only on change.
 - It skips unchanged code and records every improvement it finds in
-  `coordinator/improvements.json`. Preparing improvements (branches, pull requests, port-queue
-  entries) and starting retrospectives on its own are a separate proposal for Louis's yes or
-  no; until it is merged, a run prepares nothing and a retrospective happens only when Louis
-  asks for one (Mode 6).
+  `coordinator/improvements.json`, and queues every reusable feature or upgrade it notices as
+  a `review/port-queue.md` entry with an evaluation plan (Louis, 2026-12-02; merged
+  2026-12-10; `coordinator/RUN.md` step 3). It opens no branch or pull request in a course
+  repository, and a retrospective happens only when Louis asks for one (Mode 6).
 - It never publishes a course site or merges a course repository's main.
 
 ## The scheduler
