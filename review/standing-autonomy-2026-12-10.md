@@ -68,3 +68,15 @@ Rules: keep building study methods from what has worked across his courses; rese
 him as options with sources. When a design question is stuck or an outside view would help,
 write a message he can paste into ChatGPT himself (what the drill is trying to do, the
 specific questions, nothing private) and send it to him; never send it anywhere directly.
+
+## 4. The first switch-on of a feature with approved storage (verbatim, 2026-12-10)
+
+Asked whether a feature whose browser storage he approved should still ask him the first time
+it is turned on in a course:
+
+> 2. Okay that is fine for the first time, but it has to tell and show me the benefits and what
+> it will do for the site in plain easy to understand and read.
+
+Rule: that first ask tells and shows him, in plain, easy-to-read words, what the feature will do
+for the site and how it helps him study, with an example on the course's `/preview/`. Turning a
+feature off still counts as removing it and asks him first, as written in §2's reading.
