@@ -8,6 +8,10 @@ Dated kit changes, newest first.
 - `coordinator/improvements.json`: `core-reading-tab-speed` and `site-size-budget` (proposed, high).
 - `COURSES.md`: DEENT's features line (core `64302e2`, 50 course files, the retro).
 - Louis asked for this on 2026-12-10 ("Okay do that", to the proposal to review DEENT and add its features to the kit's catalog and queue). No code changed; no course repository changed.
+## 2026-12-10 (records: two merged items no longer shown as waiting)
+- `coordinator/improvements.json`: `blank-item-type` and `drug-list-persistent-outcomes` are `adopted`. Both merged on 2026-11-09 (kit pull requests #97 and #92) and still read `awaiting-approval`.
+- `review/port-queue.md`: item 23 (drug-list-tab v2) is done (#92). The core-change list no longer names fill in the blank (#97) or a paper for pools with `marks:null` (`core/nullexam.js`, 2026-11-01) as open; a closing line records both.
+- Louis asked for this cleanup on 2026-12-10 ("Okay do that", to the proposal to correct the records). No code changed.
 
 ## 2026-12-04 (port queue: a core change moved off the porter's list)
 - `review/port-queue.md`: "Core changes found by the assessments (not nightly)" now lists tidying a professor's quoted words in question fields and course pages (Intro-Pharmacology `tidyQuoted`, `tidyHtml`). The porter's scope check of 2026-11-09 (PR #15, comment 6734123022) found that neither is part of the short-answer and graphs source, and that the kit's core draws question fields. Louis approved the move in the porter session on 2026-12-04 ("Do everything you recommend needs to be done", after the porter's list named this proposal). No code changed.
