@@ -91,9 +91,9 @@
             "date": "2026-11-16",
             "start": "09:00",
             "minutes": 90,
-            "siteId": null,
-            "status": "planned",
-            "source": "DEENT syllabus SyllabusF26---PHAR-4346---PT-III-DEENT.pdf, 'Tentative exam dates' table, as recorded in DEENT reviews/COURSE_STATUS.json at 3ce3c20 (read 2026-11-06); dates also from Louis, 2026-11-06",
+            "siteId": "exam2",
+            "status": "published",
+            "source": "DEENT syllabus SyllabusF26---PHAR-4346---PT-III-DEENT.pdf, 'Tentative exam dates' table, as recorded in DEENT reviews/COURSE_STATUS.json at 3ce3c20 (read 2026-11-06); dates also from Louis, 2026-11-06; release status: DEENT CLAUDE.md (read 2026-12-02): Exam 2 Mon 11/16, 9:00-10:30, built and released from 2026-11-09 (course.js exams[1]); date and 90 minutes match this entry's syllabus record",
             "coverage": "Lectures 1-4 (30%), Lectures 5-8 (70%)",
             "cumulative": true,
             "questions": 50
@@ -104,9 +104,9 @@
             "date": "2026-11-23",
             "start": "09:00",
             "minutes": 90,
-            "siteId": null,
-            "status": "planned",
-            "source": "DEENT syllabus SyllabusF26---PHAR-4346---PT-III-DEENT.pdf, 'Tentative exam dates' table, as recorded in DEENT reviews/COURSE_STATUS.json at 3ce3c20 (read 2026-11-06); dates also from Louis, 2026-11-06",
+            "siteId": "exam3",
+            "status": "published",
+            "source": "DEENT syllabus SyllabusF26---PHAR-4346---PT-III-DEENT.pdf, 'Tentative exam dates' table, as recorded in DEENT reviews/COURSE_STATUS.json at 3ce3c20 (read 2026-11-06); dates also from Louis, 2026-11-06; release status: DEENT CLAUDE.md (read 2026-12-02): Exam 3 Mon 11/23, 9:00-10:30, 50 questions, activeExam 'exam3'; releases 9a29b4a, 79a5d2d and later, Pages deploys recorded as success",
             "coverage": "Lectures 9-13",
             "cumulative": null,
             "questions": 50
@@ -306,6 +306,44 @@
             "final": true,
             "cumulative": true,
             "source": "BDK assets/app.js QUIZZES (course syllabus)"
+          }
+        ]
+      },
+      "inDevelopment": [],
+      "override": null,
+      "note": "Louis, 2026-12-04: BDK is all the drugs he should know for any course; it is foundational to the other courses."
+    },
+    {
+      "id": "apc3-outpatient",
+      "code": "PHAR 4232",
+      "name": "APC III: Outpatient Written Exam drill",
+      "term": "Fall 2026",
+      "repo": "lglouis3-create/APC",
+      "site": "https://lglouis3-create.github.io/APC/",
+      "pagesBranch": "main",
+      "siteKind": "kit",
+      "courseFile": "src/course.js",
+      "kit": {
+        "core": "64302e2ff0831c225b8fcf576cc3ef60f03a001b"
+      },
+      "siteNote": "Address from GitHub Pages' naming rule for this repository, not fetched: github.io did not answer from the run (2026-12-04). Pages deploys of main concluded success (b11ec55, 2026-11-23 18:13 UTC, 'pages build and deployment'). Attached to the Kit updater session with push access on 2026-12-04 at Louis's request.",
+      "newCourse": {
+        "found": "2026-12-04",
+        "status": "onboarded 2026-12-04 (Louis: \"Yes onboard\")",
+        "what": "Attached to the Kit updater session (push access), cloned read-only for checks, COURSES.md entry added, covered by the kit-update run from its next run. src is byte-identical to the kit's core at 8e66c7b (the kit commit 64302e2 pin has no core change since). No migration needed: it is already a kit course. Answered by Louis, 2026-12-04: the course is over (no exam after Mon 2026-11-23), and the relation to BDK is to be ignored. BDK holds the drugs to know for any course; it is foundational (Louis, 2026-12-04)."
+      },
+      "schedule": {
+        "exams": [
+          {
+            "id": "exam1",
+            "name": "Outpatient Written Exam",
+            "date": "2026-11-23",
+            "start": "13:00",
+            "minutes": 50,
+            "siteId": "exam1",
+            "status": "published",
+            "source": "APC src/course.js exams (b11ec55, read 2026-12-04): 30 questions, 15 Dr. Parsons and 15 Dr. Lahoud; the 'status' value is not verified; final exam: no exam after it, the course is over (Louis, 2026-12-04)",
+            "final": true
           }
         ]
       },

@@ -12,7 +12,9 @@ const T = s => Date.parse(s);
 const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
 const cfg = read('courses.json');
 const clone = x => JSON.parse(JSON.stringify(x));
-const deent = cfg.courses.find(c => c.id === 'deent');
+const deentRecord = cfg.courses.find(c => c.id === 'deent');
+// The logic tests below use DEENT as it was on 2026-11-06 (only Exam 1 released); the record itself has since changed.
+const deent = clone(deentRecord); deent.schedule.exams.forEach(e => { if(e.id === 'exam2' || e.id === 'exam3'){ e.status = 'planned'; e.siteId = null; } });
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'coord-test-'));
 // fake credentials, built at run time so this file holds none
 const FAKE = {ghp: 'ghp_' + 'A1'.repeat(18), gho: 'gho_' + 'B2'.repeat(18), ghs: 'ghs_' + 'C3'.repeat(18), ghu: 'ghu_' + 'D4'.repeat(18),
@@ -201,7 +203,7 @@ const ip = cfg.courses.find(c => c.id === 'intro-pharmacology');
 pr = C.checkPublished(ip, site("const COURSE = {exams:[{id:1},{id:2},{id:3},{id:4}], activeExam:4};"));
 check(pr.ok, 'numeric exam ids on the site match the schedule\'s siteId', pr);
 const realDeent = process.env.DEENT_COURSE_JS || '/home/user/deent/src/course.js';
-if(fs.existsSync(realDeent)){ pr = C.checkPublished(deent, site(fs.readFileSync(realDeent, 'utf8'))); check(pr.ok, 'the real DEENT course.js, read without running it: only released exams on the site', pr); }
+if(fs.existsSync(realDeent)){ pr = C.checkPublished(deentRecord, site(fs.readFileSync(realDeent, 'utf8'))); check(pr.ok, 'the real DEENT course.js, read without running it: only released exams on the site', pr); }
 
 console.log('\n=== Credentials are never shown or kept (review must-fix 5) ===');
 for(const [k, v] of Object.entries(FAKE)){
@@ -306,7 +308,7 @@ console.log('\n=== The dashboard: live revision, access, last results ===');
 console.log('\n=== The dashboard (offline) ===');
 const ddOut = cp.execFileSync(process.execPath, [path.join(__dirname, 'coord.js'), 'dashboard', '--offline', '--no-cache', '--now', '2026-11-06T15:00:00Z'], {encoding: 'utf8'});
 check(/## Courses/.test(ddOut) && /## Improvements/.test(ddOut) && /## Approvals/.test(ddOut) && /## Automation activity/.test(ddOut), 'the dashboard has its four sections');
-check(/PHAR 4346.*exam-approaching.*Exam 1 2026-11-09 09:00.*Final Exam 2026-12-07.*\| Exam 1 \|.*Exam 2 2026-11-16 \(planned\); Exam 3 2026-11-23 \(planned\); Final Exam 2026-12-07 \(planned\)/.test(ddOut), 'DEENT row: next Exam 1, final 12/07, Exam 1 published, the other three known and not released');
+check(/PHAR 4346.*exam-approaching.*Exam 1 2026-11-09 09:00.*Final Exam 2026-12-07.*\| Exam 1, Exam 2, Exam 3 \|.*Final Exam 2026-12-07 \(planned\)/.test(ddOut), 'DEENT row: next Exam 1, final 12/07, Exams 1 to 3 published, the Final known and not released');
 check(/Kit coordinator weekly/.test(ddOut) && /first run not yet seen/.test(ddOut), 'the coordinator task shows as configured with no run seen yet');
 
 console.log('\n=== The records ===');

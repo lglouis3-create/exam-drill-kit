@@ -14,28 +14,28 @@
       "name": "Kit feature port",
       "kind": "scheduled task trig_017nw2kiZvgqCKkgWcKuvA8V, wakes session 'Kit feature porter'",
       "responsibility": "ports queued features from course repositories into the kit as pull requests (review/port-queue.md, review/porter-policy.md)",
-      "schedule": "daily 00:45 America/Chicago",
+      "schedule": "weekly, Thursday 21:45 America/Chicago",
       "state": "active",
-      "lastRun": "2026-11-05 06:45 UTC: SUCCEEDED (wake delivered)",
+      "lastRun": "2026-11-27 03:45 UTC: SUCCEEDED (wake delivered); next 2026-12-04 03:45 UTC (read 2026-12-04 from list_triggers)",
       "verified": "yes: draft port PRs #11, #13-#22, #24-#26 and merged #36 came from it"
     },
     {
       "name": "Kit update run",
       "kind": "scheduled task trig_01QduqhookGDD8HxANEbLq4w, wakes session 'Kit updater'",
-      "responsibility": "preflight of the kit and every course in COURSES.md (five with DEENT); builds and checks a /preview/ of each kit course behind the kit's main, except a course whose kitUpdate previews are paused (DEENT since 2026-11-06), which keeps only its read-only checks and is reported as paused; never makes an update live without Louis's reply 'approve updates for <course>'",
-      "schedule": "daily 02:47 America/Chicago",
+      "responsibility": "preflight of the kit and every course in COURSES.md; assesses kit changes for each course; under Louis's standing authorization of 2026-11-08 validates and publishes a routine update after an independent review and required checks, and leaves any update with a meaningful decision or unresolved risk at /preview/; DEENT's kit-update previews stay paused (courses.json kitUpdate); step 5 added to the stored instructions on 2026-11-20 at Louis's request of 2026-11-19 in the Kit updater session: usage-limit rule",
+      "schedule": "weekly, Thursday 23:47 America/Chicago (changed from daily on 2026-11-16: Louis's request in the Kit updater session)",
       "state": "active",
-      "lastRun": "2026-11-05 08:47 UTC: SUCCEEDED (wake delivered)",
-      "verified": "yes: Medicinal-chemistry previews built and promoted after Louis's approval (COURSES.md)"
+      "lastRun": "2026-11-27 05:47 UTC: SUCCEEDED (wake delivered); next 2026-12-04 05:47 UTC (read 2026-12-04 from list_triggers)",
+      "verified": "yes: runs recorded in the Kit updater session; no update has been published since cad669b of 2026-11-09 (Medicinal-chemistry)"
     },
     {
       "name": "Kit porter feedback check",
       "kind": "scheduled task trig_013q6ZcmPDygMRdnkeUqCbDr, wakes session 'Kit feature porter'",
       "responsibility": "triages new non-Claude comments and reviews on the porter's PRs and on #57, against a checkpoint on branch porter/feedback-checkpoint; small authorized fixes only, larger work left to the nightly port run",
-      "schedule": "05:30, 10:30, 15:30, 20:30 America/Chicago (about 30 minutes after each ChatGPT review window)",
-      "state": "active (created 2026-11-06 04:12 UTC)",
-      "lastRun": "not yet fired (read 2026-11-06 04:23 UTC)",
-      "verified": "no: configured, not yet run"
+      "schedule": "weekly, Thursday 20:31 America/Chicago",
+      "state": "active",
+      "lastRun": "2026-11-27 02:31 UTC: SUCCEEDED (wake delivered); next 2026-12-04 02:31 UTC (read 2026-12-04 from list_triggers)",
+      "verified": "yes: last run 2026-11-27 02:31 UTC SUCCEEDED (wake delivered), read 2026-12-04 from list_triggers"
     },
     {
       "name": "BDK daily review",
@@ -81,6 +81,15 @@
       "state": "configured 2026-11-30, enabled; first run not yet seen",
       "lastRun": "never",
       "verified": "no"
+    },
+    {
+      "name": "Kit coordinator weekly",
+      "kind": "scheduled task trig_01R1U9cGcHt1MzsQuGauyjyw, wakes session 'Kit updater' (session_01LVkWFDAbAtw7kDGwqd43Qg)",
+      "responsibility": "follows coordinator/RUN.md; new-course check against list_repos; records in one bookkeeping pull request coordinator/run-<date>; prepares nothing",
+      "schedule": "weekly, Thursday 19:13 America/Chicago, before the porter feedback check, the feature port and the kit-update run (created 2026-11-30 by Louis)",
+      "state": "active",
+      "lastRun": "2026-12-04 01:13 UTC: SUCCEEDED (wake delivered; the first run is this one) (read 2026-12-04 from list_triggers)",
+      "verified": "the first run is this pull request"
     }
   ]
 }

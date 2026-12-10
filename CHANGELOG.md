@@ -2,6 +2,29 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-10 (the installed skill loads this kit's skill)
+- `skill/installed/SKILL.md` (new): the proposed installed `exam-drill-builder` skill. It attaches the kit, reads `skill/SKILL.md` from `origin/main` at the start of every session, and keeps Louis's standing rules. It replaces the installed version that still pointed new courses to `exam-drill-template/` in Medicinal-chemistry, a folder no longer on that repository's `main` (read 2026-12-10). Louis chose this fix on 2026-12-10 ("Yes do that please", to the proposal to update the drill skill first).
+- `skill/SKILL.md`: a note on the installed copy; "harvest <course> into the kit" starts Mode 6; reuse before building (search the catalog, the modules, the improvement registry and the other courses first; a feature built in a course before an exam is recorded in `coordinator/improvements.json` the same session); the kit-update run is described as weekly, Thursday 11:47 PM Central, as `coordinator/automations.json` records (it said every day at 2:47 AM).
+
+## 2026-12-10 (retro: DEENT's features catalogued and queued)
+- `FEATURES.md`: DEENT added to the course list; DEENT version lines on most-likely-stars, source-page-viewer, glossary, recorded-narration, guide-walkthroughs, exam-groups and structure-atlas, and a note on drug-list-tab; a new section with 14 entries built in DEENT as course files (review-next-folders, numbers-quiz, practice-modes, topic-hub, start-screen, site-search, try-it-after-reading, practice-these-buttons, one-page-layouts, diseases-tab, case-dropdowns, lecture-video, handout-pages, professor-colours) and reading-layout-deent. Source: DEENT `main` `a9158c3`, read-only.
+- `review/port-queue.md`: Tier 4, items 27 to 44 from DEENT (numbered after #107's proposed 22 to 26); the core-change list gains the reading-tab speed fix, review folders and the Start screen, the reading layout, graded case drop-downs, four small core fixes, DEENT's edits to nine core tests, and page and site size.
+- `coordinator/improvements.json`: `core-reading-tab-speed` and `site-size-budget` (proposed, high).
+- `COURSES.md`: DEENT's features line (core `64302e2`, 50 course files, the retro).
+- Louis asked for this on 2026-12-10 ("Okay do that", to the proposal to review DEENT and add its features to the kit's catalog and queue). No code changed; no course repository changed.
+
+## 2026-12-10 (records: two merged items no longer shown as waiting)
+- `coordinator/improvements.json`: `blank-item-type` and `drug-list-persistent-outcomes` are `adopted`. Both merged on 2026-11-09 (kit pull requests #97 and #92) and still read `awaiting-approval`.
+- `review/port-queue.md`: item 23 (drug-list-tab v2) is done (#92). The core-change list no longer names fill in the blank (#97) or a paper for pools with `marks:null` (`core/nullexam.js`, 2026-11-01) as open; a closing line records both.
+- Louis asked for this cleanup on 2026-12-10 ("Okay do that", to the proposal to correct the records). No code changed.
+
+
+## 2026-12-04 (port queue: a core change moved off the porter's list)
+- `review/port-queue.md`: "Core changes found by the assessments (not nightly)" now lists tidying a professor's quoted words in question fields and course pages (Intro-Pharmacology `tidyQuoted`, `tidyHtml`). The porter's scope check of 2026-11-09 (PR #15, comment 6734123022) found that neither is part of the short-answer and graphs source, and that the kit's core draws question fields. Louis approved the move in the porter session on 2026-12-04 ("Do everything you recommend needs to be done", after the porter's list named this proposal). No code changed.
+
+## 2026-12-02 (coordinator records: DEENT Exams 2 and 3 are published)
+- `coordinator/courses.json`: DEENT's Exam 2 (Mon 11/16) and Exam 3 (Mon 11/23) are recorded as published with their site ids; source: DEENT `CLAUDE.md` (read 2026-12-02). `coord_test.js` keeps its logic tests on the 2026-11-06 state (a clone with those two exams planned) and the dashboard row test follows the new record. Not changed: DEENT's question counts, kit pin, `inDevelopment` list and the kit-update pause, which are still the 2026-11-06 records and wait for a coordinator run to read them.
+
 ## 2026-12-02 (coordinator: queue every reusable feature it notices)
 - `coordinator/RUN.md` step 3: besides recording improvements, a run queues every recorded reusable feature or upgrade as a `review/port-queue.md` entry (no per-run cap) with an evaluation plan; the Kit feature port task builds them; the Kit update run may trial one in a course's `/preview/` and compare it with the live page; publishing or a study-behaviour change waits for Louis. A run opens nothing in a course repository, writes no retrospective on its own, prepares no core, storage, import, recovery or scheduling change, and switches nothing on in a live course (Louis, 2026-12-02: "Lets do your recommendation"). The scheduled task "Kit coordinator weekly" (Thursday 7:13 PM America/Chicago) is recorded in `automations.json`.
 

@@ -298,7 +298,7 @@
     "deent",
     "bdk"
    ],
-   "status": "awaiting-approval",
+   "status": "adopted",
    "prs": [
     "lglouis3-create/exam-drill-kit#92"
    ],
@@ -307,7 +307,7 @@
     "improvements bdk-study-features part 3"
    ],
    "decision": "Louis, 2026-11-09 (\"Whatever you recommend is the best\", answering the central session's recommendation): develop and test as drug-list-tab v2, off by default; the pull request goes to him before any merge or any course switches it on (handled as #81; not a decision 10 merge); port-queue item 23, porter policy section 1; merged 2026-11-09 on Louis's \"fix and then approve it\" after the fix and independent reviews; switching it on for a course needs his separate yes; the Import comparison of per-fact ratings (D2) is a separate core proposal",
-   "notes": "owner: the kit feature porter; keyed by a proposed fact id drugId:field, built from the stable drug ids in DEENT src/druglist_data.js; records outcome, recognition or recall, and self-rating, no raw text; DEENT's Phase 1 (no new storage) proceeds in DEENT under Louis's instruction there; merged 2026-11-09 as drug-list-tab v2 (kit pull request #92, 299da7b), off by default: no course switches it on yet"
+   "notes": "owner: the kit feature porter; keyed by a proposed fact id drugId:field, built from the stable drug ids in DEENT src/druglist_data.js; records outcome, recognition or recall, and self-rating, no raw text; DEENT's Phase 1 (no new storage) proceeds in DEENT under Louis's instruction there; merged 2026-11-09 as drug-list-tab v2 (kit pull request #92, 299da7b), off by default: no course switches it on yet. Status corrected 2026-12-10: adopted in the kit (merged #92, 2026-11-09); no course switches it on yet."
   },
   {
    "id": "blank-item-type",
@@ -322,7 +322,7 @@
    "candidateCourses": [
     "deent"
    ],
-   "status": "awaiting-approval",
+   "status": "adopted",
    "prs": [
     "lglouis3-create/exam-drill-kit#97"
    ],
@@ -330,7 +330,7 @@
     "port-queue \"Core changes found by the assessments (not nightly)\": true/false, fill-in and typed-recall item types"
    ],
    "decision": "kit part merged under decision 10 after three independent reviews and 24 of 24 final-head jobs; Louis chose strict spelling on 2026-11-09; switching it on for DEENT (a kit update, typed:true and blanks:n, and the blank items) needs his approval in the DEENT session, and typed:true also draws matching items on papers",
-   "notes": "owner: the central kit session; strict grading by default (normalized text), a one-edit near miss shown as a spelling note and counted right only with the course option blank.typo; Exam 2 is Mon 2026-11-16"
+   "notes": "owner: the central kit session; strict grading by default (normalized text), a one-edit near miss shown as a spelling note and counted right only with the course option blank.typo; Exam 2 is Mon 2026-11-16. Status corrected 2026-12-10: merged 2026-11-09 as kit pull request #97 (core item type, in DEENT's pin 64302e2); the near-miss note followed in #101."
   },
   {
    "id": "deent-exam-difficulty",
@@ -350,6 +350,70 @@
    "relatedQueueItems": [],
    "decision": "passed to the DEENT session on 2026-11-09 as information; changes to the live site need Louis's approval there",
    "notes": "owner: the DEENT session (session_01LVkWFEkUuDubJgsfxiNBhr)"
+  },
+  {
+   "id": "coord-test-live-deent-and-lastseen",
+   "title": "coord_test.js reads the real DEENT course.js (its live content breaks a check), and the offline-dashboard tests assume state.json lastSeen is empty, which RUN.md step 4 says to fill",
+   "sourceRepo": "lglouis3-create/exam-drill-kit",
+   "sourceCommit": "64302e2",
+   "kind": "core-change",
+   "severity": "normal",
+   "studentBenefit": "none directly; keeps the 'Coordinator records and logic' required job meaningful and the run procedure consistent with its own tests",
+   "evidence": "2026-12-04: node coordinator/coord_test.js on origin/main 64302e2 gave 1 FAIL of 286 (still failing locally after #104, 8e66c7b: DEENT's course.js holds code the reader refuses, recorded as waiting for Louis), 'the real DEENT course.js, read without running it: only released exams on the site' (DEENT's course.js now uses require and lists exam2-exam4, which courses.json does not map); with the output of 'coord.js lastseen' committed into state.json lastSeen as RUN.md step 4 says, 4 further checks fail (the offline dashboard then shows the committed reads instead of 'not checked'), so this run did not commit lastSeen",
+   "technicalRisk": "low: test and record changes only; a test that reads another repository's current file fails whenever that file changes",
+   "existsInKit": "coordinator/coord_test.js, coordinator/RUN.md step 4",
+   "candidateCourses": [],
+   "status": "discovered",
+   "prs": [],
+   "relatedQueueItems": [],
+   "decision": "none yet; for the main kit session (owner of coordinator/ and .github/) and Louis's yes before any change",
+   "notes": "found by the 2026-12-04 weekly coordinator run; the Kit checks job 'Coordinator records and logic' runs this test on every pull request, so check its conclusion on this pull request's head against main's"
+  },
+  {
+   "id": "core-reading-tab-speed",
+   "title": "Guides, Tell apart and Reference: keep a drawing between visits and read table styles in one pass",
+   "sourceRepo": "lglouis3-create/DEENT",
+   "sourceCommit": "dcd0283",
+   "kind": "core-change",
+   "severity": "high",
+   "studentBenefit": "a tap on a reading tab opens at once instead of after seconds; on DEENT's build a tap on Guides took 14 to 15 s with the CPU slowed 4 times",
+   "evidence": "DEENT src/tabspeed_ui.js header (measurement on a 1,032 px touch window, CPU slowed 4 times, before the file); the fix lives in that course file",
+   "technicalRisk": "normal: the drawing must be redrawn whenever the profile, starred filter, active exam or the tab's HTML changes",
+   "existsInKit": "no",
+   "candidateCourses": [
+    "deent",
+    "medicinal-chemistry"
+   ],
+   "status": "proposed",
+   "prs": [],
+   "relatedQueueItems": [
+    "port-queue core-change list (DEENT retro 2026-12-10)"
+   ],
+   "decision": "Louis, 2026-12-10: add DEENT's features to the kit's catalog and queue (\"Okay do that\"); the core change itself is a kit pull request for his yes",
+   "notes": "recorded by the DEENT retro of 2026-12-10"
+  },
+  {
+   "id": "site-size-budget",
+   "title": "Page and site size: load each tab's data when opened; a size budget for audio and video per course",
+   "sourceRepo": "lglouis3-create/DEENT",
+   "sourceCommit": "a9158c3",
+   "kind": "core-change",
+   "severity": "high",
+   "studentBenefit": "a faster first load on a phone, and courses that stay under GitHub Pages' 1 GB limit for a published site",
+   "evidence": "DEENT main a9158c3 (read 2026-12-10): index.html 18,987,584 bytes; published files about 790 MB (audio 449 MB, video 187 MB, deck pictures 64 MB). Intro-Pharmacology index.html 16,737,876 bytes. GitHub Pages limits (docs.github.com, read 2026-12-10): published sites no larger than 1 GB",
+   "technicalRisk": "high: splitting the page changes start-up and offline caching (core/README.md \"Offline\", \"Start-up and the saved progress\"); waits for Louis",
+   "existsInKit": "no",
+   "candidateCourses": [
+    "deent",
+    "intro-pharmacology"
+   ],
+   "status": "proposed",
+   "prs": [],
+   "relatedQueueItems": [
+    "port-queue core-change list (DEENT retro 2026-12-10)"
+   ],
+   "decision": "Louis, 2026-12-10: report what needs optimizing; any change waits for his yes",
+   "notes": "recorded by the DEENT retro of 2026-12-10"
   }
  ]
 }
