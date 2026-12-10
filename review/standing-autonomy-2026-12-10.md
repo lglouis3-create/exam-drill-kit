@@ -2,7 +2,7 @@
 
 Louis set these in the exam drill channel on 2026-12-10, answering the channel's proposals.
 His words govern; `skill/SKILL.md` ("Louis's working rules for every drill") and
-`KIT_DESIGN.md` §12 (decision 6 and the "Live courses" bullet, both amended 2026-12-10)
+`KIT_DESIGN.md` (§3 decision 6 and §12 decision 10, both amended 2026-12-10)
 summarize them. They widen `review/standing-autonomy-2026-11-08.md` and leave it in force
 where the two do not conflict.
 

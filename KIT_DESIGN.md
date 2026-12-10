@@ -60,7 +60,10 @@ repo's history.
 2. **Learning-science research is a proposal.** When the skill sees an
    opportunity to improve how material is presented or practised, it may read
    learning-science research and then present a plan for Louis to review. It
-   builds nothing until he approves.
+   builds nothing until he approves. (Amended 2026-12-10: research happens when the
+   session judges it needed, and only larger ideas go to him as options; design,
+   layout and speed improvements on the "decides on its own" list do not wait,
+   `review/standing-autonomy-2026-12-10.md`.)
 3. **Question content comes only from the course.** Slides, transcripts, the
    professor's polls, practice sets and review material, and Louis's own
    material. No outside content enters a question, explanation or reference
@@ -197,7 +200,7 @@ course it names.
    transcripts, professor questions.
 3. Build a material profile; compare with COURSES.md; select features and
    versions from FEATURES.md; propose them to Louis with a reason and the
-   source course for each; wait for approval.
+   source course for each; wait for approval. (Amended 2026-12-10 by Louis's working rules, §12 decision 10 and `review/standing-autonomy-2026-12-10.md`: a kit feature that fits is turned on and reported weekly; bigger choices go to him as options.)
 4. Copy core + chosen features from the kit, build, run all checks, publish,
    add the course to COURSES.md, offer a daily review routine with write
    access and a written-log check.
@@ -208,7 +211,7 @@ course it names.
    features. Result is one of: fits (no change); adjust (propose turning a
    feature on or off, citing slides); redesign (explain what changed and
    build a `/preview/`). Nothing changes without Louis's approval; a
-   scheduled run only leaves the proposal.
+   scheduled run only leaves the proposal. (Amended 2026-12-10 by Louis's working rules, §12 decision 10 and `review/standing-autonomy-2026-12-10.md`: a kit feature that fits is turned on and reported weekly; bigger choices go to him as options.)
 3. If the material needs a feature the catalog lacks or a current feature
    cannot handle, propose a new feature or an upgrade (section 7.2). After
    approval and preview, the module goes to the kit by pull request with its

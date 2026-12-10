@@ -403,10 +403,10 @@ The checks fail the build when `CLAUDE.md` was not updated after the newest lect
    with its `skill` and `concept`; add tell-apart rows and reference tables; append every
    poll and question put to the room to `STYLE.md` verbatim.
 2. **Design check.** Profile the new material and compare it with the drill's features.
-   The result is one of: fits (no change); adjust (turn a fitting kit feature on, or one
-   that no longer fits off, citing the slides, under "Louis's working rules": decided on
-   its own and reported weekly, unless it saves new data in the browser or removes a
-   feature, which asks Louis first); redesign of the whole site (explain what changed,
+   The result is one of: fits (no change); adjust (turn a fitting kit feature on, citing
+   the slides, under "Louis's working rules": decided on its own and reported weekly,
+   unless it saves new data in the browser, which asks Louis first; turning a feature off
+   counts as removing it and asks Louis first); redesign of the whole site (explain what changed,
    build a `/preview/` with the pros and cons, and wait for Louis).
 3. If the material needs a feature the catalog lacks, or one it has cannot handle,
    propose a new feature or an upgrade; after approval and preview, it goes to the kit by
@@ -633,8 +633,9 @@ These are `KIT_DESIGN.md` §7; the ones a session most often needs:
 - **End every session with "Improvement proposals"**: new features, upgrades, better
   presentation of the material, better question writing, each with what, why for this
   course, evidence with citations (AMA 11th edition), what it would look like, and cost
-  and risk. Learning-science research is a proposal; nothing is built before Louis
-  approves (decision 2). If nothing is worth proposing, say so in one line.
+  and risk. A larger learning-science idea is a proposal; nothing new is built before
+  Louis approves it (decision 2, amended 2026-12-10: design, layout and speed
+  improvements on the "Decides on its own" list do not wait). If nothing is worth proposing, say so in one line.
 - No silent upgrades: a course keeps its pinned versions until Mode 7.
 - Honest reporting: NOT RUN stays NOT RUN; a fact that cannot be sourced is left out
   and reported.
