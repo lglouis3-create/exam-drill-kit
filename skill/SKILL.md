@@ -18,6 +18,11 @@ tell-apart tables, guides, exports. Two repositories are involved in every sessi
 
 Reusable logic goes to the kit; one course's data stays in its repo.
 
+The installed copy of this skill is `skill/installed/SKILL.md`: a short entry point that
+attaches the kit and reads this file from `origin/main` at the start of every session, so
+a change merged here reaches every session without reinstalling. Change the installed copy
+only by kit pull request, and reinstall it after the merge.
+
 ## Before anything else, in every mode
 
 1. **Attach `exam-drill-kit` with push access**, alongside the course repo (`add_repo`
@@ -70,7 +75,7 @@ Reusable logic goes to the kit; one course's data stays in its repo.
 | "exam build for <course> exam <N>" | 3 Exam build |
 | "review the <course> bank" | 4 Bank review |
 | "set up nightly ingest for <course>" / "set up a daily review for <course>" / "stop …" | 5 Scheduled ingest or review |
-| "retro the drill skill against <course>" | 6 Retro |
+| "retro the drill skill against <course>" / "harvest <course> into the kit" | 6 Retro |
 | "update the <course> drill to the latest kit" | 7 Update a drill |
 | "approve updates for <course>" | 7 Update a drill (make a preview live that waits for Louis's decision) |
 | "undo the last kit update for <course>" | 7 Update a drill (revert it) |
@@ -204,6 +209,14 @@ and 5 start in no course; say so in the recommendation.
 
 ## Kit pull requests
 
+Before building any new feature, page, tab or study tool in a course, search `FEATURES.md`,
+`features/`, `coordinator/improvements.json` and the other course repositories in
+`COURSES.md`; if a close match exists, switch it on or propose an upgrade to it (§7.2). Never
+copy another course's files into a course by hand. When an exam is close and a kit pull
+request would delay it, a feature may be built in the course first, and it is recorded in
+`coordinator/improvements.json` in the same session (with the student benefit and where the
+code is) so the next retro brings it into the kit.
+
 Open one whenever a session:
 - builds a feature another course could use (the module in `features/<name>/current/`,
   its test, and its `FEATURES.md` entry);
@@ -325,7 +338,7 @@ The checks fail the build when `CLAUDE.md` was not updated after the newest lect
    each exam's release status) by kit pull request, and offer a daily review (Mode 5).
    Tell Louis to attach the new repository to the "Kit updater" session with one
    message there ("attach lglouis3-create/<repo> to this session with push access"),
-   so the daily kit-update run can reach it.
+   so the weekly kit-update run can reach it.
 
 ## Mode 2: add material
 
@@ -406,8 +419,9 @@ course's cache.
 
 **The kit-update run** (`KIT_DESIGN.md` §12.9) runs in one dedicated session, "Kit
 updater", which started with the kit as its repository and keeps every course repository
-attached with push access; the scheduled task "Kit update run" sends it the run every day
-at 2:47 AM Central. A scheduled task that starts a fresh session each time cannot do this
+attached with push access; the scheduled task "Kit update run" sends it the run once a
+week, Thursday 11:47 PM Central (weekly since 2026-11-16 at Louis's request in the Kit
+updater session; `coordinator/automations.json`). A scheduled task that starts a fresh session each time cannot do this
 work, because a session's repositories are chosen when it starts and such a session
 starts with none (tested 2026-11-01). Each run:
 0. **Preflight.** The run compares the course repositories in `COURSES.md` with the
