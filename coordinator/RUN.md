@@ -46,18 +46,49 @@ name. `skip` and `wait` do nothing.
   development is a high-severity item). No full review.
 - **retrospective**: the plan lists it as due; the run records that in its report and does
   not write one on its own. A retrospective is written only when Louis asks for one (Mode 6).
-  Starting retrospectives without being asked is part of the separate proposal named in
-  step 3.
+  Starting retrospectives without being asked is not allowed (step 3).
 - **deep-audit**: the retrospective's questions across all courses using the same features,
   plus the browser workflow above. Done once per quarter per completed course.
 - **essential-check**: the course's checks only.
 
-## 3. Improvements: recorded, not prepared
+## 3. Improvements: recorded, and every reusable feature queued
 
-A run records what it finds in `improvements.json` (in step 4's bookkeeping pull request)
-and prepares nothing: no branch or pull request in a course repository or the kit, and no
-port-queue entry. Preparing improvements and starting retrospectives on its own are a
-separate kit pull request for Louis's yes or no; this step changes only when that is merged.
+A run records what it finds in `improvements.json` (in step 4's bookkeeping pull request).
+Louis's decisions of 2026-12-02 ("Lets do your recommendation"; then: "can it be as many as it
+notices", and trial a feature switched on, compared with before) set these rules:
+
+- **Every** recorded improvement that is a reusable optional feature and passes the duplicate
+  check is queued in the same run, in priority order. There is no per-run cap; the Kit feature
+  port task builds them in queue order under `review/porter-policy.md`.
+- **New or upgrade.** The duplicate check (`FEATURES.md`, `review/port-queue.md`, open pull
+  requests, the feature's `module.json` version) also asks whether the kit already has the same
+  feature. If a course's version does more or does it better, the entry is queued as an
+  **upgrade** of that module (a new module version, as drug-list-tab v2 was), naming what the
+  better version adds and what must stay the same. The old version stays in use until a course is
+  updated. A feature the kit already has in an equal or better form is recorded and not queued.
+- **Each queue entry carries an evaluation plan**: the student benefit, the acceptance criteria,
+  and how "better than before" will be judged. Allowed measures: the kit's checks with no
+  regression; measured effects the feature is built to change (for example taps to reach a
+  view, or the time a view takes); and Louis's own exported answer history, compared for the
+  same material before and after, which cannot show cause by itself. Where no measure is
+  possible, the entry says so.
+- **Trial, not live.** A built module is off in every course until a course is updated. The
+  Kit update run (its own rules, `skill/SKILL.md` Mode 7) may build a course's `/preview/` with
+  the module on, run the course's checks, compare the preview with the live page by the
+  evaluation plan, and log the result. The coordinator does none of this.
+- **Decision.** A clear pass with no risk may be published as a routine update where
+  `review/standing-autonomy-2026-11-08.md` and Louis's working rules of 2026-12-10
+  (`review/standing-autonomy-2026-12-10.md`) allow it: a kit feature that fits the course's
+  material and exam style is turned on and reported in the weekly summary. A feature that saves
+  new data in the browser, changes course content or removes a feature stays at `/preview/`
+  and Louis is asked, with the comparison and its pros and cons.
+  When the evaluation cannot decide (no measure, a tie, or a mixed result), Louis is asked.
+- **Kit only for the run itself.** The coordinator opens nothing in a course repository.
+- **Not prepared by a run:** a core change, a change to progress storage, import, recovery or
+  scheduling, and any retrospective. These are recorded and sent to Louis for his yes or no;
+  a retrospective is written only when he asks for one (Mode 6).
+- No item is queued in the 7 days before an exam of the course it comes from; it stays
+  `deferred` with the reason "exam week".
 
 ## 4. Record
 
@@ -80,7 +111,11 @@ separate kit pull request for Louis's yes or no; this step changes only when tha
 
 ## 5. Report
 
-One message to Louis, only when something waits for him (a pull request for his yes or no, a
-preview, a design decision) or when there is a confirmed progress-loss risk or a live site
-problem; a push notification only for those two. A run with nothing new ends with one line
-per course.
+One message to Louis when something waits for him (a pull request for his yes or no, a
+preview, a design decision), when there is a confirmed progress-loss risk or a live site
+problem, or when any course changed on its own since the last run. That last part is the
+weekly summary of Louis's working rules (2026-12-10, `skill/SKILL.md`): each change made
+without asking him, read from the course's `reviews/LOG.md` and its commits, with the
+course, what changed, why, and how to undo it. A push notification goes out only for a
+confirmed progress-loss risk or a live site problem. A run with nothing new ends with one
+line per course.
