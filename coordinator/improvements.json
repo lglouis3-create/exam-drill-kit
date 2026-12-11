@@ -526,11 +526,11 @@
    "title": "Tab bar with a More menu, folded detail and cleaned source lines (built in Basic-Pharmacokinetics-)",
    "sourceRepo": "lglouis3-create/Basic-Pharmacokinetics-",
    "sourceCommit": "4fc78e3",
-   "kind": "optional-feature",
-   "studentBenefit": "five tabs in the bar and the other eight under More, each with a line saying what it holds; exam details, tab help and the textbook list folded until opened; source lines name the module's slides, the slide and the lecture day instead of file names, transcript codes and question ids; long Guides and Tell apart paragraphs one sentence per line",
+   "kind": "core-change",
+   "studentBenefit": "five tabs in the bar and the other eight under More, each with a line saying what it holds; exam details, tab help and the textbook list folded until opened; source lines name the module's slides, the slide and the lecture day instead of file names, transcript codes and question ids; long Guides, Reference and Tell apart paragraphs one sentence to a bullet point, with a Lines setting",
    "evidence": "built 2026-12-10 on Louis's request to carry DEENT's structure and presentation over to the PK drill; layout_test.py in Chromium at 390 and 1280 px (strip fits at 375, 360 and 320 px; strip buttons at least 44 by 44 px at 390, 375, 360 and 320 px; no file name or transcript code left on any tab with every fold open); WebKit and the Safari app NOT RUN; no learning-outcome evidence",
    "technicalRisk": "low: src/layout.js is appended after views.js and wraps show(); the source-line cleaner rewrites text nodes on screen only and skips notes, inputs and code; it adds one stored setting (NS + ':proseLayout')",
-   "existsInKit": "partial: FEATURES.md start-screen (DEENT's shorter tab strip with More, a DEENT course file, not a kit module) and reading-layout-deent (one sentence to a line, DEENT prose_ui.js), both in review/port-queue.md's core changes from DEENT's retro; deent-information-load (discovered, not evaluated)",
+   "existsInKit": "no: catalogued and queued, not built: FEATURES.md start-screen (DEENT's shorter tab strip with More, DEENT start_ui.js) and reading-layout-deent (one sentence to a line or bullet points, DEENT prose_ui.js; source captions without transcript codes, figsrc_ui.js; no working notes shown to students, clean_ui.js), both in review/port-queue.md's core changes from DEENT's retro; deent-information-load (discovered, not evaluated)",
    "candidateCourses": [
     "pharmacokinetics"
    ],
@@ -540,7 +540,7 @@
     "review/port-queue.md, core changes from DEENT's retro (2026-12-10): Start screen with a shorter tab strip; Reading layout"
    ],
    "decision": null,
-   "notes": "course-built ahead of the kit (Basic-Pharmacokinetics- src/layout.js, src/layout_test.py; commits 4fc78e3 and the fixes after it, 47c8016 and 3721cdf); the central kit session's migration of this course carries it or replaces it with the kit's start-screen and reading-layout versions once those are built; related: start-screen, reading-layout-deent, deent-information-load"
+   "notes": "course-built ahead of the kit (Basic-Pharmacokinetics- src/layout.js, src/layout_test.py, src/views.js; commits 970d39a to 4fc78e3, then the fixes 47c8016 and 3721cdf); kind core-change because DEENT's versions of these pieces are queued as core changes; the central kit session's migration of this course keeps it or replaces it with the kit's start-screen and reading-layout versions once those are built; related: start-screen, reading-layout-deent, deent-information-load"
   }
  ]
 }
