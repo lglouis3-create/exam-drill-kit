@@ -2,8 +2,44 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-10 (the first switch-on of a feature with approved storage)
+- `skill/SKILL.md` and `skill/installed/SKILL.md`: the first time a feature whose storage Louis approved is turned on in a course, the ask tells and shows him in plain, easy-to-read words what it will do for the site and how it helps him study, with a `/preview/` example (Louis, 2026-12-10).
+- `review/standing-autonomy-2026-12-10.md` §4: his words. `review/decisions-2026-12-10.md`: that condition, and the storage report (#66) added as a record.
+
+## 2026-12-10 (Louis's working rules and his decisions on the waiting approvals)
+- `skill/SKILL.md`: "Louis's working rules for every drill": features chosen from each course's material and exams; what runs on its own and is reported weekly; what asks him first, with a `/preview/` example and pros and cons for content changes and for removals or whole-site redesigns; research only when needed; an outside-view message he sends himself. Mode 1 step 3, Mode 2's design check, Mode 5, Publishing, Mode 7 step 2 and the recommendation method follow it.
+- `skill/installed/SKILL.md`: the rules section rewritten to match; Louis reinstalls it from a review card.
+- `KIT_DESIGN.md` (decisions 1, 6 and 10), `CLAUDE.md` and `coordinator/RUN.md` (the weekly summary) widened to match. Unattended runs may now change a live site for the "decides on its own" list.
+- `review/standing-autonomy-2026-12-10.md` (his words) and `review/decisions-2026-12-10.md` (his answers to the decision sheet, A1 to C4, and what is held).
+
+## 2026-12-10 (the installed skill loads this kit's skill)
+- `skill/installed/SKILL.md` (new): the proposed installed `exam-drill-builder` skill. It attaches the kit, reads `skill/SKILL.md` from `origin/main` at the start of every session, and keeps Louis's standing rules. It replaces the installed version that still pointed new courses to `exam-drill-template/` in Medicinal-chemistry, a folder no longer on that repository's `main` (read 2026-12-10). Louis chose this fix on 2026-12-10 ("Yes do that please", to the proposal to update the drill skill first).
+- `skill/SKILL.md`: a note on the installed copy; "harvest <course> into the kit" starts Mode 6; reuse before building (search the catalog, the modules, the improvement registry and the other courses first; a feature built in a course before an exam is recorded in `coordinator/improvements.json` the same session); the kit-update run is described as weekly, Thursday 11:47 PM Central, as `coordinator/automations.json` records (it said every day at 2:47 AM).
+
+## 2026-12-10 (retro: DEENT's features catalogued and queued)
+- `FEATURES.md`: DEENT added to the course list; DEENT version lines on most-likely-stars, source-page-viewer, glossary, recorded-narration, guide-walkthroughs, exam-groups and structure-atlas, and a note on drug-list-tab; a new section with 14 entries built in DEENT as course files (review-next-folders, numbers-quiz, practice-modes, topic-hub, start-screen, site-search, try-it-after-reading, practice-these-buttons, one-page-layouts, diseases-tab, case-dropdowns, lecture-video, handout-pages, professor-colours) and reading-layout-deent. Source: DEENT `main` `a9158c3`, read-only.
+- `review/port-queue.md`: Tier 4, items 27 to 44 from DEENT (numbered after #107's proposed 22 to 26); the core-change list gains the reading-tab speed fix, review folders and the Start screen, the reading layout, graded case drop-downs, four small core fixes, DEENT's edits to nine core tests, and page and site size.
+- `coordinator/improvements.json`: `core-reading-tab-speed` and `site-size-budget` (proposed, high).
+- `COURSES.md`: DEENT's features line (core `64302e2`, 50 course files, the retro).
+- Louis asked for this on 2026-12-10 ("Okay do that", to the proposal to review DEENT and add its features to the kit's catalog and queue). No code changed; no course repository changed.
+
+## 2026-12-10 (records: two merged items no longer shown as waiting)
+- `coordinator/improvements.json`: `blank-item-type` and `drug-list-persistent-outcomes` are `adopted`. Both merged on 2026-11-09 (kit pull requests #97 and #92) and still read `awaiting-approval`.
+- `review/port-queue.md`: item 23 (drug-list-tab v2) is done (#92). The core-change list no longer names fill in the blank (#97) or a paper for pools with `marks:null` (`core/nullexam.js`, 2026-11-01) as open; a closing line records both.
+- Louis asked for this cleanup on 2026-12-10 ("Okay do that", to the proposal to correct the records). No code changed.
+
+
+## 2026-12-04 (port queue: a core change moved off the porter's list)
+- `review/port-queue.md`: "Core changes found by the assessments (not nightly)" now lists tidying a professor's quoted words in question fields and course pages (Intro-Pharmacology `tidyQuoted`, `tidyHtml`). The porter's scope check of 2026-11-09 (PR #15, comment 6734123022) found that neither is part of the short-answer and graphs source, and that the kit's core draws question fields. Louis approved the move in the porter session on 2026-12-04 ("Do everything you recommend needs to be done", after the porter's list named this proposal). No code changed.
+
+## 2026-12-04 (APC is a reference course; five starter features queued)
+- `coordinator/improvements.json`: five entries from APC (rx case cards, guide layout pieces, topic order, SBAR practice, colored-chart cases), status proposed, each a starter that the course improves and the kit then upgrades. `review/port-queue.md` Tier 5 items 45 to 49 (proposed as 22 to 26; renumbered on 2026-12-10, because 22 and 23 were already used), status pending. `COURSES.md` and `coordinator/courses.json`: APC recorded as a reference course (Louis, 2026-12-04); the kit session does not edit it. No course changes; nothing switched on.
+
 ## 2026-12-02 (coordinator records: DEENT Exams 2 and 3 are published)
 - `coordinator/courses.json`: DEENT's Exam 2 (Mon 11/16) and Exam 3 (Mon 11/23) are recorded as published with their site ids; source: DEENT `CLAUDE.md` (read 2026-12-02). `coord_test.js` keeps its logic tests on the 2026-11-06 state (a clone with those two exams planned) and the dashboard row test follows the new record. Not changed: DEENT's question counts, kit pin, `inDevelopment` list and the kit-update pause, which are still the 2026-11-06 records and wait for a coordinator run to read them.
+
+## 2026-12-02 (coordinator: queue every reusable feature it notices)
+- `coordinator/RUN.md` step 3: besides recording improvements, a run queues every recorded reusable feature or upgrade as a `review/port-queue.md` entry (no per-run cap) with an evaluation plan; the Kit feature port task builds them; the Kit update run may trial one in a course's `/preview/` and compare it with the live page; publishing or a study-behaviour change waits for Louis. A run opens nothing in a course repository, writes no retrospective on its own, prepares no core, storage, import, recovery or scheduling change, and switches nothing on in a live course (Louis, 2026-12-02: "Lets do your recommendation"). The scheduled task "Kit coordinator weekly" (Thursday 7:13 PM America/Chicago) is recorded in `automations.json`.
 
 ## 2026-11-09 (fill in the blank: the near-miss note)
 - Fill in the blank: the note under a near miss no longer says "Close: check the spelling", which was wrong for real other terms one letter apart (IL-17RA for IL-17A, cystine for cysteine; found by the DEENT session). It now says "Not accepted: it is close to an accepted answer. Check the exact term."; with `blank: {typo: 1}` a counted slip says "Counted as right: one letter differs from an accepted answer. Check the spelling." A text that another blank item accepts is plain wrong with no note in both modes (the set of every blank item's normalized answers is built once per page). Grading is unchanged otherwise.
@@ -108,6 +144,7 @@ Dated kit changes, newest first.
   proposal.
 
 ## 2026-11-05
+- With storage full, a closed tab's per-tab record settled by this page no longer replaces the history this page holds unsaved: its entries join the page's held history, settling writes no history, and no copy of another tab's progress, while the progress or history write is refused; the record stays, and is settled again as soon as a refused write is kept.
 - The answer history is no longer cut silently at 20,000 entries: past it a notice offers Export progress and a removal of the oldest entries that names how many and their dates and needs an OK; until then new entries go on being added (`cap_test.js`).
 - Study progress first when storage is full: while a progress write is refused, the answer history is held (on the page, named in the notice, in Export) and written after the next progress save; this tab's own per-tab record, proven stored, is removed to make room and the progress write tried once more.
 - "Use it here" with only history unsaved no longer stores an entry twice when the other tab already placed this tab's per-tab record.
