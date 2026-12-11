@@ -298,7 +298,7 @@
     "deent",
     "bdk"
    ],
-   "status": "awaiting-approval",
+   "status": "adopted",
    "prs": [
     "lglouis3-create/exam-drill-kit#92"
    ],
@@ -307,7 +307,7 @@
     "improvements bdk-study-features part 3"
    ],
    "decision": "Louis, 2026-11-09 (\"Whatever you recommend is the best\", answering the central session's recommendation): develop and test as drug-list-tab v2, off by default; the pull request goes to him before any merge or any course switches it on (handled as #81; not a decision 10 merge); port-queue item 23, porter policy section 1; merged 2026-11-09 on Louis's \"fix and then approve it\" after the fix and independent reviews; switching it on for a course needs his separate yes; the Import comparison of per-fact ratings (D2) is a separate core proposal",
-   "notes": "owner: the kit feature porter; keyed by a proposed fact id drugId:field, built from the stable drug ids in DEENT src/druglist_data.js; records outcome, recognition or recall, and self-rating, no raw text; DEENT's Phase 1 (no new storage) proceeds in DEENT under Louis's instruction there; merged 2026-11-09 as drug-list-tab v2 (kit pull request #92, 299da7b), off by default: no course switches it on yet"
+   "notes": "owner: the kit feature porter; keyed by a proposed fact id drugId:field, built from the stable drug ids in DEENT src/druglist_data.js; records outcome, recognition or recall, and self-rating, no raw text; DEENT's Phase 1 (no new storage) proceeds in DEENT under Louis's instruction there; merged 2026-11-09 as drug-list-tab v2 (kit pull request #92, 299da7b), off by default: no course switches it on yet. Status corrected 2026-12-10: adopted in the kit (merged #92, 2026-11-09); no course switches it on yet."
   },
   {
    "id": "blank-item-type",
@@ -322,7 +322,7 @@
    "candidateCourses": [
     "deent"
    ],
-   "status": "awaiting-approval",
+   "status": "adopted",
    "prs": [
     "lglouis3-create/exam-drill-kit#97"
    ],
@@ -330,7 +330,7 @@
     "port-queue \"Core changes found by the assessments (not nightly)\": true/false, fill-in and typed-recall item types"
    ],
    "decision": "kit part merged under decision 10 after three independent reviews and 24 of 24 final-head jobs; Louis chose strict spelling on 2026-11-09; switching it on for DEENT (a kit update, typed:true and blanks:n, and the blank items) needs his approval in the DEENT session, and typed:true also draws matching items on papers",
-   "notes": "owner: the central kit session; strict grading by default (normalized text), a one-edit near miss shown as a spelling note and counted right only with the course option blank.typo; Exam 2 is Mon 2026-11-16"
+   "notes": "owner: the central kit session; strict grading by default (normalized text), a one-edit near miss shown as a spelling note and counted right only with the course option blank.typo; Exam 2 is Mon 2026-11-16. Status corrected 2026-12-10: merged 2026-11-09 as kit pull request #97 (core item type, in DEENT's pin 64302e2); the near-miss note followed in #101."
   },
   {
    "id": "deent-exam-difficulty",
@@ -370,6 +370,158 @@
    "notes": "found by the 2026-12-04 weekly coordinator run; the Kit checks job 'Coordinator records and logic' runs this test on every pull request, so check its conclusion on this pull request's head against main's"
   },
   {
+   "id": "apc-rx-case-cards",
+   "title": "Prescription, label and stock-bottle case cards for error-spotting questions",
+   "kind": "optional-feature",
+   "studentBenefit": "a student checks the prescription, label and bottle as drawn, instead of reading them as plain text (Louis: plain text was 'hard to read')",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; APC images.json keys case_sl01..sl17; stems in q12_star_lahoud.js from line 25; width CSS in q99_order.js lines 15-21; APC reviews/LOG.md '2026-11-23 prescription case cards'",
+   "technicalRisk": "medium: the generator that drew the cards is kept outside the APC repository (same LOG entry), so a kit version needs a new generator; each course supplies its own drug data",
+   "existsInKit": "none",
+   "candidateCourses": [
+    "apc3-outpatient"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 5 item 45"
+   ],
+   "notes": "starter only: the first kit version is a new card generator module plus the width rule, written in the kit; the generator on Louis's side is looked for in his Drive (asked 2026-12-04)",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "apc-guide-layout-pieces",
+   "title": "Guide layout pieces: cards, station lists, severity ladders, nested requirement layers, worked calculation cards instead of wide tables",
+   "kind": "optional-feature",
+   "studentBenefit": "guide pages that fit a phone screen; APC found 15 of 35 tables wider than 375 px, and Louis asked for less table-like presentation",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; CSS in APC q99_order.js lines 23-55; markup in guide.js (32 uses); APC reviews/LOG.md 'Guides layout review'",
+   "technicalRisk": "low: CSS and markup; overlaps DEENT's cardsx rule, so one kit version should cover both; kit template/guide.js not compared in detail",
+   "existsInKit": "partial: DEENT's tables_ui.js cardsx rule (course file, not in the kit)",
+   "candidateCourses": [
+    "apc3-outpatient",
+    "deent"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 5 item 46"
+   ],
+   "notes": "starter: merge APC's pieces with DEENT's cardsx into one kit guide-layout feature",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "apc-topic-order",
+   "title": "Topic order setting: likely-on-exam sets first, the rest collapsed",
+   "kind": "core-change",
+   "studentBenefit": "the Topics list opens on the sets most likely to be tested",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; APC q99_order.js lines 7-13 (13 lines); APC reviews/LOG.md 'Topics list reorganized'",
+   "technicalRisk": "low to medium: a course.js field replaces a script that reorders the page; touches the Topics view of the core, so a core pull request for Louis's yes",
+   "existsInKit": "none",
+   "candidateCourses": [
+    "apc3-outpatient"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 5 item 47"
+   ],
+   "notes": "starter: a topicOrder field in course.js",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "apc-sbar-practice",
+   "title": "SBAR builder reference page and case drills",
+   "kind": "course-specific",
+   "studentBenefit": "practice of the SBAR communication format for outpatient courses",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; APC reference.js line 10 (section ref-sbar); q15_sbar.js (310 lines, 24 items, 3 select-all); reference.js has no input, select or button, so the page is static",
+   "technicalRisk": "low: content pattern, not an interactive feature",
+   "existsInKit": "none",
+   "candidateCourses": [
+    "apc3-outpatient"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 5 item 48"
+   ],
+   "notes": "starter: a template section and question pattern; every APC course supplies its own cases",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "apc-colored-chart-cases",
+   "title": "Colored reference-chart cases: the question shows the colored schedule page and the student reads the colors and the appendix",
+   "kind": "optional-feature",
+   "studentBenefit": "practice of reading a colored reference table the way it is used in practice",
+   "evidence": "read-only scan of lglouis3-create/APC on 2026-12-04 by a subagent of the central kit session (APC main, last commit 2026-11-23 18:13 UTC; counts and line numbers from that scan, not rerun); no learning-outcome evidence; APC q14_aafp_chart.js (189 lines, 14 cases); images.json aafp_* (about 840 KB); APC LOG: legends corrected after the colored pages were rendered",
+   "technicalRisk": "low to medium: course-specific data; the kit's source-page-viewer may cover part of it (not compared)",
+   "existsInKit": "partial: source-page-viewer (not compared)",
+   "candidateCourses": [
+    "apc3-outpatient"
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md Tier 5 item 49"
+   ],
+   "notes": "starter: compare with source-page-viewer before building",
+   "sourceRepo": "lglouis3-create/APC",
+   "sourceCommit": "b11ec55",
+   "status": "proposed",
+   "prs": [],
+   "decision": "Louis, 2026-12-04: add each as a starter feature (a headstart) that the course using it improves over time; when a course improves it, the kit's version is updated as that happens (an upgrade entry, a new module version)."
+  },
+  {
+   "id": "core-reading-tab-speed",
+   "title": "Guides, Tell apart and Reference: keep a drawing between visits and read table styles in one pass",
+   "sourceRepo": "lglouis3-create/DEENT",
+   "sourceCommit": "dcd0283",
+   "kind": "core-change",
+   "severity": "high",
+   "studentBenefit": "a tap on a reading tab opens at once instead of after seconds; on DEENT's build a tap on Guides took 14 to 15 s with the CPU slowed 4 times",
+   "evidence": "DEENT src/tabspeed_ui.js header (measurement on a 1,032 px touch window, CPU slowed 4 times, before the file); the fix lives in that course file",
+   "technicalRisk": "normal: the drawing must be redrawn whenever the profile, starred filter, active exam or the tab's HTML changes",
+   "existsInKit": "no",
+   "candidateCourses": [
+    "deent",
+    "medicinal-chemistry"
+   ],
+   "status": "proposed",
+   "prs": [],
+   "relatedQueueItems": [
+    "port-queue core-change list (DEENT retro 2026-12-10)"
+   ],
+   "decision": "Louis, 2026-12-10: add DEENT's features to the kit's catalog and queue (\"Okay do that\"); the core change itself is a kit pull request for his yes",
+   "notes": "recorded by the DEENT retro of 2026-12-10"
+  },
+  {
+   "id": "site-size-budget",
+   "title": "Page and site size: load each tab's data when opened; a size budget for audio and video per course",
+   "sourceRepo": "lglouis3-create/DEENT",
+   "sourceCommit": "a9158c3",
+   "kind": "core-change",
+   "severity": "high",
+   "studentBenefit": "a faster first load on a phone, and courses that stay under GitHub Pages' 1 GB limit for a published site",
+   "evidence": "DEENT main a9158c3 (read 2026-12-10): index.html 18,987,584 bytes; published files about 790 MB (audio 449 MB, video 187 MB, deck pictures 64 MB). Intro-Pharmacology index.html 16,737,876 bytes. GitHub Pages limits (docs.github.com, read 2026-12-10): published sites no larger than 1 GB",
+   "technicalRisk": "high: splitting the page changes start-up and offline caching (core/README.md \"Offline\", \"Start-up and the saved progress\"); waits for Louis",
+   "existsInKit": "no",
+   "candidateCourses": [
+    "deent",
+    "intro-pharmacology"
+   ],
+   "status": "proposed",
+   "prs": [],
+   "relatedQueueItems": [
+    "port-queue core-change list (DEENT retro 2026-12-10)"
+   ],
+   "decision": "Louis, 2026-12-10: report what needs optimizing; any change waits for his yes",
+   "notes": "recorded by the DEENT retro of 2026-12-10"
+  },
+  {
    "id": "pk-layout-more-menu",
    "title": "Tab bar with a More menu, folded detail and cleaned source lines (built in Basic-Pharmacokinetics-)",
    "sourceRepo": "lglouis3-create/Basic-Pharmacokinetics-",
@@ -378,15 +530,17 @@
    "studentBenefit": "five tabs in the bar and the other eight under More, each with a line saying what it holds; exam details, tab help and the textbook list folded until opened; source lines name the module's slides, the slide and the lecture day instead of file names, transcript codes and question ids; long Guides and Tell apart paragraphs one sentence per line",
    "evidence": "built 2026-12-10 on Louis's request to carry DEENT's structure and presentation over to the PK drill; layout_test.py in Chromium at 390 and 1280 px (strip fits at 375, 360 and 320 px; strip buttons at least 44 by 44 px at 390, 375, 360 and 320 px; no file name or transcript code left on any tab with every fold open); WebKit and the Safari app NOT RUN; no learning-outcome evidence",
    "technicalRisk": "low: src/layout.js is appended after views.js and wraps show(); the source-line cleaner rewrites text nodes on screen only and skips notes, inputs and code; it adds one stored setting (NS + ':proseLayout')",
-   "existsInKit": "no: the closest entry is deent-information-load (discovered, not evaluated)",
+   "existsInKit": "partial: FEATURES.md start-screen (DEENT's shorter tab strip with More, a DEENT course file, not a kit module) and reading-layout-deent (one sentence to a line, DEENT prose_ui.js), both in review/port-queue.md's core changes from DEENT's retro; deent-information-load (discovered, not evaluated)",
    "candidateCourses": [
     "pharmacokinetics"
    ],
    "status": "discovered",
    "prs": [],
-   "relatedQueueItems": [],
+   "relatedQueueItems": [
+    "review/port-queue.md, core changes from DEENT's retro (2026-12-10): Start screen with a shorter tab strip; Reading layout"
+   ],
    "decision": null,
-   "notes": "course-built ahead of the kit (Basic-Pharmacokinetics- src/layout.js, src/layout_test.py; commits 4fc78e3 and the fixes after it); the central kit session's migration of this course carries it or replaces it with a kit module; related: deent-information-load"
+   "notes": "course-built ahead of the kit (Basic-Pharmacokinetics- src/layout.js, src/layout_test.py; commits 4fc78e3 and the fixes after it, 47c8016 and 3721cdf); the central kit session's migration of this course carries it or replaces it with the kit's start-screen and reading-layout versions once those are built; related: start-screen, reading-layout-deent, deent-information-load"
   }
  ]
 }
