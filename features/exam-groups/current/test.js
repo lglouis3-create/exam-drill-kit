@@ -26,11 +26,15 @@
  *     and hidden until found, no folder header shown; each section a closed row, its heading
  *     the row's header, in its exam's folder and its professor's folder (several: "Across
  *     professors", first, the row naming its professors in course.js order), professors in
- *     course.js order with DEENT's names, lines and counts; at 1280 px two professors' folders
- *     side by side and Across professors the whole width, at 390 px one column; nothing lost
+ *     course.js order with DEENT's names, lines and counts; the exam's folder under 900 px wide
+ *     (the kit's page is at most 860 px) and its professors' folders in one column, and at
+ *     1280 px with the page widened past 900 px two professors' folders side by side, Across
+ *     professors and a folder with a row open the whole width; nothing lost
  *     or renamed against the tab drawn without the module; the jump list shows the exam's own
  *     sections under its name; Exam 4 names its questions from Exams 1 to 3 with a button to
- *     each; no sideways scroll. At 390 px: a pick stored under another active exam, and one in
+ *     each; no sideways scroll. At 390 px: with five more professors listed (none with a
+ *     section), the first eight professors each have a colour of their own and the ninth the
+ *     first's again, and each folder wears its professor's; a pick stored under another active exam, and one in
  *     DEENT's bare shape, are not used; a button of Exam 4's note shows that exam and moves the
  *     focus to its switch button; a tap on Exam 1 shows it alone and stores
  *     {"ref":{"exam":1,"active":"exam4"}} under <ns>:readExam, the other tabs keep theirs, the
@@ -43,7 +47,8 @@
  *     the line the reader left; the jump list's link and an in-page link to a section in a
  *     closed folder open it; find-in-page's beforematch shows a hidden exam; the place kept
  *     across a reload comes back on the same exam and line; printing opens every folder and
- *     row and puts them back; the Settings export of the reading tabs is drawn flat; the api's
+ *     row and puts them back; on Reference the reading hook leaves a part of a tab as it is and
+ *     folds the whole tab changed by an earlier hook; the Settings export of the reading tabs is drawn flat; the api's
  *     resolve of a section whose lectures span two exams gives the later exam and both
  *     professors. Storage: every write made while the module's own code is running (its
  *     functions on the stack, read in the page's storage trap and collected across the
@@ -57,8 +62,10 @@
  *     the latest before it, Exam 1), the others closed and not hidden; a section with no entry
  *     goes with the section before it (the first: with the next) and is reported; the <h2> is
  *     reported as stray and the heading's id as unused; a header tapped open or closed is
- *     stored and kept after a redraw; a jump into a closed exam opens it without storing it,
- *     and the tab opened again from its button has it closed; a jump to a Guides section
+ *     stored and kept after a redraw; a jump into a closed exam opens it without storing it
+ *     and leaves every other exam folder as it was (with nothing stored the active exam's
+ *     stays open; with folders stored open or closed, as stored), and the tab opened again
+ *     from its button has it closed; a jump to a Guides section
  *     opens its row and lands with the row's header on screen.
  *   D (Reference only, no professor folders, `otherwise` for the sections not named): Guides
  *     and Tell apart are drawn without folders; Reference's sections sit directly in their
@@ -139,7 +146,7 @@ function build(label, o){
   const opts = Object.assign({version: META.version}, DEF, o.opts || {});
   const line = [
     `COURSE.files = (COURSE.files || ['atlas.js', 'diagrams.js', 'q1_topics.js']).filter(f => !${JSON.stringify(own)}.includes(f))${o.groups !== null ? `.concat([${JSON.stringify(FILE)}])` : ''};`,
-    `COURSE.professors = ${JSON.stringify(FIX.professors)}.concat(COURSE.professors.filter(p => !${JSON.stringify(FIX.professors)}.includes(p)));`,
+    `COURSE.professors = ${JSON.stringify(FIX.professors)}.concat(COURSE.professors.filter(p => !${JSON.stringify(FIX.professors)}.includes(p)), ${JSON.stringify(o.moreProfs || [])});`,
     `COURSE.lectures = (COURSE.lectures || []).concat(${JSON.stringify(o.lectures || LECTURES)});`,
     // DEENT's exams by name and date, each with this course's own first exam's blueprint; the active one draws on Exams 1 to 3
     `{ const T0 = JSON.parse(JSON.stringify(COURSE.exams[0])); COURSE.exams = ${JSON.stringify(FIX.exams.map(e => ({id: e.id, name: e.name, date: e.date})))}.map(e => Object.assign(JSON.parse(JSON.stringify(T0)), e, {when: ''}));` +
@@ -272,7 +279,9 @@ async function ownPage(browser){
 async function partB(browser){
   console.log('\n=== B: DEENT\'s sections with the switch (scratch copy) ===');
   const G = groupsFor(TABS);
-  const b = build('eg-b', {groups: Object.assign({sections: G.sections}, {lines: FIX.lines}), opts: {start: {guide: 'h2.gdeck'}, profNames: FIX.profNames}});
+  // five professors with no section added after the course's own, so the course lists more than eight (their colours)
+  const b = build('eg-b', {groups: Object.assign({sections: G.sections}, {lines: FIX.lines}), opts: {start: {guide: 'h2.gdeck'}, profNames: FIX.profNames},
+    moreProfs: ['egExtraA', 'egExtraB', 'egExtraC', 'egExtraD', 'egExtraE']});
   if(b.code !== 0){ check(false, 'the scratch copy B builds', b.out.split('\n').slice(-3).join(' ')); return; }
   console.log(`        EXAM_GROUPS: ${G.forms.lectures} sections by lecture id, ${G.forms.said} by exam and professor`);
   const start = {guide: 'h2.gdeck', tell: DEF.start.tell, ref: DEF.start.ref};
@@ -325,14 +334,28 @@ async function partB(browser){
         return JSON.stringify(r.tags) !== JSON.stringify(r.k === '*' ? FIX.professors.filter(p => e.profs.includes(p)).map(p => FIX.profNames[p] || p) : []); }).map(r => [r.sec, r.tags]);
       const across = rows.filter(r => r.k === '*').length;
       check(!tagBad.length, `${TAB_NAME[tab]}: each of the ${across} Across professors rows names its professors in course.js order, and no other row names any` + tag, tagBad.slice(0, 4));
-      // the professors' folders of the exam shown: two to a row from 1100 px, one column below
-      const cols = s.folders.find(f => f.n === act), solo = cols.profs.filter(p => !p.across);
+      // the professors' folders of the exam shown: two to a row only when the exam's folder is at least 900 px wide (a
+      // container query on the folder's width); the kit's page is at most --maxw (860 px) wide, so on any screen they are
+      // in one column, and at 1280 px they stand two to a row once the page is widened
+      const cols = s.folders.find(f => f.n === act);
+      const oneCol = c => c.profs.every(p => p.box.left === c.profs[0].box.left && p.box.w >= c.bodyW - 1);
+      check(cols.bodyW < 900 && oneCol(cols), `${TAB_NAME[tab]}: Exam 4's folder is ${cols.bodyW} px wide (under 900): its professors' folders in one column, each the whole width` + tag,
+            {bodyW: cols.bodyW, profs: cols.profs.map(p => [p.key, p.box])});
       if(width >= 1100){
-        const side = solo.some((p, i) => solo.some((q, j) => j > i && Math.abs(p.box.top - q.box.top) <= 1 && p.box.left !== q.box.left));
-        check(side && solo.every(p => p.box.w < cols.bodyW * 0.6) && cols.profs.filter(p => p.across).every(p => p.box.w >= cols.bodyW - 1),
-              `${TAB_NAME[tab]}: Exam 4's professors' folders stand two to a row, Across professors the whole width` + tag, cols.profs.map(p => [p.key, p.box]));
-      } else check(cols.profs.every(p => p.box.left === cols.profs[0].box.left && p.box.w >= cols.bodyW - 1),
-              `${TAB_NAME[tab]}: Exam 4's professors' folders in one column, each the whole width` + tag, cols.profs.map(p => [p.key, p.box]));
+        await page.evaluate(() => document.documentElement.style.setProperty('--maxw', '1240px')); await page.waitForTimeout(150);
+        const w = (await page.evaluate(STATE, [tab, start[tab]])).folders.find(f => f.n === act), wsolo = w.profs.filter(p => !p.across);
+        const side = wsolo.some((p, i) => wsolo.some((q, j) => j > i && Math.abs(p.box.top - q.box.top) <= 1 && p.box.left !== q.box.left));
+        check(w.bodyW >= 900 && side && wsolo.filter(p => p.box.w < w.bodyW * 0.6).length >= 2 && w.profs.filter(p => p.across).every(p => p.box.w >= w.bodyW - 1),
+              `${TAB_NAME[tab]}: with the page widened, Exam 4's folder is ${w.bodyW} px wide: its professors' folders stand two to a row, Across professors the whole width` + tag,
+              {bodyW: w.bodyW, profs: w.profs.map(p => [p.key, p.box])});
+        // a professor's folder with a row open takes the whole width
+        const key = await page.evaluate(([t, n]) => { const p = document.querySelector(`#egx-${t}-${n} > .egbody > details.egp:not(.egpx)`); p.querySelector('details.egr').open = true; return p.dataset.egKey; }, [tab, act]);
+        await page.waitForTimeout(100);
+        const wo = (await page.evaluate(STATE, [tab, start[tab]])).folders.find(f => f.n === act), po = wo.profs.find(p => p.key === key);
+        check(po && po.rows.some(r => r.open) && po.box.w >= wo.bodyW - 1, `${TAB_NAME[tab]}: with the page widened, ${key} with a row open takes the whole width` + tag, {bodyW: wo.bodyW, box: po && po.box});
+        await page.evaluate(([t, n]) => { document.querySelectorAll(`#egx-${t}-${n} details.egr[open]`).forEach(r => { r.open = false; }); document.documentElement.style.removeProperty('--maxw'); }, [tab, act]);
+        await page.waitForTimeout(100);
+      }
       const same = await page.evaluate(SAME, tab);
       check(same.same && same.counts.every(c => c[1] === c[2]), `${TAB_NAME[tab]}: no section, heading, table or id lost or renamed against the tab without the module (${same.ids} ids)` + tag, same);
       check(same.navs === same.h3 && same.navOrder, `${TAB_NAME[tab]}: every heading keeps its jump-list entry, in the page's order` + tag, {navs: same.navs, h3: same.h3});
@@ -359,6 +382,21 @@ async function interactB(page, o, ns, KSEL, KOPEN, start, b){
   // the keys of localStorage before these steps (every write is also kept by the page's trap, across reloads)
   const keys0 = await page.evaluate(() => Object.keys(localStorage));
   const PICK = n => JSON.stringify({ref: {exam: n, active: FIX.activeExam}});
+
+  // the professors' colours: the course lists more than eight (five added with no section); the first eight each have a
+  // colour of their own, the ninth starts again at the first's, and the folders drawn wear their professor's
+  const col = await page.evaluate(() => { const api = FX.api('exam-groups'), box = document.createElement('div');
+    document.getElementById('v-ref').appendChild(box);
+    const out = COURSE.professors.map(p => { const d = document.createElement('details'); d.className = 'egp ' + api.colour(p); box.appendChild(d);
+      return {p, cls: api.colour(p), c: getComputedStyle(d).borderLeftColor}; });
+    box.remove(); return out; });
+  const first8 = col.slice(0, 8);
+  check(col.length >= 9 && new Set(first8.map(x => x.cls)).size === 8 && new Set(first8.map(x => x.c)).size === 8 && col[8].cls === col[0].cls,
+        `the first eight of the course's ${col.length} professors each have a colour of their own, the ninth the first's again` + tag, col.map(x => [x.p, x.cls, x.c]));
+  await page.evaluate(() => show('ref')); await page.waitForTimeout(100);
+  const worn = await page.evaluate(() => [...document.querySelectorAll('#v-ref details.egp:not(.egpx)')].map(p => [p.dataset.egKey.split('/')[1], [...p.classList].find(c => /^egp-/.test(c))]));
+  const wornBad = worn.filter(([p, c]) => c !== col.find(x => x.p === p).cls);
+  check(worn.length && !wornBad.length, `Reference: each of the ${worn.length} professors' folders wears its professor's colour` + tag, wornBad.slice(0, 4));
 
   // a pick stored under another active exam, or in DEENT's shape (a bare number, which names no active exam), is not used
   await page.evaluate(() => show('ref')); await page.waitForTimeout(100);
@@ -499,6 +537,13 @@ async function interactB(page, o, ns, KSEL, KOPEN, start, b){
   const rs = await page.evaluate(ids => FX.api('exam-groups').resolve(ids), two.map(l => l.id));
   check(rs && rs.exam === 2 && JSON.stringify(rs.profs) === '["Smith","Patel"]', `resolve([${two.map(l => l.id).join(', ')}]), lectures of Exams 1 and 2: Exam 2, professors Smith and Patel` + tag, rs);
 
+  // the reading hook while Reference is on screen: a part of a tab is left as it is; the whole tab, changed by an earlier
+  // module's hook (here: a paragraph added at its end), is drawn in folders
+  const hk = await page.evaluate(() => { show('ref'); const one = refFigures('<h3 id="eg-frag">A part of a tab</h3>\n<p>Not the whole tab.</p>');
+    const all = refFigures(REFERENCE_HTML + '\n<p id="eg-more">Added by an earlier module.</p>');
+    return {frag: /class="egx/.test(one), fragKept: one.includes('id="eg-frag"'), whole: /class="egx/.test(all) && all.includes('id="eg-more"')}; });
+  check(!hk.frag && hk.fragKept && hk.whole, 'on Reference, the reading hook leaves a part of a tab as it is and folds the whole tab changed by an earlier hook' + tag, hk);
+
   // the export of the reading tabs from Settings
   const ex = await page.evaluate(() => { show('settings'); const h = readingHtml(); return {folds: /class="egx/.test(h), ids: ['gdeck-pp', 'tell-ex4-ar', 'ref-p8-sun'].every(i => h.includes(`id="${i}"`))}; });
   check(!ex.folds && ex.ids, 'the Settings export of the reading tabs is drawn without folders, every section in it' + tag, ex);
@@ -553,6 +598,14 @@ async function partC(browser){
     return {row: !!r, head: h ? h.id : null, moved: r ? r.dataset.egMoved : null, sec: r ? r.dataset.egSec : null, secFirst: r ? (r.querySelector(':scope > section') || {}).id : null}; });
   check(gst.row && gst.head === 'guide-0' && gst.moved === '1' && gst.sec === FIX.guide[0].id && gst.secFirst === FIX.guide[0].id,
         `Guides: a section's first heading (guide-0) is its row's header, the <section> (${FIX.guide[0].id}) under it` + tag, gst);
+  // a jump into closed Exam 1 with nothing stored: Exam 1 opens, and Exam 2 (the active exam's, open by default) stays open
+  const t1 = FIX.ref.find(s => s.exam === 1 && s.id !== FIX.ref[0].id).id, k00 = await LS(page, KOPEN);
+  await page.evaluate(() => show('topics'));
+  await page.evaluate(id => { const x = document.createElement('button'); x.id = 'egjumpc0'; x.dataset.jump = 'ref:' + id; x.textContent = 'Read'; document.getElementById('v-topics').prepend(x); }, t1);
+  await page.click('#egjumpc0'); await page.waitForTimeout(400);
+  const s0 = await fold('ref');
+  check(JSON.stringify(s0.folders.filter(f => f.open).map(f => f.n)) === '[1,2]' && (await onScreen(page, t1)).inView && await LS(page, KOPEN) === k00,
+        `a jump to ${t1} with nothing stored opens Exam 1 and keeps Exam 2, the active exam's, open; the others closed; nothing stored` + tag, {open: s0.folders.map(f => [f.n, f.open]), at: await onScreen(page, t1)});
   // headers tapped
   await page.evaluate(() => show('ref')); await page.waitForTimeout(100);
   await page.click('#egx-ref-3 > summary'); await page.click('#egx-ref-2 > summary');
@@ -560,12 +613,13 @@ async function partC(browser){
   await page.evaluate(() => { show('topics'); show('ref'); }); await page.waitForTimeout(100);
   check(JSON.stringify((await fold('ref')).folders.filter(f => f.open).map(f => f.n)) === '[3]', 'drawn again, Exam 3 is open and Exam 2 closed' + tag);
   // a jump into closed Exam 1
-  const t1 = FIX.ref.find(s => s.exam === 1 && s.id !== FIX.ref[0].id).id, k0 = await LS(page, KOPEN);
+  const k0 = await LS(page, KOPEN);
   await page.evaluate(() => show('topics'));
   await page.evaluate(id => { const x = document.createElement('button'); x.id = 'egjumpc'; x.dataset.jump = 'ref:' + id; x.textContent = 'Read'; document.getElementById('v-topics').prepend(x); }, t1);
   await page.click('#egjumpc'); await page.waitForTimeout(400);
   const s1 = await fold('ref');
-  check(s1.folders.find(f => f.n === 1).open && (await onScreen(page, t1)).inView && await LS(page, KOPEN) === k0, `a jump to ${t1} opens closed Exam 1 and lands on it, storing nothing` + tag, {open: s1.folders.map(f => [f.n, f.open]), at: await onScreen(page, t1)});
+  check(JSON.stringify(s1.folders.filter(f => f.open).map(f => f.n)) === '[1,3]' && (await onScreen(page, t1)).inView && await LS(page, KOPEN) === k0,
+        `a jump to ${t1} opens closed Exam 1 and lands on it; Exam 3 (stored open) stays open, Exam 2 (stored closed) and Exam 4 closed; nothing stored` + tag, {open: s1.folders.map(f => [f.n, f.open]), at: await onScreen(page, t1)});
   await page.evaluate(() => { show('topics'); }); await L.tab(page, 'ref'); await page.waitForTimeout(100);
   check(!(await fold('ref')).folders.find(f => f.n === 1).open, 'Reference opened from its tab again has Exam 1 closed' + tag);
   // a jump to a Guides section (its <section>, whose heading is now the row's header): the row opens and the header is on screen

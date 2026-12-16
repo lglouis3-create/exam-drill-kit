@@ -24,9 +24,13 @@
      closed. A row of the "Across professors" folder names its professors under
      its heading (DEENT's tags). A section with no heading of its own is drawn
      as written, without a row;
-   - on a screen at least 1100 px wide the professors' folders stand two to a
-     row; the "Across professors" folder, a folder with a row open, a folder
-     alone and the note on earlier exams take the whole width (DEENT);
+   - when an exam's folder is at least 900 px wide (a CSS container query on
+     the folder's own width, not the screen's: the kit's page is at most 860 px
+     wide, --maxw, so this needs a course that widens it) the professors'
+     folders stand two to a row; the "Across professors" folder, a folder with
+     a row open, a folder alone and the note on earlier exams take the whole
+     width (DEENT, from 1100 px of screen). Professors' colours follow course.js
+     `professors`: eight distinct, then the same eight again;
    - with the option `switch` (on by default) and two or more exams, a row of
      buttons above the folders, one per exam with its date, shows one exam's
      folder at a time; the others are closed and hidden with
@@ -214,7 +218,7 @@ function egSnap(view){
   const open = {};
   fs.forEach(f => { open[f.dataset.egExam] = f.open; });
   pane.querySelectorAll('details.egp').forEach(p => { open[p.dataset.egKey] = p.open; });
-  pane.querySelectorAll('details.egr').forEach(r => { open['r:' + r.dataset.egSec] = r.open; });
+  pane.querySelectorAll('details.egr').forEach(r => { open[r.dataset.egRow] = r.open; });
   return {view, exam: EGS.sel[view] == null ? null : EGS.sel[view], open};
 }
 
@@ -240,14 +244,16 @@ function egGroups(runs){
   const rank = k => k === EG_ACROSS ? -1 : egRank(k);
   return [...by.values()].sort((a, b) => rank(a.key) - rank(b.key));
 }
-const egCls = p => 'egp-' + (['sik', 'yen', 'p3', 'p4'][egProfs().indexOf(p)] || 'p3');
+// a professor's colour, by their place in course.js `professors`: eight distinct colours, then the same eight again
+const EG_CLS = ['sik', 'yen', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
+const egCls = p => { const i = egProfs().indexOf(p); return 'egp-' + EG_CLS[(i < 0 ? 0 : i) % EG_CLS.length]; };
 // one section as a row of a professor's folder (DEENT makeRow): its heading is the row's header, the rest opens under it;
 // a section for several professors names them under its heading (DEENT tagsHTML)
 function egRow(doc, r, open){
   const head = egHeadOf(r.nodes[0]);
   if(!head) return null;
   const row = doc.createElement('details');
-  row.className = 'egr'; row.dataset.egSec = r.id;
+  row.className = 'egr'; row.dataset.egSec = r.id; row.dataset.egRow = r.key;
   const sum = doc.createElement('summary');
   sum.className = 'egrsum';
   sum.appendChild(head);         // the start itself, or the heading taken out of the start (the start stays under it)
@@ -313,7 +319,9 @@ function egFold(tab, html){
   for(let k = 0; k < got.length && !got[k]; k++) got[k] = first;
   const runs = starts.map((s, k) => {
     const a = kids.indexOf(s), b = k + 1 < starts.length ? kids.indexOf(starts[k + 1]) : kids.length;
-    return {id: sid(s), nodes: kids.slice(a, b), exam: got[k].exam, profs: got[k].profs};
+    // the key Back's snapshot keeps the row under: its section's id, else its place among the tab's sections
+    const id = sid(s);
+    return {id, key: id ? 'r:' + id : 'r#' + k, nodes: kids.slice(a, b), exam: got[k].exam, profs: got[k].profs};
   });
   // a top-level heading inside a section that is not below the section's own heading (an <h2> between <h3> sections,
   // say) does not start a section and so is filed with the section before it, where it may not belong: it is reported,
@@ -332,7 +340,11 @@ function egFold(tab, html){
     : EG_LEFT && EG_LEFT.view === tab && EG_WANT && EG_WANT.view === tab ? EG_LEFT : null;
   const stored = egObj(egRead(EG_KOPEN())[tab]) || {}, storedSel = egPicked(tab);
   const useSw = EG_SW && nums.length > 1;
-  const sel = wantRun ? wantRun.exam : base && nums.includes(base.exam) ? base.exam : nums.includes(storedSel) ? storedSel : egDefault(nums);
+  // the exam the folders default to (Back's snapshot, else the reader's stored pick, else the active exam's), and the exam
+  // shown: a jump's target's exam. Without the switch a jump opens its target's exam as well, and every other exam
+  // folder keeps its own state (stored, else open only for the default exam)
+  const dflt = base && nums.includes(base.exam) ? base.exam : nums.includes(storedSel) ? storedSel : egDefault(nums);
+  const sel = wantRun ? wantRun.exam : dflt;
   const openOf = (key, fallback) => base && egHas(base.open, key) ? !!base.open[key] : egHas(stored, key) ? !!stored[key] : fallback;
 
   const out = document.createElement('template'), c = out.content;
@@ -364,7 +376,7 @@ function egFold(tab, html){
     f.innerHTML = `<summary class="eghead"><span class="egbtn"><span class="egtxt"><span class="egname">${egH(title)}</span>` +
       `<span class="egmeta">${egH(meta)}</span></span><span class="egchev" aria-hidden="true"><i>›</i></span></span></summary><div class="egbody"></div>`;
     const body = f.querySelector('.egbody');
-    const isOpen = useSw ? n === sel : (wantRun && wantRun.exam === n) || openOf(String(n), n === sel);
+    const isOpen = useSw ? n === sel : (wantRun && wantRun.exam === n) || openOf(String(n), n === dflt);
     if(isOpen) f.open = true;
     else if(useSw) f.setAttribute('hidden', 'until-found');
     if(EG_BYPROF){
@@ -381,7 +393,7 @@ function egFold(tab, html){
         const pb = p.querySelector('.egpbody');
         // each section a row, closed unless a jump goes into it or Back or a jump inside the tab returns to it open
         g.runs.forEach(r => {
-          const row = egRow(doc, r, r === wantRun || !!(base && base.open['r:' + r.id]));
+          const row = egRow(doc, r, r === wantRun || !!(base && base.open[r.key]));
           if(row) pb.appendChild(row); else r.nodes.forEach(x => pb.appendChild(x));
         });
         if((wantRun && g.runs.includes(wantRun)) || openOf(p.dataset.egKey, true)) p.open = true;
@@ -395,11 +407,24 @@ function egFold(tab, html){
   EGS.drawn[tab] = {exams: nums.slice(), sections: runs.map(r => ({id: r.id, exam: r.exam, profs: r.profs.slice()})), switch: useSw};
   return out.innerHTML;
 }
-// which reading tab this HTML is: the tab on screen, and never the export of all three from Settings (views.js readingHtml)
+// the ids written in a reading tab's own HTML, and its length (the tabs' HTML never changes during a visit)
+const EG_IDRE = /\bid\s*=\s*["']([^"']+)["']/g, EG_OWN = {};
+const egIdsIn = html => new Set([...String(html).matchAll(EG_IDRE)].map(m => m[1]));
+function egOwn(t){
+  if(!EG_OWN[t]){ let s = ''; try { s = String(EG_SRC[t]()); } catch(e){ /* a tab the course does not have */ } EG_OWN[t] = {len: s.length, ids: [...egIdsIn(s)]}; }
+  return EG_OWN[t];
+}
+// which reading tab this HTML is: the tab on screen, and never the export of all three from Settings (views.js readingHtml).
+// HTML an earlier module's reading hook changed is the tab being drawn when it still holds at least half of that tab's ids
+// (half of its length, for a tab with no id); a part of a tab, or another tab's HTML, is left as it is
 function egTabOf(html){
   if(typeof VIEW === 'undefined' || !EG_TABS.includes(VIEW)) return null;
   for(const t of EG_ALL){ try { if(html === EG_SRC[t]()) return t === VIEW ? t : null; } catch(e){ /* a tab the course does not have */ } }
-  return VIEW;    // changed by an earlier module's reading hook: the tab being drawn
+  const own = egOwn(VIEW);
+  if(!own.len) return null;
+  if(!own.ids.length) return String(html).length * 2 >= own.len ? VIEW : null;
+  const has = egIdsIn(html);
+  return own.ids.filter(id => has.has(id)).length * 2 >= own.ids.length ? VIEW : null;
 }
 X.reading(html => { const tab = egTabOf(html); return tab ? egFold(tab, html) : html; });
 
@@ -600,5 +625,6 @@ X.api({
   select: (tab, n) => egSelect(tab, n, false),
   reveal: egReveal,
   resolve: egResolve,
+  colour: p => egCls(p),
   keys: () => ({sel: EG_KSEL(), open: EG_KOPEN()}),
 });
