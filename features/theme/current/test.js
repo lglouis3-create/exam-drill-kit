@@ -486,13 +486,14 @@ const LOW = function(){
     // More menu open: two parts of the page that the tab and quiz-card scan does not reach
     const exLow = await page.evaluate(async low => {
       if(EXAM.questions === null || EXAM.questions === undefined) return null;
-      show('exam'); try { beginExam(); } catch(e){ return null; }
-      const i = EX && EX.qs ? EX.qs.findIndex(q => !q.type && !isMulti(q) && (q.options || []).length) : -1;
-      if(i < 0){ clearExam(); return null; }
+      show('exam'); beginExam();   // an engine error here fails the test; only a course without a paper skips
+      const stop = () => { if(EX && EX.timer) clearInterval(EX.timer); clearExam(); EX = null; };
+      const i = EX.qs.findIndex(q => !q.type && !isMulti(q) && (q.options || []).length);
+      if(i < 0){ stop(); return null; }
       EX.i = i; renderExamQ(); const o = document.querySelector('#v-exam .opt'); if(o) o.click();
       await new Promise(r => setTimeout(r, 150));
       const out = {chosen: !!document.querySelector('#v-exam .opt.exsel'), low: eval('(' + low + ')()')};
-      clearExam(); show('topics'); return out; }, LOW);
+      stop(); show('topics'); return out; }, String(LOW));
     if(exLow) check(exLow.chosen && !exLow.low.length, `${label}, an exam paper with an answer chosen reads at 4.5 : 1 or better`, exLow);
     else L.skip(`${label}, an exam paper with an answer chosen`, 'the course has no exam paper with a one-answer question');
     const more = await page.evaluate(() => { const b = document.getElementById('navmore'); if(!b) return false; b.click(); return true; });
