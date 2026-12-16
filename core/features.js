@@ -145,7 +145,10 @@ const FX = (() => {
     for(const id in tabs){ const p = document.getElementById('v-' + id); if(p) p.classList.toggle('hide', !(t && id === v)); }
     if(!t) return orig.apply(this, arguments);
     VIEW = v;
-    document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+    document.querySelectorAll('#nav button[data-v]').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+    // a module tab can sit in the More menu: mark and name More, close the menu, keep the tab in sight
+    if(typeof navMoreSync === 'function') navMoreSync();
+    if(typeof navReveal === 'function') navReveal(v);
     VIEWS.forEach(k => { const p = document.getElementById('v-' + k); if(p) p.classList.add('hide'); });
     window.scrollTo(0, 0);
     const pane = document.getElementById('v-' + v);

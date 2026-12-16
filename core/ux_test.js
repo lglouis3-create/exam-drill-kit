@@ -445,6 +445,12 @@ const NAMES = ['Zylonol', 'Quarbate', 'Fenmorine'];
     await page.keyboard.press('Escape');
     const closed = await page.evaluate(() => !document.getElementById('navmenu').classList.contains('open') && document.activeElement && document.activeElement.id === 'navmore');
     check(opened && closed, `${w} px: More opens its menu with the focus inside, and Escape closes it back onto More`, JSON.stringify([opened, closed]));
+    // choosing a tab from the menu by keyboard leaves the focus on More, not lost on the page
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => { const b = document.querySelector('#navmenu button[data-v="settings"]'); if(b) b.focus(); });
+    await page.keyboard.press('Enter');
+    const kb = await page.evaluate(() => ({view: VIEW, focus: document.activeElement && document.activeElement.id, open: document.getElementById('navmenu').classList.contains('open')}));
+    check(kb.view === 'settings' && kb.focus === 'navmore' && !kb.open, `${w} px: a tab chosen from the menu with Enter leaves the focus on More`, JSON.stringify(kb));
     await L.tab(page, 'topics');
     const sizes = await page.evaluate(() => {
       const hs = sel => [...document.querySelectorAll(sel)].filter(b => b.offsetParent).map(b => Math.round(b.getBoundingClientRect().height));

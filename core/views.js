@@ -302,15 +302,17 @@ function navArrange(){
     let more = document.getElementById('navmore'), menu = document.getElementById('navmenu');
     if(!more){
       more = document.createElement('button'); more.type = 'button'; more.id = 'navmore';
-      more.setAttribute('aria-haspopup', 'true'); more.setAttribute('aria-expanded', 'false');
+      more.setAttribute('aria-expanded', 'false');
       more.setAttribute('aria-controls', 'navmenu'); more.setAttribute('aria-selected', 'false');
       more.innerHTML = '<span class="nm-n">More</span><span class="nm-cur" hidden></span><span class="nm-car" aria-hidden="true">\u25BE</span>';
       menu = document.createElement('div'); menu.id = 'navmenu'; menu.setAttribute('aria-label', 'More tabs');
       n.appendChild(more); n.appendChild(menu);
       more.onclick = e => { e.stopPropagation(); menu.classList.contains('open') ? navMenuClose(true) : navMenuOpen(); };
-      menu.addEventListener('click', e => { if(e.target.closest && e.target.closest('button[data-v]')) navMenuClose(false); });
+      // a tab chosen from the menu: the menu closes; from the keyboard, the focus goes back to More (the chosen button is hidden)
+      menu.addEventListener('click', e => { if(e.target.closest && e.target.closest('button[data-v]')){ navMenuClose(false); if(e.detail === 0 && more.focus) more.focus({preventScroll: true}); } });
       menu.addEventListener('keydown', e => {
         if(e.key === 'Escape'){ e.stopPropagation(); navMenuClose(true); }
+        else if(e.key === 'Tab') setTimeout(() => { const a = document.activeElement; if(!a || (!menu.contains(a) && a !== more)) navMenuClose(false); }, 0);
         else if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
           const bs = [...menu.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
           if(i >= 0){ e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }

@@ -192,6 +192,10 @@ const ALL = {'fx-probe': {version: 'v1', word: 'zz-word'}, 'fx-probe-throws': {v
     check(tab.text === 'probe tab zz-word 1', 'the tab draws its pane with the options and the build step\'s output', tab.text);
     check(tab.view === 'probe' && tab.hidden && tab.sel === 'true', 'the tab is the view on screen, the others hidden');
     check(tab.color === 'rgb(1, 2, 3)', 'the module\'s CSS is in the page', tab.color);
+    // a module tab under More (design check 12/16): More is marked and names it, and the menu is closed
+    const mm = await page.evaluate(() => { const more = document.getElementById('navmore'), b = document.querySelector('#navmenu button[data-v="probe"]');
+      return b ? {sel: more.getAttribute('aria-selected'), name: more.querySelector('.nm-cur').textContent, open: document.getElementById('navmenu').classList.contains('open')} : null; });
+    check(!!mm && mm.sel === 'true' && mm.name === 'Probe' && !mm.open, 'a module tab under More marks More and names it, and the menu is closed', JSON.stringify(mm));
     await L.tab(page, 'topics');
     check(await page.evaluate(() => document.getElementById('v-probe').classList.contains('hide') && VIEW === 'topics'),
           'a core tab hides the module\'s pane again');
