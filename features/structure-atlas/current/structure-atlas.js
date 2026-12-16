@@ -330,9 +330,12 @@ function enhance(view){
   if(bar){ bar.after(legend); legend.after(empty); }
   const q = view.querySelector('#atq'), count$ = view.querySelector('#atCount');
 
-  // a tile is shown when nothing hides it: the search, the reference filter or any class
-  // (a folder that is closed does not hide it: it is still counted)
-  const vis = t => !t.hidden && getComputedStyle(t).display !== 'none';
+  // a tile is shown when neither the core's search (`hidden`) nor the reference filter
+  // hides it; a closed folder or board does not hide it, so it is still counted. Read
+  // from those two rules, not from the browser's style: WebKit reports display none for a
+  // tile inside a folder this code hid, so after a search that hid every folder none came
+  // back (seen in the kit's WebKit CI, 2026-12-16).
+  const vis = t => !t.hidden && !(view.classList.contains('ref-off') && t.classList.contains('is-ref'));
   const update = () => {
     if(gen !== GEN || !view.isConnected) return;
     const refOff = view.classList.contains('ref-off'), namesOff = view.classList.contains('namesoff');
