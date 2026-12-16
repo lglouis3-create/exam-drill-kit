@@ -330,14 +330,18 @@ function enhance(view){
   if(bar){ bar.after(legend); legend.after(empty); }
   const q = view.querySelector('#atq'), count$ = view.querySelector('#atCount');
 
-  // a tile is shown when neither the core's search (`hidden`) nor the reference filter
-  // hides it; a closed folder or board does not hide it, so it is still counted. Read
-  // from those two rules, not from the browser's style: WebKit reports display none for a
-  // tile inside a folder this code hid, so after a search that hid every folder none came
-  // back (seen in the kit's WebKit CI, 2026-12-16).
-  const vis = t => !t.hidden && !(view.classList.contains('ref-off') && t.classList.contains('is-ref'));
+  // a tile is shown when nothing hides it: the core's search (`hidden`), the reference
+  // filter or a class from elsewhere on the page (the core's ux_test.js hides one so); a
+  // closed folder or board does not hide it, so it is still counted. The style is read
+  // with this module's own `.at-none` lifted for that moment: WebKit reports display none
+  // for a tile inside a folder this code hid, so after a search that hid every folder no
+  // tile came back (the kit's WebKit CI, 2026-12-16). update() sets every `.at-none` again.
+  let styled = new Set();
+  const vis = t => !t.hidden && !(view.classList.contains('ref-off') && t.classList.contains('is-ref')) && !styled.has(t);
   const update = () => {
     if(gen !== GEN || !view.isConnected) return;
+    view.querySelectorAll('.at-none').forEach(e => e.classList.remove('at-none'));
+    styled = new Set(tiles.filter(t => !t.hidden && getComputedStyle(t).display === 'none'));
     const refOff = view.classList.contains('ref-off'), namesOff = view.classList.contains('namesoff');
     view.querySelectorAll('.atgrid').forEach(g => {
       const any = [...g.querySelectorAll('.attile')].some(vis);
@@ -358,6 +362,8 @@ function enhance(view){
     }
     const term = q ? q.value.trim() : '';
     foldUpdate(view, vis, term, refOff);
+    // the class changes above are this function's own: they need no second run
+    if(view.satObserver) view.satObserver.takeRecords();
     empty.hidden = shown > 0;
     if(!shown) setText(empty, (term ? 'No structure matches “' + term + '”.' : 'No structure is shown.') +
       (refHid ? ' ' + refHid + ' reference-only ' + (refHid === 1 ? 'structure matches' : 'structures match') + '; use “Show reference-only” to see ' + (refHid === 1 ? 'it' : 'them') + '.' : ' Clear the search to see all structures.'));
