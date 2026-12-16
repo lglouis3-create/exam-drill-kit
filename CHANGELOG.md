@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-16 (ux_test: the Atlas count check reads the count before it hides a tile)
+- `core/ux_test.js` section 5, test only: "the count leaves out a tile hidden by a class" now reads the Atlas count just before it hides a tile and expects one tile fewer, the same total and the same words after it. Before, it expected "N-1 of N structures" outright, which a course whose own controls already leave tiles out cannot read: with structure-atlas v2 on (kit pull request #118), reference-only tiles start hidden and the count reads "N-3 of N structures · 2 reference-only hidden". An Atlas that shows every tile, as the template's does, must still read "N structures" before and "N-1 of N structures" after, so the template course is checked exactly as before; a count of "S of N" with nothing after it to say what else is hidden fails, as it did. No page code changes.
+
 ## 2026-12-10 (the first switch-on of a feature with approved storage)
 - `skill/SKILL.md` and `skill/installed/SKILL.md`: the first time a feature whose storage Louis approved is turned on in a course, the ask tells and shows him in plain, easy-to-read words what it will do for the site and how it helps him study, with a `/preview/` example (Louis, 2026-12-10).
 - `review/standing-autonomy-2026-12-10.md` §4: his words. `review/decisions-2026-12-10.md`: that condition, and the storage report (#66) added as a record.
