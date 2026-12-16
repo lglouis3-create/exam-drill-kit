@@ -36,7 +36,7 @@
  *     left; the jump list's link and an in-page link to a section in a closed folder open it;
  *     find-in-page's beforematch shows a hidden exam; the place kept across a reload comes back
  *     on the same exam and line; printing opens every folder and puts them back; the Settings
- *     export of the reading tabs is drawn flat; the module's keys written are <ns>:readExam
+ *     export of the reading tabs is drawn flat; the module's keys stored are <ns>:readExam
  *     and <ns>:readExamOpen (its code writes through the core's store in two places only).
  *   C (no switch; Guides as <section>s; Exam 2 active; one Reference and one Tell apart
  *     section left out of EXAM_GROUPS): every exam folder has a header, the active exam's
@@ -153,8 +153,10 @@ const STATE = ([tab, start]) => {
   return {
     sw: sw ? [...sw.querySelectorAll('button')].map(b => ({n: +b.dataset.egN, text: b.textContent, b: b.querySelector('b').textContent,
       small: (b.querySelector('small') || {}).textContent || '', pressed: b.getAttribute('aria-pressed'), h: r(b.getBoundingClientRect()).h})) : null,
-    folders: [...pane.querySelectorAll(':scope > details.egx')].map(f => ({n: +f.dataset.egExam, open: f.open, hidden: f.getAttribute('hidden'), shown: vis(f),
-      head: getComputedStyle(f.querySelector(':scope > summary')).display !== 'none', name: f.querySelector('.egname').textContent, meta: f.querySelector('.egmeta').textContent,
+    // shown: the folder's content is on the page (a folder hidden until found, or closed, keeps a box of its own: checkVisibility()
+    // is true for the <details> itself in Chromium and WebKit, and false for what is inside it); head: its header is on the page
+    folders: [...pane.querySelectorAll(':scope > details.egx')].map(f => ({n: +f.dataset.egExam, open: f.open, hidden: f.getAttribute('hidden'), shown: vis(f.querySelector(':scope > .egbody')),
+      head: getComputedStyle(f.querySelector(':scope > summary')).display !== 'none' && vis(f.querySelector(':scope > summary')), name: f.querySelector('.egname').textContent, meta: f.querySelector('.egmeta').textContent,
       cross: (f.querySelector('.egcross') || {}).textContent || '', crossGo: [...f.querySelectorAll('.egcross [data-eg-go]')].map(b => +b.dataset.egGo),
       direct: starts(f.querySelector(':scope > .egbody')),
       profs: [...f.querySelectorAll(':scope > .egbody > details.egp')].map(p => ({key: p.dataset.egKey, open: p.open, name: p.querySelector('.egpname').textContent,
@@ -404,12 +406,11 @@ async function interactB(page, o, ns, KSEL, KOPEN, start, b){
   const ex = await page.evaluate(() => { show('settings'); const h = readingHtml(); return {folds: /class="egx/.test(h), ids: ['gdeck-pp', 'tell-ex4-ar', 'ref-p8-sun'].every(i => h.includes(`id="${i}"`))}; });
   check(!ex.folds && ex.ids, 'the Settings export of the reading tabs is drawn without folders, every section in it' + tag, ex);
 
-  // what was written
-  const w = await page.evaluate(() => window.__writes);
-  const keys = [...new Set(w.filter(x => x[1] === 'ls').map(x => x[2]))];
+  // what was stored (read at the end: the page was reloaded on the way, so a list of writes kept in the page starts again)
+  const keys = await page.evaluate(() => Object.keys(localStorage));
   const mine = keys.filter(k => /readExam/i.test(k));
   check(JSON.stringify(mine.sort()) === JSON.stringify([KSEL, KOPEN].sort()),
-        `the module's keys written are ${KSEL} and ${KOPEN}, under the course's namespace` + tag, keys);
+        `the module's keys stored are ${KSEL} and ${KOPEN}, under the course's namespace` + tag, keys);
 }
 
 /* ---------- C: no switch ---------- */
@@ -426,7 +427,7 @@ async function partC(browser){
   for(const tab of TABS){
     await page.evaluate(t => show(t), tab); await page.waitForTimeout(100);
     const s = await fold(tab), want = tab === 'tell' ? 1 : 2;
-    check(!s.sw && s.folders.every(f => f.head && !f.hidden && f.shown) && s.folders.filter(f => f.open).map(f => f.n).join() === String(want),
+    check(!s.sw && s.folders.every(f => f.head && !f.hidden && f.shown === f.open) && s.folders.filter(f => f.open).map(f => f.n).join() === String(want),
           `${TAB_NAME[tab]}: every exam folder has its header; ${tab === 'tell' ? 'no Exam 2 here: Exam 1, the latest before it, is' : 'Exam 2, the active exam, is'} the one open` + tag, s.folders.map(f => [f.n, f.open, f.head, f.hidden]));
   }
   await page.evaluate(() => show('ref')); await page.waitForTimeout(100);
