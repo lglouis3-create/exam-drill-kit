@@ -32,13 +32,16 @@ ITEM:
      "slide"        the deck page the drawing was checked against
      "tell"         what to look at, with its sources in parentheses: (slide 7; T 683-689)
      "eg"?          more taught facts ("Also in the lecture")
+                    tell and eg are plain text, not HTML: the module writes them as text
+                    (a "<" is refused; write "less than", or the character as it reads)
      "mark"?        SMARTS of the feature to shade (the Atlas's highlighter, --wash)
      "priority"?    core (default) | reference | verify
      "priority_reason"?, "priority_source"?
      "deck"?, "exam"?   default: "defaults" (a deck must be a key of "decks")
      "assigned"?    false: not on the assigned pages (the tile says so)
      "note"?        a drawing note (shown under Sources)
-     "deeper"?      {"text", "sources": [{"cite", "url"}]}: beyond the lecture, never tested
+     "deeper"?      {"text", "sources": [{"cite", "url"}]}: beyond the lecture, never tested;
+                    every url an https: address
      "lecture"?     {"smiles", "diff", "slide"?, "primary"?}: a lecture slide draws it otherwise;
                     with "discrepancy": {"lecture_shows", "verified_has", "where", "emphasized",
                     "changes_concept", "verified_diff"} the tile offers Compare structures
@@ -163,7 +166,28 @@ PRIORITIES = ('core', 'reference', 'verify')
 
 
 def arg(name, default):
-    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+    if name not in sys.argv:
+        return default
+    i = sys.argv.index(name)
+    if i + 1 >= len(sys.argv) or sys.argv[i + 1].startswith('--'):
+        sys.exit('gen_atlas.py: %s needs a value (%s PATH)' % (name, name))
+    return sys.argv[i + 1]
+
+
+def need(obj, field, where, kind=None):
+    """obj[field], or a ValueError that names what is missing and where."""
+    if not isinstance(obj, dict) or field not in obj or obj[field] in (None, ''):
+        raise ValueError('%s has no "%s"' % (where, field))
+    v = obj[field]
+    if kind is not None and not isinstance(v, kind):
+        raise ValueError('"%s" of %s must be %s' % (field, where, {list: 'a list', dict: 'an object', str: 'text'}.get(kind, kind)))
+    return v
+
+
+def https(url):
+    from urllib.parse import urlparse
+    u = urlparse(str(url))
+    return u.scheme == 'https' and bool(u.netloc) and not re.search(r'[\s"<>]', str(url))
 
 
 def build(data, png_dir=None):
@@ -181,17 +205,28 @@ def build(data, png_dir=None):
     if png_dir:
         os.makedirs(png_dir, exist_ok=True)
         from rdkit.Chem import Draw
-    boards, fg, cmp, seen, bids = [], {}, {}, set(), set()
+    boards, fg, cmp, seen, bids, names = [], {}, {}, set(), set(), {}
     n = 0
-    for b in data['boards']:
-        if b['id'] in bids:
-            raise ValueError('duplicate board id ' + b['id'])
-        bids.add(b['id'])
+    for bi, b in enumerate(need(data, 'boards', 'atlas_data.json', list)):
+        bid = need(b, 'id', 'board %d' % (bi + 1))
+        if bid in bids:
+            raise ValueError('duplicate board id ' + bid)
+        bids.add(bid)
+        for f in ('title', 'intro'):
+            need(b, f, 'board ' + bid)
         secs = []
-        for s in b['sections']:
+        for si, s in enumerate(need(b, 'sections', 'board ' + bid, list)):
             items = []
-            for it in s['items']:
-                k = it['key']
+            need(s, 'label', 'board %s section %d' % (bid, si + 1))
+            for ii, it in enumerate(need(s, 'items', 'board %s section %d' % (bid, si + 1), list)):
+                k = need(it, 'key', 'board %s section %d item %d' % (bid, si + 1, ii + 1))
+                for f in ('name', 'smiles', 'slide', 'tell'):
+                    need(it, f, k)
+                for f in ('tell', 'eg'):
+                    if '<' in str(it.get(f, '')):
+                        raise ValueError('%s of %s has a "<": tell and eg are plain text, not HTML' % (f, k))
+                names[k.lower()] = k
+                names[re.sub(r'<[^>]+>', '', str(it['name'])).strip().lower()] = k
                 if k in seen:
                     raise ValueError('duplicate key ' + k)
                 seen.add(k)
@@ -204,6 +239,10 @@ def build(data, png_dir=None):
                 lec = it.get('lecture')
                 if lec and not it.get('discrepancy'):
                     raise ValueError('%s has a lecture drawing but no "discrepancy" saying how it differs' % k)
+                if lec:
+                    need(lec, 'smiles', k + ' lecture')
+                    need(lec, 'diff', k + ' lecture')
+                    need(it['discrepancy'], 'verified_diff', k + ' discrepancy')
                 if lec and lec.get('primary', True):
                     # the lecture's only drawing differs from the drug: it is the
                     # primary picture, with the verified structure beside it
@@ -226,15 +265,21 @@ def build(data, png_dir=None):
                     Draw.MolToFile(mol, os.path.join(png_dir, k.replace('/', '_').replace(' ', '_') + '.png'), size=(500, 380))
                 meta = {'priority': pr, 'reason': it.get('priority_reason', ''),
                         'verification': it.get('verification', ''), 'chembl': it.get('chembl_id', ''),
-                        'pubchem': it.get('pubchem_cid', ''), 'checked': it.get('verification_date', ''),
+                        'pubchem': it.get('pubchem_cid', ''),
+                        # the date of the check only when the check ran (verify_pubchem.py --merge)
+                        'checked': it.get('verification_date', '') if it.get('pubchem_checked') is True else '',
                         'exam': it.get('exam', d_exam), 'deck': deck,
                         'psrc': it.get('priority_source', ''), 'vnote': it.get('verification_note', ''),
                         'note': it.get('note', ''),
                         'assigned': it.get('assigned', True)}
                 if it.get('deeper'):
                     dp = it['deeper']
-                    if not dp.get('text') or not dp.get('sources') or not all(x.get('cite') and x.get('url') for x in dp['sources']):
+                    if not isinstance(dp, dict) or not dp.get('text') or not isinstance(dp.get('sources'), list) or not dp['sources'] or \
+                            not all(isinstance(x, dict) and x.get('cite') and x.get('url') for x in dp['sources']):
                         raise ValueError('deeper of %s needs text and sources with cite and url' % k)
+                    for x in dp['sources']:
+                        if not https(x['url']):
+                            raise ValueError('deeper of %s: the source address %s is not an https: address' % (k, x['url']))
                     meta['deeper'] = {'text': dp['text'], 'sources': [{'cite': x['cite'], 'url': x['url']} for x in dp['sources']]}
                 if lec:
                     d = it['discrepancy']
@@ -245,10 +290,13 @@ def build(data, png_dir=None):
             secs.append({'label': s['label'], 'items': items})
         boards.append({'id': b['id'], 'title': b['title'], 'intro': b['intro'],
                        'note': b.get('note', ''), 'sections': secs})
-    excl = data.get('excluded', [])
+    excl = data.get('excluded') or []
     for x in excl:
-        if not x.get('item') or 'page' not in x:
+        if not isinstance(x, dict) or not x.get('item') or 'page' not in x:
             raise ValueError('every "excluded" entry needs "item" and "page"')
+        hit = names.get(re.sub(r'<[^>]+>', '', str(x['item'])).strip().lower())
+        if hit:
+            raise ValueError('%s is excluded ("excluded": %s) but is also a tile' % (hit, x['item']))
         if x.get('deck', d_deck) not in decks:
             raise ValueError('excluded %s names deck %s, which "decks" does not name' % (x['item'], x.get('deck')))
     course = str(data.get('course', '')).replace('*/', '')
@@ -282,9 +330,19 @@ def main():
     data_path = arg('--data', 'atlas_data.json')
     out_path = arg('--out', 'atlas.js')
     png_dir = arg('--png', None)
-    data = json.load(open(data_path, encoding='utf-8'))
-    js, n, nb, nc = build(data, png_dir)
-    open(out_path, 'w', encoding='utf-8').write(js)
+    try:
+        with open(data_path, encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        sys.exit('gen_atlas.py: cannot read %s: %s' % (data_path, e))
+    if not isinstance(data, dict):
+        sys.exit('gen_atlas.py: %s is not a JSON object' % data_path)
+    try:
+        js, n, nb, nc = build(data, png_dir)
+    except ValueError as e:
+        sys.exit('gen_atlas.py: %s' % e)
+    with open(out_path, 'w', encoding='utf-8') as f:
+        f.write(js)
     print('wrote %s: %d structures on %d boards, %d lecture/verified comparisons (%d KB)' % (
         out_path, n, nb, nc, len(js) // 1024))
 

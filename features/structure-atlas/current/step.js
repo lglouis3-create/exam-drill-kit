@@ -1,13 +1,36 @@
 /* structure-atlas build step: the course's Atlas data (atlas.js, written by gen_atlas.py),
    its "See it on the structure" figures (exfig.js, by gen_exfig.py, optional) and the
-   places that use them, checked before anything is written:
-   - the Atlas is on (course.js atlas: true) and ATLAS has boards, every item the
-     generator's `meta` (a priority of core, reference or verify; a deck that
-     ATLAS.decks names), a drawing in FG, and in FGQ the same drawing with the
-     neutral label and no shading, so a question's drawing never names or points to
-     its answer (including its aria-label);
-   - every comparison (CMP) belongs to an item that says how the drawings differ;
-   - no question shows (fg) or compares (cmp) a reference-only or unverified structure;
+   places that use them, checked before anything is written. DEENT's src/atlas_check.js
+   (955e7ba) rules, on what gen_atlas.py puts in each item's `meta`:
+   - the Atlas is on (course.js atlas: true) and ATLAS has boards, every section a list of
+     items, every item the generator's `meta` (a priority of core, reference or verify;
+     a deck that ATLAS.decks names; `assigned` true or false), a drawing in FG, and in FGQ
+     the same drawing with nothing that names or points to its answer: every aria-label
+     and every <title> "Chemical structure to identify", no shading, and neither the
+     item's key nor its name (in full or before " (") anywhere in it, ids and class names
+     included;
+   - rule 1, verification (verify_pubchem.py --merge): every item has the date of its
+     PubChem check (`checked`), a status of exact, exact-pubchem, stereo-unspecified,
+     tautomer or teaching-structure (no mismatch, not-found, salt-or-form or
+     stereo-differs), a PubChem CID unless it is a teaching structure, a ChEMBL id
+     (CHEMBL<digits>) when it is exact, stereo-unspecified or a tautomer (ChEMBL was
+     cross-checked), and a note (`vnote`) when it is not exact;
+   - every "Deeper understanding" has its text and at least one source with a citation and
+     an https: address;
+   - rule 2: no excluded item (ATLAS.EXCLUDED) is a tile, by key or by name;
+   - rule 3: every comparison (CMP) belongs to an item that says how the drawings differ
+     (`discrepancy`, which the generator writes only for an item with a lecture drawing),
+     and every such item has one; it has a lecture drawing labelled "(lecture drawing)"
+     and a verified drawing labelled "(verified drug structure)", and the two are not the
+     same drawing;
+   - rule 4: no question shows (fg), compares (cmp) or, through its options, compares
+     (the core's cmpNames: a question without cmp whose every option names an Atlas
+     structure gets them side by side) a reference-only or unverified structure;
+     A question that should not draw its options side by side sets `cmp: []`;
+   - rule 7: no scored question (not lowYield) shows (fg) or compares (cmp) a structure
+     that is not on the assigned pages (assigned: false), as DEENT's rule reads; the
+     comparison the core builds from the options is not held to this rule (FEATURES.md
+     structure-atlas, Known issues);
    - every <span class="g2-mol" data-fg="KEY"> in Guides, Tell apart or Reference
      names a structure the Atlas draws;
    - every question EXFIG_DATA names exists, has an explanation (`teach`) to put the
@@ -16,6 +39,10 @@ const errs = [];
 const LIM = 8;
 const say = m => errs.push(m);
 const NEUTRAL = 'Chemical structure to identify';
+const STATUSES = ['exact', 'exact-pubchem', 'stereo-unspecified', 'tautomer', 'teaching-structure'];
+const CHEMBL_CHECKED = ['exact', 'stereo-unspecified', 'tautomer'];
+const plainOf = s => String(s || '').replace(/<[^>]+>/g, '').trim();
+const unlabel = s => String(s || '').replace(/\saria-label="[^"]*"/g, '').replace(/<[^>]*var\(--wash\)[^>]*>(<\/[a-z]+>)?/g, '');
 if(typeof COURSE !== 'undefined' && COURSE.atlas === false) say('course.js has atlas: false; the module enhances the Atlas tab, so set atlas: true');
 const A = typeof ATLAS === 'undefined' ? null : ATLAS;
 const items = [];
@@ -25,49 +52,95 @@ else {
   if(!decks) say('ATLAS.decks is missing: atlas.js was not written by features/structure-atlas/gen_atlas.py');
   if(!A.FG || !A.FGQ) say('ATLAS has no FG or no FGQ: atlas.js was not written by features/structure-atlas/gen_atlas.py');
   const seen = new Set();
+  const item = (b, it) => {
+    const k = it && it.plain;
+    if(typeof k !== 'string' || !k){ say(`board ${b.id} has an item without a key`); return; }
+    if(seen.has(k)) say(`the key "${k}" is used twice`);
+    seen.add(k); items.push(it);
+    const m = it.meta;
+    if(!m || typeof m !== 'object'){ say(`"${k}" has no meta: atlas.js was not written by features/structure-atlas/gen_atlas.py`); return; }
+    if(!['core', 'reference', 'verify'].includes(m.priority)) say(`"${k}" has priority ${JSON.stringify(m.priority)}, not core, reference or verify`);
+    if(decks && !decks[m.deck]) say(`"${k}" names the deck ${JSON.stringify(m.deck)}, which ATLAS.decks does not have`);
+    if(typeof m.assigned !== 'boolean') say(`"${k}" has assigned ${JSON.stringify(m.assigned)}, not true or false`);
+    if(it.slide === undefined || it.slide === '') say(`"${k}" has no slide`);
+    // rule 1: the PubChem and ChEMBL check, as verify_pubchem.py --merge writes it
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(m.checked || ''))) say(`"${k}" has no date of a PubChem check: run features/structure-atlas/verify_pubchem.py --merge, then gen_atlas.py`);
+    if(!STATUSES.includes(m.verification)) say(`"${k}" has the verification status ${JSON.stringify(m.verification)}, not one of ${STATUSES.join(', ')}`);
+    else {
+      if(m.verification !== 'teaching-structure' && !/^\d+$/.test(String(m.pubchem || ''))) say(`"${k}" is a drug (${m.verification}) without a PubChem CID`);
+      if(CHEMBL_CHECKED.includes(m.verification) && !/^CHEMBL\d+$/.test(String(m.chembl || ''))) say(`"${k}" was cross-checked with ChEMBL (${m.verification}) but has no ChEMBL id`);
+      if(m.verification !== 'exact' && !String(m.vnote || '').trim()) say(`"${k}" is ${m.verification}, not exact, without a note (vnote) saying why`);
+    }
+    if(m.deeper !== undefined){
+      const d = m.deeper;
+      if(!d || typeof d.text !== 'string' || !d.text.trim() || !Array.isArray(d.sources) || !d.sources.length ||
+         d.sources.some(x => !x || !String(x.cite || '').trim() || !/^https:\/\/[^\s"<>]+$/.test(String(x.url || ''))))
+        say(`"${k}": Deeper understanding needs its text and at least one source with a citation and an https: address`);
+    }
+    const svg = A.FG && A.FG[k], q = A.FGQ && A.FGQ[k];
+    if(typeof svg !== 'string' || !/^<svg[\s>]/.test(svg)) say(`"${k}" has no drawing in FG`);
+    if(typeof q !== 'string' || !/^<svg[\s>]/.test(q)) { say(`"${k}" has no drawing in FGQ`); return; }
+    const labs = [...q.matchAll(/aria-label="([^"]*)"/g)].map(x => x[1]);
+    if(!labs.length || labs.some(l => l !== NEUTRAL)) say(`FGQ "${k}" is labelled ${JSON.stringify(labs.find(l => l !== NEUTRAL) || '')}, not "${NEUTRAL}": a question's drawing would name its answer`);
+    const titles = [...q.matchAll(/<title[^>]*>([\s\S]*?)<\/title>/g)].map(x => x[1].trim());
+    if(titles.some(t => t && t !== NEUTRAL)) say(`FGQ "${k}" has the title ${JSON.stringify(titles.find(t => t && t !== NEUTRAL))}: a question's drawing would name its answer`);
+    if(/var\(--wash\)/.test(q)) say(`FGQ "${k}" keeps its shading: a question's drawing would point to its answer`);
+    const full = plainOf(it.n), low = q.toLowerCase();
+    for(const nm of new Set([k, full, full.split(' (')[0].trim()]))
+      if(nm.length > 2 && low.includes(nm.toLowerCase())) say(`FGQ "${k}" contains "${nm}" (in a label, a title, an id, a class name or its text): a question's drawing would name its answer`);
+  };
   A.boards.forEach((b, bi) => {
     if(!b || typeof b.id !== 'string' || !b.id || !Array.isArray(b.sections)){ say(`board ${bi + 1} has no id or sections`); return; }
-    b.sections.forEach(s => (s.items || []).forEach(it => {
-      const k = it && it.plain;
-      if(typeof k !== 'string' || !k){ say(`board ${b.id} has an item without a key`); return; }
-      if(seen.has(k)) say(`the key "${k}" is used twice`);
-      seen.add(k); items.push(it);
-      const m = it.meta;
-      if(!m || typeof m !== 'object'){ say(`"${k}" has no meta: atlas.js was not written by features/structure-atlas/gen_atlas.py`); return; }
-      if(!['core', 'reference', 'verify'].includes(m.priority)) say(`"${k}" has priority ${JSON.stringify(m.priority)}, not core, reference or verify`);
-      if(decks && !decks[m.deck]) say(`"${k}" names the deck ${JSON.stringify(m.deck)}, which ATLAS.decks does not have`);
-      if(it.slide === undefined || it.slide === '') say(`"${k}" has no slide`);
-      const svg = A.FG && A.FG[k], q = A.FGQ && A.FGQ[k];
-      if(typeof svg !== 'string' || !/^<svg[\s>]/.test(svg)) say(`"${k}" has no drawing in FG`);
-      if(typeof q !== 'string' || !/^<svg[\s>]/.test(q)) say(`"${k}" has no drawing in FGQ`);
-      else {
-        const lab = (q.match(/aria-label="([^"]*)"/) || [])[1];
-        if(lab !== NEUTRAL) say(`FGQ "${k}" is labelled ${JSON.stringify(lab)}, not "${NEUTRAL}": a question's drawing would name its answer`);
-        if(/var\(--wash\)/.test(q)) say(`FGQ "${k}" keeps its shading: a question's drawing would point to its answer`);
-        const nm = String(it.n || '').replace(/<[^>]+>/g, '').trim();
-        if(nm.length > 2 && q.toLowerCase().includes(nm.toLowerCase())) say(`FGQ "${k}" contains the name "${nm}"`);
-      }
-    }));
+    b.sections.forEach((s, si) => {
+      if(!s || typeof s !== 'object' || !Array.isArray(s.items)){ say(`board ${b.id}: section ${si + 1} is not {label, items: [...]}`); return; }
+      s.items.forEach(it => item(b, it));
+    });
   });
-  for(const k of Object.keys(A.CMP || {})){
-    const it = items.find(x => x.plain === k), c = A.CMP[k];
-    if(!it) say(`CMP "${k}" is not an Atlas item`);
-    else if(!it.meta || !it.meta.discrepancy) say(`CMP "${k}" has no discrepancy saying how the drawings differ`);
-    if(!c || !/^<svg[\s>]/.test(c.lecture || '') || !/^<svg[\s>]/.test(c.verified || '')) say(`CMP "${k}" needs a lecture and a verified drawing`);
+  // rule 2: what the professor excluded is not a tile
+  for(const x of Array.isArray(A.EXCLUDED) ? A.EXCLUDED : []){
+    const name = plainOf(x && x.item).toLowerCase();
+    if(!name){ say('an EXCLUDED entry has no item'); continue; }
+    const hit = items.find(it => it.plain.toLowerCase() === name || plainOf(it.n).toLowerCase() === name);
+    if(hit) say(`"${hit.plain}" is a tile, but ATLAS.EXCLUDED lists it as left out on the professor's instruction`);
   }
+  // rule 3: comparisons
+  const CMP = A.CMP && typeof A.CMP === 'object' ? A.CMP : {};
+  for(const k of Object.keys(CMP)){
+    const it = items.find(x => x.plain === k), c = CMP[k];
+    if(!it) say(`CMP "${k}" is not an Atlas item`);
+    else if(!it.meta || !it.meta.discrepancy) say(`CMP "${k}" belongs to an item without a lecture drawing (no discrepancy saying how the drawings differ)`);
+    if(!c || !/^<svg[\s>]/.test(c.lecture || '') || !/^<svg[\s>]/.test(c.verified || '')){ say(`CMP "${k}" needs a lecture and a verified drawing`); continue; }
+    if(!/aria-label="[^"]*\(lecture drawing\)"/.test(c.lecture)) say(`CMP "${k}": the lecture drawing is not labelled "(lecture drawing)"`);
+    if(!/aria-label="[^"]*\(verified drug structure\)"/.test(c.verified)) say(`CMP "${k}": the verified drawing is not labelled "(verified drug structure)"`);
+    if(unlabel(c.lecture) === unlabel(c.verified)) say(`CMP "${k}": the lecture drawing and the verified drawing are the same drawing`);
+  }
+  for(const it of items) if(it.meta && it.meta.discrepancy && !CMP[it.plain]) say(`"${it.plain}" has a discrepancy but no comparison (CMP)`);
 }
-/* the core's own resolution of a question's fg (views.js fgKey) */
+/* the core's own resolution of a name (views.js fgKey) and of what a question compares (cmpNames) */
 const byKey = Object.fromEntries(items.map(it => [it.plain, it]));
 const ix = {};
 items.forEach(it => { const lc = it.plain.toLowerCase(); ix[lc] = it.plain; const f = lc.split(' ')[0]; if(!(f in ix)) ix[f] = it.plain; });
 const resolve = n => !n ? null : (byKey[n] ? n : ix[String(n).toLowerCase().trim()] || null);
-const qs = typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) ? QUESTIONS : [];
+const IMPLICIT = 'compares, from its options,';
+const shownBy = q => {
+  const out = [];
+  if(q.fg){ const k = resolve(q.fg); if(k) out.push([k, 'shows']); }
+  if(Array.isArray(q.cmp)) q.cmp.forEach(n => { const k = resolve(n); if(k) out.push([k, 'compares']); });
+  else {
+    const opts = (Array.isArray(q.options) ? q.options : []).map(o => resolve(o && o.t));
+    if(opts.length && opts.every(Boolean)) opts.forEach(k => out.push([k, IMPLICIT]));
+  }
+  return out;
+};
+const qs = typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) ? QUESTIONS.filter(Boolean) : [];
 for(const q of qs){
-  const names = [].concat(q.fg ? [q.fg] : [], Array.isArray(q.cmp) ? q.cmp : []);
-  for(const n of names){
-    const k = resolve(n), it = k && byKey[k];
-    if(it && it.meta && it.meta.priority !== 'core')
-      say(`question ${q.id} shows the ${it.meta.priority === 'reference' ? 'reference-only' : 'unverified'} structure "${k}"; questions use core structures only`);
+  for(const [k, how] of shownBy(q)){
+    const m = byKey[k] && byKey[k].meta;
+    if(!m) continue;
+    if(m.priority !== 'core')
+      say(`question ${q.id} ${how} the ${m.priority === 'reference' ? 'reference-only' : 'unverified'} structure "${k}"; questions use core structures only`);
+    if(m.assigned === false && !q.lowYield && how !== IMPLICIT)
+      say(`question ${q.id} ${how} "${k}", which is not on the assigned pages; only a lowYield question may`);
   }
 }
 const reading = [typeof GUIDE_HTML === 'string' ? GUIDE_HTML : '', typeof TELL_HTML === 'string' ? TELL_HTML : '', typeof REFERENCE_HTML === 'string' ? REFERENCE_HTML : ''].join('\n');
@@ -87,7 +160,7 @@ if(typeof EXFIG_DATA !== 'undefined'){
     for(const [id, f] of Object.entries(D.byQ)){
       figQs++;
       const fig = D.figs[f];
-      if(!fig) { say(`EXFIG_DATA gives question ${id} the figure "${f}", which it does not have`); continue; }
+      if(!fig){ say(`EXFIG_DATA gives question ${id} the figure "${f}", which it does not have`); continue; }
       if(!/^<svg[\s>]/.test(fig.svg || '') || !fig.title) say(`figure "${f}" has no drawing or no title`);
       if(!byId[id]) say(`EXFIG_DATA names question ${id}, which the bank does not have`);
       else if(!byId[id].teach) say(`question ${id} has a figure but no explanation (teach) to show it in`);

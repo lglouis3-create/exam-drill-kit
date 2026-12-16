@@ -18,19 +18,30 @@
  *     shading for every structure. With RDKit installed, gen_atlas.py and gen_exfig.py
  *     run on FIX's data write FIX's files again (equal when the RDKit version is the
  *     one recorded; otherwise the same keys, labels and shading); without it, skipped.
- *  2  The build step refuses: a question's drawing that names its answer; a question
- *     showing a reference-only structure; a guide drawing a structure the Atlas lacks;
- *     a figure for a question the bank lacks; the Atlas switched off.
+ *     The tools stop, with a sentence and no file written, on bad data.
+ *  2  The build step refuses each rule DEENT's atlas_check.js ported to it (rules 1-5, 7):
+ *     a question's drawing that names its answer (label, title, id, class); an item
+ *     without its PubChem check date, a passing status, its CID, its ChEMBL id, its note
+ *     or `assigned`; a Deeper understanding source that is not https:; an excluded item
+ *     that is a tile; a comparison that is the same drawing twice, on an item without a
+ *     lecture drawing, or missing; a question showing a reference-only structure, or one
+ *     whose options would be drawn side by side with one; a scored question on a
+ *     structure off the assigned pages; a section that is not a list; a guide drawing a
+ *     structure the Atlas lacks; a figure for a question the bank lacks; the Atlas
+ *     switched off. It builds a lowYield question off the assigned pages, and options
+ *     naming a reference-only structure on a question with cmp: [].
  *  3  In the browser, at 390 x 844 and 1280 x 900, on a scratch copy of the course with
  *     the fixture added (every id prefixed sat-): each tile's badge, page line, heading,
  *     citations moved to Sources, Also in the lecture, Compare structures (both
  *     drawings, the five rows, aria-expanded), Deeper understanding, the records'
  *     links; reference-only tiles hidden at first, "Show reference-only (2)", the count
- *     and the empty message; Hide key features; both kept under <ns>:atlas:ref and
+ *     and the empty message; Hide key features; both with a fixed label and aria-pressed;
+ *     a stored value other than "1" or "0" read as the default; both kept under <ns>:atlas:ref and
  *     <ns>:atlas:shade only once pressed, read back after a reload, and nothing under
  *     the old fixed prefix phar4346-atlas:; folders by deck and exam, the active exam's
  *     open, every board closed, a search opening what matches and clearing it putting
- *     back what was open, a jump to a board opening its folders; Hide names leaving no
+ *     back what was open, a jump to a board opening its folders; each board's heading an
+ *     h3 holding the button that opens it; links that say they open a new tab; Hide names leaving no
  *     name in a label, a heading or visible text, the Compare drawings named by their
  *     captions; the
  *     question's drawing before its answer (FGQ) with no name and no shading; the
@@ -219,6 +230,7 @@ async function atlasChecks(browser, file, w, h){
     return {refOff: v.classList.contains('ref-off'), refShown: REFS.map(k => on(v.querySelector(`.attile[data-key="${k}"]`))),
       btn: (v.querySelector('.atrefbtn') || {}).textContent, pressed: (v.querySelector('.atrefbtn') || {getAttribute: () => null}).getAttribute('aria-pressed'),
       shade: (v.querySelector('.atshadebtn') || {}).textContent, shadeOff: v.classList.contains('shade-off'),
+      shadePressed: (v.querySelector('.atshadebtn') || {getAttribute: () => null}).getAttribute('aria-pressed'),
       count: v.querySelector('#atCount').textContent, total: v.querySelectorAll('.attile').length,
       shownN: [...v.querySelectorAll('.attile')].filter(on).length,
       washShown: [...v.querySelectorAll('.atfig svg [fill="var(--wash)"]')].filter(e => getComputedStyle(e).display !== 'none').length,
@@ -232,18 +244,25 @@ async function atlasChecks(browser, file, w, h){
   check(s.ls.ref === null && s.ls.shade === null && !s.writes.length && !s.old.length, 'nothing is stored before a button is pressed' + tag, s);
   await page.click('#v-atlas .atrefbtn');
   s = await st();
-  check(!s.refOff && s.refShown.every(Boolean) && /^Hide reference-only/.test(s.btn) && s.pressed === 'true' && s.ls.ref === '1', 'Show reference-only shows them and keeps "1" under <ns>:atlas:ref' + tag, s);
-  check(s.shade === 'Hide key features' && s.washShown > 0, 'the shaded key features show, with "Hide key features"' + tag, s);
+  check(!s.refOff && s.refShown.every(Boolean) && /^Show reference-only \(\d+\)$/.test(s.btn) && s.pressed === 'true' && s.ls.ref === '1',
+        'Show reference-only shows them, keeps its label, says so with aria-pressed="true" and keeps "1" under <ns>:atlas:ref' + tag, s);
+  check(s.shade === 'Hide key features' && s.shadePressed === 'false' && s.washShown > 0, 'the shaded key features show, with "Hide key features" not pressed' + tag, s);
   await page.click('#v-atlas .atshadebtn');
   s = await st();
-  check(s.shadeOff && s.washShown === 0 && s.shade === 'Reveal key features' && s.ls.shade === '0', 'Hide key features takes the shading off every drawing and keeps "0" under <ns>:atlas:shade' + tag, s);
+  check(s.shadeOff && s.washShown === 0 && s.shade === 'Hide key features' && s.shadePressed === 'true' && s.ls.shade === '0',
+        'Hide key features takes the shading off every drawing, keeps its label with aria-pressed="true" and keeps "0" under <ns>:atlas:shade' + tag, s);
   check(!s.old.length && s.writes.every(x => x[2] === KREF || x[2] === KSH), `the module writes only ${KREF} and ${KSH}; nothing under ${OLD}` + tag, s.writes);
   await page.reload(); await page.evaluate(() => show('atlas')); await settle(page);
   s = await st();
   check(!s.refOff && s.refShown.every(Boolean) && s.shadeOff, 'after a reload both settings read back' + tag, s);
   await page.click('#v-atlas .atrefbtn'); await page.click('#v-atlas .atshadebtn');
   s = await st();
-  check(s.refOff && !s.shadeOff && s.ls.ref === '0' && s.ls.shade === '1', 'pressed again: back to the defaults, kept as "0" and "1"' + tag, s);
+  check(s.refOff && !s.shadeOff && s.ls.ref === '0' && s.ls.shade === '1' && s.pressed === 'false' && s.shadePressed === 'false', 'pressed again: back to the defaults, kept as "0" and "1"' + tag, s);
+  // a stored value this code did not write ('true', 'yes', ...) reads as the default, not as off
+  await page.evaluate(([KREF, KSH]) => { localStorage.setItem(KREF, 'true'); localStorage.setItem(KSH, 'no'); }, [KREF, KSH]);
+  await page.reload(); await page.evaluate(() => show('atlas')); await settle(page);
+  s = await st();
+  check(s.refOff && !s.shadeOff && s.pressed === 'false' && s.shadePressed === 'false', 'a stored value other than "1" or "0" reads as the default (reference-only hidden, shading shown)' + tag, s);
   // the empty message
   const empty = await page.evaluate(() => { const q = document.getElementById('atq'); q.value = 'sat-oxalic'; q.dispatchEvent(new Event('input'));
     const e = document.querySelector('#v-atlas .atempty'); const r = {shown: !e.hidden, t: e.textContent, count: document.getElementById('atCount').textContent};
@@ -287,6 +306,27 @@ async function atlasChecks(browser, file, w, h){
     a.remove(); return r;
   }, PRE);
   check(jumped.board && jumped.folder, 'a jump to a board (data-jump="atlas:at-...") opens its folder and the board' + tag, jumped);
+  // each board in a folder keeps its heading: an h3 holding the button that opens the board
+  const heads = await page.evaluate(async PRE => {
+    const later = () => new Promise(r => setTimeout(r, 30));
+    const secs = [...document.querySelectorAll('#v-atlas section.atboard')].filter(s => s.id.startsWith('at-' + PRE));
+    const out = secs.map(sec => { const h = sec.querySelector(':scope > h3'), b = h && h.querySelector(':scope > button.atbtog'), d = sec.querySelector(':scope > details.atbfold');
+      return {id: sec.id, h3: !!h, button: !!b && b.type === 'button', controls: !!b && !!d && b.getAttribute('aria-controls') === (d.querySelector(':scope > .atbbody') || {}).id,
+        expanded: b && b.getAttribute('aria-expanded'), open: !!d && d.open, title: h ? h.innerText.replace(/\s+/g, ' ').trim() : '',
+        summary: d ? getComputedStyle(d.querySelector(':scope > summary')).display : ''}; });
+    // press one on screen: it opens the board and says so; pressed again it closes it
+    const sec = document.getElementById('at-' + PRE + 'k-ah1'), b = sec.querySelector('button.atbtog'), d = sec.querySelector(':scope > details.atbfold');
+    d.open = false; await later();
+    const h0 = b.getBoundingClientRect().height;
+    b.click(); await later(); const a1 = [d.open, b.getAttribute('aria-expanded')];
+    b.click(); await later(); const a2 = [d.open, b.getAttribute('aria-expanded')];
+    return {out, a1, a2, h0};
+  }, PRE);
+  check(heads.out.length === FIX.atlasData.boards.length && heads.out.every(x => x.h3 && x.button && x.controls && x.expanded === String(x.open) && x.summary === 'none' && x.title),
+        'each board in a folder: its h3 heading holds a button (aria-controls its body, aria-expanded as it is open); the board has no summary of its own' + tag, heads.out);
+  check(heads.a1.join() === 'true,true' && heads.a2.join() === 'false,false' && heads.h0 >= 44, 'the board\'s button opens and closes it, aria-expanded following, at least 44 px tall' + tag, heads);
+  const tabs = await page.evaluate(k => [...document.querySelectorAll(`#v-atlas .attile[data-key="${k}"] a[target="_blank"]`)].map(a => a.textContent), keyOf('hydrocortisone'));
+  check(tabs.length >= 3 && tabs.every(t => / \(opens in a new tab\)$/.test(t)), 'every link that opens a new tab (Deeper understanding, the records) says so in its text' + tag, tabs);
 
   // 4. Hide names
   const names = DATA.map(d => d.name.split(' (')[0]);
@@ -372,6 +412,14 @@ async function atlasChecks(browser, file, w, h){
   await ctx.close();
 }
 
+/* a refusal's data: the fixture with one item's meta changed */
+const withMeta = (key, f) => (p, src) => { const q = JSON.parse(JSON.stringify(p));
+  q.BOARDS.forEach(b => b.sections.forEach(s => s.items.forEach(it => { if(it.plain === PRE + key) f(it.meta); })));
+  return atlasMerge(q, src); };
+/* S4-055's four options as Atlas names (glycolic, oxalic, salicylic acid, crisaborole), so the core would draw them side by side */
+const optsAsKeys = t => [['Its OH is on the carbon next to the COOH', 'glycolic acid'], ['Its OH is two carbons from the COOH', 'oxalic acid'],
+  ['It has an aromatic ring right beside the acid', 'salicylic acid'], ['It has two carboxylic acid groups', 'crisaborole']]
+  .reduce((x, [o, k]) => x.replace(`"t":"${o}"`, `"t":"${PRE}${k}"`), t);
 (async () => {
   console.log('\n=== 1. The data and the tools ===');
   const P = atlasPieces(FIX.atlasJs);
@@ -414,6 +462,27 @@ async function atlasChecks(browser, file, w, h){
       fs.writeFileSync(path.join(tmp, 'bad.json'), JSON.stringify(bad));
       const g3 = child.spawnSync('python3', ['-I', path.join(__dirname, 'gen_atlas.py'), '--data', 'bad.json', '--out', 'bad.js'], {cwd: tmp, encoding: 'utf8', env});
       check(g3.status !== 0 && /deck of crisaborole is NOPE, which "decks" does not name/.test(g3.stderr) && !fs.existsSync(path.join(tmp, 'bad.js')), 'gen_atlas.py stops, writing nothing, on an item whose deck the data does not name', g3.stderr.slice(-300));
+      // more of the generator's refusals, each a sentence on stderr (no traceback) and no file written
+      const genStops = [
+        ['a tell with a "<" (tell and eg are plain text)', d => { d.boards[0].sections[0].items[0].tell = 'The <b>boron</b> ring (slide 7).'; }, /tell of crisaborole has a "<": tell and eg are plain text, not HTML/],
+        ['a Deeper understanding source that is not https:', d => { d.boards[1].sections[0].items[0].deeper.sources[0].url = 'http://doi.org/10.1152/physrev.00020.2012'; }, /deeper of hydrocortisone: the source address http:\/\/doi\.org\S* is not an https: address/],
+        ['an excluded item that is also a tile', d => { d.excluded.push({item: 'Salicylic acid', page: 43}); }, /salicylic acid is excluded \("excluded": Salicylic acid\) but is also a tile/],
+        ['an item without its SMILES', d => { delete d.boards[2].sections[0].items[0].smiles; }, /glycolic acid has no "smiles"/],
+        ['a section without items', d => { delete d.boards[0].sections[0].items; }, /board a-eczema section 1 has no "items"/],
+      ];
+      for(const [what, f, re] of genStops){
+        const d = JSON.parse(JSON.stringify(FIX.atlasData)); f(d);
+        fs.writeFileSync(path.join(tmp, 'bad.json'), JSON.stringify(d));
+        const g = child.spawnSync('python3', ['-I', path.join(__dirname, 'gen_atlas.py'), '--data', 'bad.json', '--out', 'bad.js'], {cwd: tmp, encoding: 'utf8', env});
+        check(g.status !== 0 && re.test(g.stderr) && !/Traceback/.test(g.stderr) && !fs.existsSync(path.join(tmp, 'bad.js')), 'gen_atlas.py stops, writing nothing, on ' + what, g.stderr.slice(-300));
+      }
+      const g4 = child.spawnSync('python3', ['-I', path.join(__dirname, 'gen_atlas.py'), '--out'], {cwd: tmp, encoding: 'utf8', env});
+      check(g4.status !== 0 && /--out needs a value/.test(g4.stderr) && !/Traceback/.test(g4.stderr), 'gen_atlas.py says so when an option has no value', g4.stderr.slice(-300));
+      const xd = JSON.parse(JSON.stringify(FIX.exfigData)); delete xd.figs[0].title;
+      fs.writeFileSync(path.join(tmp, 'badx.json'), JSON.stringify(xd));
+      const g5 = child.spawnSync('python3', ['-I', path.join(__dirname, 'gen_exfig.py'), '--data', 'badx.json', '--out', 'badx.js'], {cwd: tmp, encoding: 'utf8', env});
+      check(g5.status !== 0 && new RegExp(`figure ${xd.figs[0].id} has no "title"`).test(g5.stderr) && !/Traceback/.test(g5.stderr) && !fs.existsSync(path.join(tmp, 'badx.js')),
+            'gen_exfig.py stops, writing nothing, on a figure without its title', g5.stderr.slice(-300));
       check(noCache(), 'the tools leave no __pycache__ in the module\'s folder');
     } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
   }
@@ -425,10 +494,44 @@ async function atlasChecks(browser, file, w, h){
     ['a guide drawing a structure the Atlas lacks', {guide: '<section class="gobj" id="gobj-sat"><h3>x</h3><span class="g2-mol" data-fg="sat-nothing"></span></section>'}, /a reading tab draws "sat-nothing" \(g2-mol\), which the Atlas does not have/],
     ['a figure for a question the bank lacks', {exfig: d => Object.assign({}, d, {byQ: Object.assign({}, d.byQ, {'sat-NONE': 'sat-aha-glycolic'})})}, /EXFIG_DATA names question sat-NONE, which the bank does not have/],
     ['the Atlas switched off', {atlasOff: true}, /course\.js has atlas: false/],
+    // the FGQ leak check reads the whole drawing: every label and title, ids and class names
+    ['a question\'s drawing whose id names its answer', {atlasText: (p, src) => atlasMerge(Object.assign({}, p, {fgq: p.fgq.replace(/;$/, () => ".replace('<svg ', '<svg id=\"' + k + '\" ');")}), src)}, /FGQ "sat-crisaborole" contains "sat-crisaborole"/],
+    ['a question\'s drawing whose title names its answer', {atlasText: (p, src) => atlasMerge(Object.assign({}, p, {fgq: p.fgq.replace(/;$/, () => ".replace(/(<svg[^>]*>)/, '$1<title>' + k.slice(4) + '</title>');")}), src)}, /FGQ "sat-crisaborole" has the title "crisaborole"/],
+    ['a question\'s drawing whose class names its short name', {atlasText: (p, src) => atlasMerge(Object.assign({}, p, {fgq: p.fgq.replace(/;$/, () => ".replace('<svg ', '<svg class=\"hydrocortisone-fig\" ');")}), src)}, /FGQ "sat-hydrocortisone" contains "Hydrocortisone"/],
+    // rule 1: the PubChem and ChEMBL check
+    ['an item without the date of its PubChem check', {atlasText: withMeta('crisaborole', m => { m.checked = ''; })}, /"sat-crisaborole" has no date of a PubChem check/],
+    ['an item whose check found a mismatch', {atlasText: withMeta('crisaborole', m => { m.verification = 'mismatch'; })}, /"sat-crisaborole" has the verification status "mismatch", not one of exact, exact-pubchem/],
+    ['a drug without its PubChem CID', {atlasText: withMeta('salicylic acid', m => { m.pubchem = ''; })}, /"sat-salicylic acid" is a drug \(exact\) without a PubChem CID/],
+    ['an exact item without its ChEMBL id', {atlasText: withMeta('histamine', m => { m.chembl = 'CHEMBL'; })}, /"sat-histamine" was cross-checked with ChEMBL \(exact\) but has no ChEMBL id/],
+    ['an item that is not exact without a note', {atlasText: withMeta('5beta-dihydrocortisol', m => { m.vnote = ' '; })}, /"sat-5beta-dihydrocortisol" is exact-pubchem, not exact, without a note/],
+    ['an item without assigned true or false', {atlasText: withMeta('glycolic acid', m => { delete m.assigned; })}, /"sat-glycolic acid" has assigned undefined, not true or false/],
+    ['Deeper understanding with a source that is not https:', {atlasText: withMeta('hydrocortisone', m => { m.deeper.sources[0].url = 'http://doi.org/10.1152/physrev.00020.2012'; })}, /"sat-hydrocortisone": Deeper understanding needs .* an https: address/],
+    // rule 2, rule 3
+    ['an excluded item that is a tile', {atlasText: (p, src) => atlasMerge(Object.assign({}, p, {EXCLUDED: p.EXCLUDED.concat([{item: 'Crisaborole', deck: PRE + 'DPAW', page: 7}])}), src)}, /"(?:\w+-)?crisaborole" is a tile, but ATLAS\.EXCLUDED lists it/],   // by name: the course's own copy (sac- in CI) may come first
+    ['a comparison whose two drawings are the same', {atlasText: (p, src) => { const q = JSON.parse(JSON.stringify(p)), c = q.CMP[PRE + 'hydrocortisone'];
+      c.lecture = c.verified.replace('(verified drug structure)', '(lecture drawing)'); return atlasMerge(q, src); }}, /CMP "sat-hydrocortisone": the lecture drawing and the verified drawing are the same drawing/],
+    ['a comparison on an item without a lecture drawing', {atlasText: (p, src) => { const q = JSON.parse(JSON.stringify(p)); q.CMP[PRE + 'crisaborole'] = q.CMP[PRE + 'hydrocortisone']; return atlasMerge(q, src); }},
+      /CMP "sat-crisaborole" belongs to an item without a lecture drawing/],
+    ['an item with a discrepancy and no comparison', {atlasText: (p, src) => { const q = JSON.parse(JSON.stringify(p)); delete q.CMP[PRE + 'hydrocortisone']; return atlasMerge(q, src); }},
+      /"sat-hydrocortisone" has a discrepancy but no comparison/],
+    // rule 4 through a question's options (the core's cmpNames), rule 7
+    ['a question whose options would put a reference-only structure side by side', {qs: t => optsAsKeys(t)}, /question sat-S4-055 compares, from its options, the reference-only structure "sat-oxalic acid"/],
+    ['a scored question showing a structure not on the assigned pages', {qs: t => t.replace('"fg":"sat-glycolic acid"', '"fg":"sat-lactic acid"')}, /question sat-S4-055 shows "sat-lactic acid", which is not on the assigned pages; only a lowYield question may/],
+    ['a section that is not a list of items', {atlasText: (p, src) => atlasMerge(p, src) + `ATLAS.boards.find(b => b.id === '${PRE}a-eczema').sections.push(null);\n`}, /board sat-a-eczema: section 2 is not \{label, items: \[\.\.\.\]\}/],
   ];
   for(const [what, opts, re] of refusals){
     const s = build('sat-refuse', {}, opts);
     check(s.code !== 0 && re.test(s.out) && !fs.existsSync(s.page), 'the build stops on ' + what, s.out.slice(-400));
+    s.rm();
+  }
+  // and builds where the rules allow it
+  const allowed = [
+    ['a lowYield question showing a structure not on the assigned pages', {qs: t => t.replace('"fg":"sat-glycolic acid"', '"fg":"sat-lactic acid","lowYield":true')}],
+    ['options naming a reference-only structure on a question with cmp: [] (no side-by-side drawings)', {qs: t => optsAsKeys(t).replace('"fg":"sat-glycolic acid"', '"fg":"sat-glycolic acid","cmp":[]')}],
+  ];
+  for(const [what, opts] of allowed){
+    const s = build('sat-allow', {}, opts);
+    check(s.code === 0 && fs.existsSync(s.page), 'the build goes on with ' + what, s.out.slice(-400));
     s.rm();
   }
 
@@ -447,9 +550,10 @@ async function atlasChecks(browser, file, w, h){
     await page.evaluate(() => show('atlas')); await settle(page);
     const r = await page.evaluate(PRE => { const v = document.getElementById('v-atlas');
       return {folders: v.querySelectorAll('details.atfold').length, refOff: v.classList.contains('ref-off'), btn: (v.querySelector('.atrefbtn') || {}).textContent,
+        pressed: (v.querySelector('.atrefbtn') || {getAttribute: () => null}).getAttribute('aria-pressed'),
         mine: [...v.querySelectorAll('.attile')].filter(t => (t.dataset.key || '').startsWith(PRE)).every(t => getComputedStyle(t).display !== 'none' && t.getClientRects().length > 0),
         legend: v.querySelector('.atlegend').textContent}; }, PRE);
-    check(!r.folders && !r.refOff && /^Hide reference-only/.test(r.btn) && r.mine && !/hidden by default/.test(r.legend), 'every tile shown, no folder, the button offers to hide the reference-only ones' + ' (390 px)', r);
+    check(!r.folders && !r.refOff && /^Show reference-only \(\d+\)$/.test(r.btn) && r.pressed === 'true' && r.mine && !/hidden by default/.test(r.legend), 'every tile shown, no folder, "Show reference-only" pressed' + ' (390 px)', r);
     check(!errors.length, 'no page error (390 px)', errors.join(' | '));
     await ctx.close();
   }

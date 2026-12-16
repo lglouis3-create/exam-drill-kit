@@ -58,7 +58,14 @@ STEROID_LAYOUT = 'C[C@]12CCC(=O)C=C1CC[C@@H]1[C@@H]2[C@@H](O)C[C@@]2(C)[C@H]1CC[
 
 
 def arg(name, default):
-    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+    if name not in sys.argv:
+        return default
+    i = sys.argv.index(name)
+    if i + 1 >= len(sys.argv) or sys.argv[i + 1].startswith('--'):
+        sys.exit('gen_exfig.py: %s needs a value (%s PATH)' % (name, name))
+    return sys.argv[i + 1]
+
+
 VERIFIED = ('exact', 'exact-pubchem', 'stereo-unspecified', 'tautomer', 'teaching-structure')
 
 _c = lambda r, g, b: (r / 255.0, g / 255.0, b / 255.0)
@@ -74,9 +81,33 @@ def esc(t):
     return html.escape(str(t), quote=True)
 
 
+def load(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        sys.exit('gen_exfig.py: cannot read %s: %s' % (path, e))
+
+
 def atlas_items(path):
-    d = json.load(open(path, encoding='utf-8'))
-    return {it['key']: it for b in d['boards'] for s in b['sections'] for it in s['items']}
+    d = load(path)
+    out = {}
+    for bi, b in enumerate(GA.need(d, 'boards', path, list)):
+        for si, s in enumerate(GA.need(b, 'sections', '%s board %d' % (path, bi + 1), list)):
+            for ii, it in enumerate(GA.need(s, 'items', '%s board %d section %d' % (path, bi + 1, si + 1), list)):
+                k = GA.need(it, 'key', '%s board %d section %d item %d' % (path, bi + 1, si + 1, ii + 1))
+                GA.need(it, 'smiles', k)
+                out[k] = it
+    return out
+
+
+def why(e):
+    """a missing field (KeyError) or a short list (IndexError) as a sentence, not a traceback"""
+    if isinstance(e, KeyError):
+        return 'no field %s' % e
+    if isinstance(e, (IndexError, TypeError)):
+        return 'a field of the wrong shape (%s)' % e
+    return str(e)
 
 
 # ---------------------------------------------------------------- resolving marks
@@ -572,24 +603,34 @@ def main():
     data_path = arg('--data', 'exfig_data.json')
     atlas_path = arg('--atlas', 'atlas_data.json')
     out_path = arg('--out', 'exfig.js')
-    data = json.load(open(data_path, encoding='utf-8'))
+    data = load(data_path)
+    try:
+        A = atlas_items(atlas_path)
+        GA.need(data, 'figs', data_path, list)
+    except ValueError as e:
+        sys.exit('gen_exfig.py: %s' % e)
     LAYOUTS.update(data.get('layouts') or {})
-    A = atlas_items(atlas_path)
     png_dir = arg('--png', None)
     if png_dir:
         os.makedirs(png_dir, exist_ok=True)
     figs, byq, errs = {}, {}, []
-    for F in data['figs']:
-        if F['id'] in figs:
-            raise ValueError('duplicate figure id ' + F['id'])
+    for fi, F in enumerate(data['figs']):
         try:
-            figs[F['id']] = figure(F, A, data.get('templates', {}), png_dir)
+            fid = GA.need(F, 'id', 'figure %d' % (fi + 1))
+            for f, kind in (('qids', list), ('title', str), ('caption', str), ('slides', list), ('panels', list)):
+                GA.need(F, f, 'figure ' + fid, kind)
         except ValueError as e:
             errs.append(str(e)); continue
+        if fid in figs:
+            errs.append('duplicate figure id ' + fid); continue
+        try:
+            figs[fid] = figure(F, A, data.get('templates', {}), png_dir)
+        except (ValueError, KeyError, IndexError, TypeError) as e:
+            errs.append('figure %s: %s' % (fid, why(e))); continue
         for q in F['qids']:
             if q in byq:
-                raise ValueError('%s has two figures (%s, %s)' % (q, byq[q], F['id']))
-            byq[q] = F['id']
+                errs.append('%s has two figures (%s, %s)' % (q, byq[q], fid)); continue
+            byq[q] = fid
     if errs:
         sys.exit('gen_exfig.py: nothing written:\n  ' + '\n  '.join(errs))
     js = ('/* "See it on the structure": annotated structure figures for the explanations of the\n'
@@ -598,7 +639,8 @@ def main():
           '   edit this file by hand. The structure-atlas module shows them after an answer. */\n'
           'const EXFIG_DATA = %s;\n') % (rdBase.rdkitVersion,
                                         json.dumps({'figs': figs, 'byQ': byq}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
-    open(out_path, 'w', encoding='utf-8').write(js)
+    with open(out_path, 'w', encoding='utf-8') as f:
+        f.write(js)
     print('wrote %s: %d figures for %d questions (%d KB)' % (out_path, len(figs), len(byq), len(js) // 1024))
 
 

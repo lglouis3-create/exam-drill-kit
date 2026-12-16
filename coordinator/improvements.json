@@ -55,16 +55,20 @@
    "kind": "core-change",
    "studentBenefit": "review focused on examinable structures; recall without the shading cue",
    "evidence": "evaluated 2026-11-06 by a separate reviewer agent from the DEENT and Medicinal-chemistry builds served locally in Chromium at 390 and 1280 px (github.io was not reachable from the session; dark mode not judged: the core has no dark theme); no learning-outcome evidence; 80 of 91 tiles shown by default, 11 behind 'Show reference-only'",
-   "technicalRisk": "medium as built: a MutationObserver patch matching tiles by DOM order, with its own storage prefix outside ns",
-   "existsInKit": "partial: search, Hide names, Reveal all in core renderAtlas",
+   "technicalRisk": "medium as built: a MutationObserver patch matching tiles by DOM order, with its own storage prefix outside ns; as ported in #118: the module adds its parts from the core's rendered hook, still matching tiles to items by their order (it adds nothing when the counts differ), and keeps its two settings under the course's namespace (<ns>:atlas:ref, <ns>:atlas:shade), written only when pressed",
+   "existsInKit": "in a pull request, not merged: features/structure-atlas/ v2 (kit pull request #118, a draft, branch claude/structure-atlas-v2-2026-12-16) adds priority badges, Show reference-only (reference-only tiles hidden by default, option referenceHidden), Hide key features, the deck page and exam line and a Sources box as a module on the core's Atlas, not as renderAtlas options; on main the core's renderAtlas has search, Hide names and Reveal all only",
    "candidateCourses": [
     "deent",
     "medicinal-chemistry"
    ],
-   "status": "evaluating",
-   "notes": "to become renderAtlas options, not the observer add-on",
-   "prs": [],
-   "relatedQueueItems": [],
+   "status": "awaiting-approval",
+   "notes": "ported 2026-12-16 as a module (#118), not as renderAtlas options as this note first planned; whether to move it into the core is open. The merge waits for Louis because the module keeps two settings in the browser",
+   "prs": [
+    118
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md item 41"
+   ],
    "decision": null
   },
   {
@@ -95,15 +99,19 @@
    "studentBenefit": "questions use only examinable, verified structures",
    "evidence": "evaluated 2026-11-06 by a separate reviewer agent from the DEENT and Medicinal-chemistry builds served locally in Chromium at 390 and 1280 px (github.io was not reachable from the session; dark mode not judged: the core has no dark theme); no learning-outcome evidence; atlas_data.json priority reasons with transcript times; atlas_check.js rule 4",
    "technicalRisk": "low",
-   "existsInKit": "none",
+   "existsInKit": "in a pull request, not merged: structure-atlas v2's build step (kit pull request #118, features/structure-atlas/current/step.js) refuses a question that shows (fg) or compares (cmp) a reference-only or unverified structure, or whose options the core would draw side by side with one among them, and a scored question (not lowYield) that shows or compares a structure not on the assigned pages; no SKILL.md rule and no general core check yet",
    "candidateCourses": [
     "deent",
     "medicinal-chemistry"
    ],
    "status": "evaluating",
-   "notes": "a SKILL.md rule plus a general core check",
-   "prs": [],
-   "relatedQueueItems": [],
+   "notes": "the check half is ported in #118 (for courses that switch the module on); the SKILL.md rule and a core check for courses without the module are not done. Run on DEENT 955e7ba, the step refuses 10 of its questions whose options would be drawn side by side with a reference-only structure (FEATURES.md structure-atlas)",
+   "prs": [
+    118
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md item 41"
+   ],
    "decision": null
   },
   {

@@ -19,11 +19,13 @@
       ChEMBL records, drawing note.
    2. The study controls: "Show reference-only (n)" (reference-only tiles hidden
       by default, option referenceHidden) and "Hide key features" (the shaded
-      part), each kept in this browser under <ns>:atlas:ref and <ns>:atlas:shade
-      (written only when the student presses the button); a legend; a count that
+      part), each with one label and its state in aria-pressed, each kept in this
+      browser under <ns>:atlas:ref and <ns>:atlas:shade as "1" or "0" (written only
+      when the student presses the button; any other value reads as the default); a legend; a count that
       follows the search and the filter; a message when nothing matches.
    3. Folders (option folders): one closed folder per deck and exam (the active
-      exam's open), each board a closed entry inside it; a search opens what
+      exam's open), each board a closed entry inside it, its heading still an h3
+      that holds the button opening it (aria-expanded); a search opens what
       holds a match and clearing it puts back what the reader had open (page
       memory only). A jump to a board (data-jump="atlas:at-<board>") opens its
       folders first.
@@ -42,11 +44,14 @@
    ========================================================================== */
 const STORE_KEY = k => (typeof NS === 'string' ? NS : String(COURSE.ns)) + ':atlas:' + k;
 const setting = {
-  get(k, d){ try { const v = store.get(STORE_KEY(k)); return v === null || v === undefined ? d : v === '1'; } catch(e){ return d; } },
+  // '1' is on, '0' off; anything else (nothing stored, or a value this code did not write) is the default
+  get(k, d){ try { const v = store.get(STORE_KEY(k)); return v === '1' ? true : v === '0' ? false : d; } catch(e){ return d; } },
   set(k, v){ try { store.set(STORE_KEY(k), v ? '1' : '0'); } catch(e){} },
 };
 const esc_ = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html !== undefined) e.innerHTML = html; return e; };
+// a link that opens in a new tab says so in its own text, so its name tells a screen reader too
+const newTab = (url, html) => '<a href="' + esc_(url) + '" target="_blank" rel="noopener">' + html + '<span class="atnewtab"> (opens in a new tab)</span></a>';
 const DECKS = () => (typeof ATLAS !== 'undefined' && ATLAS && ATLAS.decks) || {};
 const deckOf = id => DECKS()[id] || {short: id || '', label: id || ''};
 
@@ -142,12 +147,20 @@ function fold(view, secs, items){
       sec.before(d);
       byKey.set(key, f); FOLD.folders.push(f);
     }
-    // the board: its heading goes into the summary, the rest into the body
-    const bd = el('details', 'atbfold'), bs = el('summary'), bn = el('span', 'atbn'), bb = el('div', 'atbbody');
-    const h = sec.querySelector('h3');
-    while(sec.firstChild){ const c = sec.firstChild; if(c === h) bs.append(c); else bb.append(c); }
-    bs.append(bn); bd.append(bs, bb); sec.append(bd);
-    bd.addEventListener('toggle', () => onToggle(bd));
+    // the board: its heading stays a heading (h3), its text inside a button that opens and
+    // closes the board (aria-expanded); the rest goes into a <details> whose own summary is
+    // not drawn, so the board still opens with `open` and with the page's find
+    const bd = el('details', 'atbfold'), bs = el('summary', 'atbsum'), bn = el('span', 'atbn'), bb = el('div', 'atbbody');
+    const h = sec.querySelector('h3') || el('h3'), tog = el('button', 'atbtog');
+    tog.type = 'button'; bb.id = 'atbb-' + (sec.id || FOLD.boards.length);
+    tog.setAttribute('aria-controls', bb.id); tog.setAttribute('aria-expanded', 'false');
+    bs.setAttribute('aria-hidden', 'true'); bs.tabIndex = -1;
+    while(sec.firstChild){ const c = sec.firstChild; if(c === h) sec.removeChild(c); else bb.append(c); }
+    while(h.firstChild) tog.append(h.firstChild);
+    h.classList.add('atbh'); tog.append(bn); h.append(tog);
+    bd.append(bs, bb); sec.append(h, bd);
+    tog.onclick = () => { bd.open = !bd.open; };
+    bd.addEventListener('toggle', () => { tog.setAttribute('aria-expanded', String(bd.open)); onToggle(bd); });
     FOLD.user.set(bd, false);
     const rec = {sec, d: bd, n: bn, tiles: [...bb.querySelectorAll('.attile')], f};
     f.boards.push(rec); FOLD.boards.push(rec);
@@ -282,11 +295,12 @@ function enhance(view){
     }
 
     // 5. deeper understanding (optional, sourced, not tested)
-    if(m.deeper){
+    if(m.deeper && m.deeper.text){
       const dp = el('details', 'atdeep');
       dp.innerHTML = '<summary>Deeper understanding <small>· beyond the lecture, not tested</small></summary>' +
         '<p>' + esc_(m.deeper.text) + '</p>' +
-        m.deeper.sources.map(s => '<p>Source: ' + esc_(s.cite) + '. <a href="' + esc_(s.url) + '" target="_blank" rel="noopener">' + esc_(s.url) + '</a></p>').join('');
+        (Array.isArray(m.deeper.sources) ? m.deeper.sources : []).filter(s => s && s.cite).map(s => '<p>Source: ' + esc_(s.cite) + '.' +
+          (/^https:\/\//.test(String(s.url || '')) ? ' ' + newTab(s.url, esc_(s.url)) : '') + '</p>').join('');
       t.appendChild(dp);
     }
 
@@ -297,8 +311,8 @@ function enhance(view){
     if(cites.length) rows.push(['Cited in this tile', '<ul>' + cites.map(([part, x]) => '<li>' + esc_(part) + ': ' + esc_(x) + '</li>').join('') + '</ul>']);
     rows.push(['Priority', esc_(LABEL[pr]) + (m.reason ? ': ' + esc_(m.reason) : '') + (m.psrc ? ' (' + esc_(m.psrc) + ')' : '')]);
     const recs = [];
-    if(m.pubchem) recs.push('PubChem CID <a href="https://pubchem.ncbi.nlm.nih.gov/compound/' + encodeURIComponent(m.pubchem) + '" target="_blank" rel="noopener">' + esc_(m.pubchem) + '</a>');
-    if(m.chembl) recs.push('ChEMBL <a href="https://www.ebi.ac.uk/chembl/explore/compound/' + encodeURIComponent(m.chembl) + '" target="_blank" rel="noopener">' + esc_(m.chembl) + '</a>');
+    if(m.pubchem) recs.push('PubChem CID ' + newTab('https://pubchem.ncbi.nlm.nih.gov/compound/' + encodeURIComponent(m.pubchem), esc_(m.pubchem)));
+    if(m.chembl) recs.push('ChEMBL ' + newTab('https://www.ebi.ac.uk/chembl/explore/compound/' + encodeURIComponent(m.chembl), esc_(m.chembl)));
     if(recs.length) rows.push(['Records', recs.join(' · ')]);
     // the record check (PubChem, ChEMBL) is a build-time check, not something a learner studies: no "Verification" row
     if(m.note) rows.push(['Drawing note', esc_(m.note)]);
@@ -369,10 +383,12 @@ function enhance(view){
       (refHid ? ' ' + refHid + ' reference-only ' + (refHid === 1 ? 'structure matches' : 'structures match') + '; use “Show reference-only” to see ' + (refHid === 1 ? 'it' : 'them') + '.' : ' Clear the search to see all structures.'));
   };
 
-  const showRef = on => { view.classList.toggle('ref-off', !on); refBtn.setAttribute('aria-pressed', String(on));
-    refBtn.textContent = (on ? 'Hide' : 'Show') + ' reference-only (' + nRef + ')'; update(); };
-  const showShade = on => { view.classList.toggle('shade-off', !on); shBtn.setAttribute('aria-pressed', String(!on));
-    shBtn.textContent = on ? 'Hide key features' : 'Reveal key features'; };
+  // each button keeps one label and says its state with aria-pressed (as the core's Hide names does):
+  // "Show reference-only (n)" pressed while those tiles are shown, "Hide key features" pressed while the shading is hidden
+  refBtn.textContent = 'Show reference-only (' + nRef + ')';
+  shBtn.textContent = 'Hide key features';
+  const showRef = on => { view.classList.toggle('ref-off', !on); refBtn.setAttribute('aria-pressed', String(on)); update(); };
+  const showShade = on => { view.classList.toggle('shade-off', !on); shBtn.setAttribute('aria-pressed', String(!on)); };
   // written only when the student presses the button
   refBtn.onclick = () => { const on = view.classList.contains('ref-off'); setting.set('ref', on); showRef(on); };
   shBtn.onclick = () => { const on = view.classList.contains('shade-off'); setting.set('shade', on); showShade(on); };

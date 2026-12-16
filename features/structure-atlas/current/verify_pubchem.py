@@ -44,9 +44,16 @@ Status (one per item):
                       solid, polymer repeat unit, poll molecule): checked, not forced
   not-found           no PubChem record by key, connectivity or name
   mismatch            a record of the same name has different connectivity
+  not-checked         PubChem or ChEMBL refused a query for this item (HTTP 400); the
+                      other items are still checked, and the module's build step (step.js) refuses
+                      an Atlas with an item in this state
+Before any query the script stops, checking nothing, on an item without a key, name,
+SMILES or slide, a SMILES RDKit cannot read, or a chembl_id or chembl_rejected that is
+not CHEMBL followed by digits. --merge replaces atlas_data.json only once the whole new
+file is written (a temporary file beside it, then a rename).
 Only items whose PubChem query succeeded carry pubchem_checked = true.
 """
-import json, os, sys, time, datetime, urllib.request, urllib.parse, urllib.error
+import json, os, re, sys, time, datetime, tempfile, urllib.request, urllib.parse, urllib.error
 from rdkit import Chem, RDLogger
 from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 from rdkit.Chem.MolStandardize import rdMolStandardize
@@ -54,7 +61,68 @@ from rdkit.Chem.MolStandardize import rdMolStandardize
 RDLogger.DisableLog('rdApp.*')
 
 def arg(name, default):
-    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+    if name not in sys.argv:
+        return default
+    i = sys.argv.index(name)
+    if i + 1 >= len(sys.argv) or sys.argv[i + 1].startswith('--'):
+        sys.exit('verify_pubchem.py: %s needs a value (%s PATH)' % (name, name))
+    return sys.argv[i + 1]
+
+
+CHEMBL_ID = re.compile(r'^CHEMBL\d+$')
+
+
+def write_atomic(path, obj):
+    """write JSON beside the file and move it into place, so a failure leaves the old file whole"""
+    d = os.path.dirname(os.path.abspath(path))
+    fd, tmp = tempfile.mkstemp(prefix='.' + os.path.basename(path) + '.', dir=d)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump(obj, f, indent=1, ensure_ascii=False)
+            f.write('\n')
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def items_of(data):
+    """every item, with the fields this script reads, or an exit that names what is missing"""
+    if not isinstance(data, dict) or not isinstance(data.get('boards'), list):
+        sys.exit('verify_pubchem.py: %s has no "boards" list' % DATA)
+    out, bad = [], []
+    for bi, b in enumerate(data['boards']):
+        for si, sec in enumerate((b or {}).get('sections') or []):
+            for ii, it in enumerate((sec or {}).get('items') or []):
+                where = (it or {}).get('key') or 'board %d section %d item %d' % (bi + 1, si + 1, ii + 1)
+                miss = [f for f in ('key', 'name', 'smiles', 'slide') if not isinstance(it, dict) or it.get(f) in (None, '')]
+                if miss:
+                    bad.append('%s: no %s' % (where, ', '.join(miss))); continue
+                for f in ('chembl_id', 'chembl_rejected'):
+                    if it.get(f) and not CHEMBL_ID.match(str(it[f])):
+                        bad.append('%s: %s %r is not CHEMBL followed by digits' % (where, f, it[f]))
+                if Chem.MolFromSmiles(it['smiles']) is None:
+                    bad.append('%s: RDKit cannot read its SMILES %s' % (where, it['smiles']))
+                if it.get('lecture') and (not isinstance(it['lecture'], dict) or not it['lecture'].get('smiles')
+                                          or Chem.MolFromSmiles(it['lecture']['smiles']) is None):
+                    bad.append('%s: its lecture drawing has no SMILES RDKit can read' % where)
+                out.append(it)
+    if bad:
+        sys.exit('verify_pubchem.py: nothing checked, nothing written:\n  ' + '\n  '.join(bad))
+    return out
+
+
+def failed(it, e, today):
+    """the result for an item whose queries PubChem or ChEMBL refused (HTTP 400): not checked"""
+    url = getattr(e, 'filename', None) or ''
+    return {'key': it['key'], 'name': it['name'], 'slide': it['slide'], 'priority': it.get('priority'),
+            'atlas': {'smiles': it['smiles']}, 'pubchem': None, 'chembl': None, 'pubchem_checked': False,
+            'how_found': None, 'date': today, 'status': 'not-checked',
+            'detail': 'Not checked: %s answered HTTP %s (bad request) to %s.' % (
+                'ChEMBL' if 'ebi.ac.uk' in url else 'PubChem', e.code, url)}
 
 
 DATA = arg('--data', 'atlas_data.json')
@@ -173,7 +241,7 @@ def verify(it):
         hit = (j or {}).get('PropertyTable', {}).get('Properties', []) if j else []
         how = 'same connectivity' if hit else None
     if not hit:
-        hit = pc_props('name/%s' % urllib.parse.quote(it['name'].split(' (')[0]))
+        hit = pc_props('name/%s' % urllib.parse.quote(it['name'].split(' (')[0], safe=''))
         how = 'name' if hit else None
     r['pubchem_checked'] = True                      # the queries ran; whether a record was found is below
     if hit:
@@ -270,21 +338,30 @@ def classify(it, r):
 
 
 def main():
-    data = json.load(open(DATA, encoding='utf-8'))
-    items = [it for b in data['boards'] for s in b['sections'] for it in s['items']]
+    try:
+        with open(DATA, encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        sys.exit('verify_pubchem.py: cannot read %s: %s' % (DATA, e))
+    items = items_of(data)
     today = datetime.date.today().isoformat()
     res = []
     for i, it in enumerate(items, 1):
-        r = verify(it)
-        r['date'] = today
-        # the lecture drawing of a comparison: identify it too (it is a different molecule)
-        if it.get('lecture'):
-            lm = Chem.MolFromSmiles(it['lecture']['smiles'])
-            lk = Chem.MolToInchiKey(lm)
-            lp = pc_props('inchikey/%s' % lk)
-            r['lecture_drawing'] = {'slide': it['lecture']['slide'], 'formula': CalcMolFormula(lm), 'inchikey': lk,
-                                    'pubchem_cid': lp[0]['CID'] if lp else None,
-                                    'pubchem_title': lp[0].get('Title') if lp else None}
+        try:
+            r = verify(it)
+            r['date'] = today
+            # the lecture drawing of a comparison: identify it too (it is a different molecule)
+            if it.get('lecture'):
+                lm = Chem.MolFromSmiles(it['lecture']['smiles'])
+                lk = Chem.MolToInchiKey(lm)
+                lp = pc_props('inchikey/%s' % lk)
+                r['lecture_drawing'] = {'slide': it['lecture'].get('slide', it['slide']), 'formula': CalcMolFormula(lm), 'inchikey': lk,
+                                        'pubchem_cid': lp[0]['CID'] if lp else None,
+                                        'pubchem_title': lp[0].get('Title') if lp else None}
+        except urllib.error.HTTPError as e:
+            if e.code != 400:
+                raise
+            r = failed(it, e, today)        # this item only; the others are still checked
         res.append(r)
         print('%2d/%d %-38s %-19s %s' % (i, len(items), it['key'][:38], r['status'], (r['pubchem'] or {}).get('cid', '')), flush=True)
     os.makedirs(OUTDIR, exist_ok=True)
@@ -313,7 +390,7 @@ def main():
             if it.get('lecture') and r.get('lecture_drawing'):
                 it['lecture']['pubchem_cid'] = r['lecture_drawing']['pubchem_cid']
                 it['lecture']['pubchem_title'] = r['lecture_drawing']['pubchem_title']
-        json.dump(data, open(DATA, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+        write_atomic(DATA, data)
         print('merged into', DATA)
 
 

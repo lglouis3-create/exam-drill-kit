@@ -30,11 +30,11 @@
  * on. The scaffolding (topic, professor, skill, lecture) is named here and kept to what
  * the core checks need; nothing else is invented.
  *
- * Left out of this course, from the fixture: the two reference-only structures (oxalic
- * acid, urea). With the module's default (referenceHidden) they start hidden, and the
- * core's ux_test.js (section 5) expects the Atlas count to read every tile but the one
- * it hides itself ("N-1 of N structures"); the module's own test.js covers them
- * (FEATURES.md structure-atlas, Known issues).
+ * The whole fixture goes in, its two reference-only structures (oxalic acid, urea)
+ * included: with the module's default (referenceHidden) they start hidden, so the core's
+ * checks run on an Atlas whose count leaves them out ("N-2 of N structures · 2
+ * reference-only hidden"); core/ux_test.js section 5 reads its count check against the
+ * count before it hides a tile (kit pull request #120, which this course needs).
  *
  * Writes only inside <courseSrcDir>; stops with a non-zero exit on any failure,
  * including a course it already ran on.
@@ -75,19 +75,14 @@ if(typeof prof !== 'string' || !prof || /['\\\n]/.test(prof)) fail('course.js ha
 const skill = ((COURSE.skills || []).find(s => s.id === 'read') || (COURSE.skills || [])[0] || {}).id;
 if(!skill) fail('course.js lists no skills');
 
-/* atlas.js: the generator's text, its five data lines re-keyed, the reference-only items left out */
+/* atlas.js: the generator's text, its five data lines re-keyed */
 const pk = k => PRE + k;
 const lines = FIX.atlasJs.split('\n'), out = [];
 const want = {BOARDS: 1, FG: 1, CMP: 1, EXCLUDED: 1, DECKS: 1};
-let refs = [];
 const data = {};
 for(const l of lines){ const m = l.match(/^  const (BOARDS|FG|CMP|EXCLUDED|DECKS) = (.*);$/); if(m) data[m[1]] = JSON.parse(m[2]); }
 if(Object.keys(data).length !== 5) fail('the fixture\'s atlas.js does not have the generator\'s five data lines');
-data.BOARDS.forEach(b => b.sections.forEach(s => { s.items = s.items.filter(it => { if(it.meta.priority === 'reference'){ refs.push(it.plain); return false; } return true; }); }));
-data.BOARDS.forEach(b => { b.sections = b.sections.filter(s => s.items.length); });
-data.BOARDS = data.BOARDS.filter(b => b.sections.length);
 data.BOARDS.forEach(b => { b.id = pk(b.id); b.sections.forEach(s => s.items.forEach(it => { it.plain = pk(it.plain); it.meta.deck = pk(it.meta.deck); })); });
-refs.forEach(k => { delete data.FG[k]; delete data.CMP[k]; });
 data.FG = Object.fromEntries(Object.entries(data.FG).map(([k, v]) => [pk(k), v]));
 data.CMP = Object.fromEntries(Object.entries(data.CMP).map(([k, v]) => [pk(k), v]));
 data.EXCLUDED.forEach(x => { x.deck = pk(x.deck); });
@@ -97,7 +92,7 @@ for(const l of lines){
   const m = l.match(/^  const (BOARDS|FG|CMP|EXCLUDED|DECKS) = /);
   out.push(m ? `  const ${m[1]} = ${dumps(data[m[1]])};` : l);
 }
-const atlasText = out.join('\n').replace(/^(\/\* Atlas of drawn structures[^\n]*)/, `$1\n   structure-atlas ci: the module test's fixture, ids prefixed ${PRE}, its reference-only items (${refs.join(', ')}) left out.`);
+const atlasText = out.join('\n').replace(/^(\/\* Atlas of drawn structures[^\n]*)/, `$1\n   structure-atlas ci: the module test's fixture, ids prefixed ${PRE}.`);
 
 /* exfig.js and the questions */
 const xl = FIX.exfigJs.split('\n').find(l => l.startsWith('const EXFIG_DATA = '));
@@ -139,6 +134,7 @@ try {
   fs.appendFileSync(course, line);
 } catch(e){ fail('cannot write the course data: ' + e.message); }
 const n = data.BOARDS.reduce((a, b) => a + b.sections.reduce((m, s) => m + s.items.length, 0), 0);
-console.log(`wrote: ${atlas} (the fixture's atlas.js: ${n} structures on ${data.BOARDS.length} boards, ids prefixed ${PRE}; left out, reference-only: ${refs.join(', ')})`);
+const nRef = data.BOARDS.reduce((a, b) => a + b.sections.reduce((m, s) => m + s.items.filter(it => it.meta.priority === 'reference').length, 0), 0);
+console.log(`wrote: ${atlas} (the fixture's atlas.js: ${n} structures on ${data.BOARDS.length} boards, ${nRef} of them reference-only, ids prefixed ${PRE})`);
 console.log(`wrote: ${xf} (${Object.keys(XD.figs).length} figures), ${qf} (topic sac, ${qs.length} questions)`);
 console.log(`wrote: appended to ${course}: atlas true, the two files in COURSE.files, ${lec ? `lecture ${lec} ${DECK}` : 'no new lecture'}, and ${NAME} ${meta.version} on`);

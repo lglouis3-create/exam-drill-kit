@@ -50,10 +50,10 @@
 .atexcl{font-size:12.5px;color:var(--text-dim);margin-top:18px}
 .atfold{margin:14px 0;border:1px solid var(--line,#D3DAE3);border-radius:var(--r,10px);background:var(--paper,#fff);min-width:0}
 .atfold>summary{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:10px 14px;cursor:pointer;list-style:none;font-weight:700;font-size:15.5px;line-height:1.35;color:var(--text)}
-.atfold>summary::-webkit-details-marker,.atbfold>summary::-webkit-details-marker{display:none}
-.atfold>summary::after,.atbfold>summary::after{content:'';flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--accent,#2F5FA8);border-bottom:2px solid var(--accent,#2F5FA8);transform:rotate(45deg);transition:transform .15s}
-.atfold[open]>summary::after,.atbfold[open]>summary::after{transform:rotate(-135deg)}
-.atfold>summary:focus-visible,.atbfold>summary:focus-visible{outline:3px solid var(--accent,#2F5FA8);outline-offset:2px;border-radius:6px}
+.atfold>summary::-webkit-details-marker{display:none}
+.atfold>summary::after,.atbtog::after{content:'';flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--accent,#2F5FA8);border-bottom:2px solid var(--accent,#2F5FA8);transform:rotate(45deg);transition:transform .15s}
+.atfold[open]>summary::after,.atbtog[aria-expanded="true"]::after{transform:rotate(-135deg)}
+.atfold>summary:focus-visible,.atbtog:focus-visible{outline:3px solid var(--accent,#2F5FA8);outline-offset:2px;border-radius:6px}
 .atfold[open]>summary{border-bottom:1px solid var(--line,#D3DAE3)}
 .atft{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
 .atfn{font-weight:400;font-size:12.5px;color:var(--text-dim)}
@@ -63,11 +63,15 @@
 .atftools[hidden]{display:none}
 #v-atlas .atfold .atboard{margin:0;border-top:1px solid var(--line,#D3DAE3);scroll-margin-top:150px}
 #v-atlas .atfold .atftools:not([hidden])+.atboard{border-top:0}
-.atbfold>summary{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:8px 2px;cursor:pointer;list-style:none}
-#v-atlas .atbfold>summary h3{border:0;padding:0;margin:0;font-size:15px;line-height:1.35;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+/* a board in a folder: its h3 holds the button that opens it; the <details> under it has no summary of its own */
+.atbfold>summary.atbsum{display:none}
+#v-atlas .atfold .atboard>h3.atbh{border:0;padding:0;margin:0;font-size:15px;line-height:1.35}
+.atbtog{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;box-sizing:border-box;padding:8px 2px;margin:0;border:0;background:none;color:var(--text);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.atbtog>.athead-name,.atbtog>.athead-anon{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.atnewtab{font-size:.9em;color:var(--text-dim)}
 .atbn{flex:none;font-size:12px;font-weight:400;color:var(--text-dim);white-space:nowrap}
 .atbbody{padding:6px 0 16px;min-width:0}
-@media (prefers-reduced-motion: reduce){.atfold>summary::after,.atbfold>summary::after{transition:none}}
+@media (prefers-reduced-motion: reduce){.atfold>summary::after,.atbtog::after{transition:none}}
 /* a structure inside a reading tab (DEENT mol_ui.js) */
 .g2-mol{display:block;margin:2px auto 6px;max-width:260px;background:var(--paper);color:var(--text);border-radius:8px;padding:4px}
 .g2-mol svg{display:block;width:100%;height:auto;max-height:170px}
