@@ -35,6 +35,7 @@
 :root:not([data-theme="light"]) .reffig img{border-color:var(--line)}
 :root:not([data-theme="light"]) select,:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) textarea{color-scheme:dark}
 :root:not([data-theme="light"]) .btn:not(.ghost):not(.amber),:root:not([data-theme="light"]) .subrow button,:root:not([data-theme="light"]) .gbar,:root:not([data-theme="light"]) .gbar *,:root:not([data-theme="light"]) #swbar button,:root:not([data-theme="light"]) .opt.pick-ok .k,:root:not([data-theme="light"]) .opt.pick-bad .k,:root:not([data-theme="light"]) .opt.reveal-ok .k,:root:not([data-theme="light"]) .wrow .mark{color:#0B1118}
+:root:not([data-theme="light"]) :focus-visible,:root:not([data-theme="light"]) nav #navmenu :focus-visible{outline-color:#86AEEC}
 }
 :root[data-theme="dark"]{--ink:#0B1118; --ink-2:#141D27; --paper:#18212B; --surface:#10161D;
   --line:#33404F; --line-soft:#26303C;
@@ -62,6 +63,7 @@
 :root[data-theme="dark"] .reffig img{border-color:var(--line)}
 :root[data-theme="dark"] select,:root[data-theme="dark"] input,:root[data-theme="dark"] textarea{color-scheme:dark}
 :root[data-theme="dark"] .btn:not(.ghost):not(.amber),:root[data-theme="dark"] .subrow button,:root[data-theme="dark"] .gbar,:root[data-theme="dark"] .gbar *,:root[data-theme="dark"] #swbar button,:root[data-theme="dark"] .opt.pick-ok .k,:root[data-theme="dark"] .opt.pick-bad .k,:root[data-theme="dark"] .opt.reveal-ok .k,:root[data-theme="dark"] .wrow .mark{color:#0B1118}
+:root[data-theme="dark"] :focus-visible,:root[data-theme="dark"] nav #navmenu :focus-visible{outline-color:#86AEEC}
 
 /* the choice in the header, as Basic-Pharmacokinetics src/shell.html line 1030 */
 header .themesel{background:#2A3A4D;color:#DCE6F2;border:1px solid #3B4F66;border-radius:6px;padding:3px 6px;font:inherit;font-size:12px}
