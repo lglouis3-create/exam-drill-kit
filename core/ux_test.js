@@ -466,8 +466,10 @@ const NAMES = ['Zylonol', 'Quarbate', 'Fenmorine'];
     // an answered question: the explanation sits beside its mark, and Next question is on screen
     const q = await page.evaluate(async () => {
       const t = TOPICS[0]; startQuiz(t.id, t.subs[0].id);
-      let tries = 0; while(Q.current && Q.current.type && tries++ < 20){ startQuiz(t.id, null); }
-      if(!Q.current || Q.current.type) return {none: true};
+      // a one-answer option question (not a typed or select-all one, which answer() does not take)
+      const plain = () => Q.current && !Q.current.type && !isMulti(Q.current);
+      let tries = 0; while(Q.current && !plain() && tries++ < 40){ startQuiz(t.id, null); }
+      if(!plain()) return {none: true};
       const wrong = Q.order.findIndex(oi => !Q.current.options[oi].correct); answer(wrong < 0 ? 0 : wrong);
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const row = document.querySelector('#v-quiz .wrow'), mark = row.querySelector('.mark'), txt = row.querySelector('.wtxt');
