@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-16 (structure-atlas v2: a board's button says it is open as soon as it opens)
+- `features/structure-atlas/current/structure-atlas.js`: a board's button set `aria-expanded` only on the board's `toggle` event, which comes a task after the board opens. In the WebKit run with every module on, a board opened by a jump was read in between (open, `aria-expanded="false"`). The button now also follows the board's `open` attribute as soon as it changes.
+
 ## 2026-12-16 (structure-atlas v2: DEENT's Atlas as a module)
 - `features/structure-atlas/` (new): module v2, ported from DEENT `955e7ba` (`src/atlas_ui.js`, `src/mol_ui.js`, `src/exfig_ui.js`; port queue item 41). On the core's Atlas tab it adds DEENT's tile layout (priority badge, deck page and exam, citations moved to Sources, Also in the lecture, Compare structures, Deeper understanding), the study controls (Show reference-only, Hide key features), folders by deck and exam, a structure drawn inside a reading tab, and "See it on the structure" after an answer. Off unless a course names it in `features`.
 - It keeps two settings in the browser under the course's namespace, `<ns>:atlas:ref` and `<ns>:atlas:shade` (DEENT used the fixed prefix `phar4346-atlas:`), written only when the student presses the button. That is new browser storage, so the pull request waits for Louis's yes.

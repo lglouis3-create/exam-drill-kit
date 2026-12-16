@@ -161,6 +161,9 @@ function fold(view, secs, items){
     bd.append(bs, bb); sec.append(h, bd);
     tog.onclick = () => { bd.open = !bd.open; };
     bd.addEventListener('toggle', () => { tog.setAttribute('aria-expanded', String(bd.open)); onToggle(bd); });
+    // the toggle event comes a task later (WebKit can draw and be read in between), so the button's
+    // aria-expanded also follows `open` as soon as it changes, whoever changes it (a jump, Open all, the page's find)
+    if(typeof MutationObserver === 'function') new MutationObserver(() => tog.setAttribute('aria-expanded', String(bd.open))).observe(bd, {attributes: true, attributeFilter: ['open']});
     FOLD.user.set(bd, false);
     const rec = {sec, d: bd, n: bn, tiles: [...bb.querySelectorAll('.attile')], f};
     f.boards.push(rec); FOLD.boards.push(rec);
