@@ -18,8 +18,10 @@
  *                  DEENT's lines, and `otherwise`: the course's first lecture, for the
  *                  course's own sections (the template's samples are written for its one
  *                  lecture, Lecture 1)
- * and one line appended to course.js: the file in COURSE.files and the module on at the
- * version in its module.json with its default options. Writes only inside <courseSrcDir>;
+ * and one line appended to course.js: the file in COURSE.files, the fixture's professors
+ * (DEENT's, as course.js spells them in the fixture) added after the course's own in
+ * COURSE.professors (the module refuses a professor course.js does not list), and the
+ * module on at the version in its module.json with its default options. Writes only inside <courseSrcDir>;
  * stops with a non-zero exit on any failure, including a course that already has this data
  * (it runs once per course).
  */
@@ -37,6 +39,7 @@ if(!at) fail('test.js has no top-level `const FIX = `');
 let FIX;
 try { FIX = vm.runInNewContext(at + '\n;FIX', {}); } catch(e){ fail('test.js\'s FIX cannot be read: ' + e.message); }
 if(!FIX || !['guide', 'tell', 'ref'].every(t => Array.isArray(FIX[t]) && FIX[t].length)) fail('the fixture in test.js has no sections');
+if(!Array.isArray(FIX.professors) || !FIX.professors.length) fail('the fixture in test.js has no professors');
 const course = path.join(src, 'course.js'), data = path.join(src, FILE);
 if(!fs.existsSync(course)) fail(course + ' does not exist');
 if(!fs.existsSync(path.join(src, 'features', NAME, 'module.json'))) fail('the module is not copied into ' + path.join(src, 'features', NAME));
@@ -75,10 +78,11 @@ const body = `/* exam-groups ci: where DEENT's sections go (exam and professor a
 const EXAM_GROUPS = ${JSON.stringify(groups)};
 `;
 const line = `\n;${TAG} COURSE.files = (COURSE.files || ['atlas.js', 'diagrams.js', 'q1_topics.js']).concat([${JSON.stringify(FILE)}]); ` +
+  `COURSE.professors = (COURSE.professors || []).concat(${JSON.stringify(FIX.professors)}.filter(p => !(COURSE.professors || []).includes(p))); ` +
   `COURSE.features = Object.assign({}, COURSE.features, {${JSON.stringify(NAME)}: ${JSON.stringify({version: meta.version})}});\n`;
 try { for(const [p, t] of Object.entries(edits)) fs.writeFileSync(p, t); } catch(e){ fail('cannot write a reading tab: ' + e.message); }
 try { fs.writeFileSync(data, body); } catch(e){ fail('cannot write ' + data + ': ' + e.message); }
 try { fs.appendFileSync(course, line); } catch(e){ fail('cannot write ' + course + ': ' + e.message); }
 for(const [f, parts] of Object.entries(add)) console.log(`wrote: added ${parts.length} sections at the end of ${path.join(src, f)}`);
 console.log(`wrote: ${data} (${Object.keys(sections).length} sections, otherwise ${first.id}, lines for ${Object.keys(FIX.lines).length} exams, from the fixture in test.js)`);
-console.log(`wrote: appended to ${course}: the file in COURSE.files and ${NAME} ${meta.version} on`);
+console.log(`wrote: appended to ${course}: the file in COURSE.files, the professors ${FIX.professors.join(', ')} in COURSE.professors, and ${NAME} ${meta.version} on`);

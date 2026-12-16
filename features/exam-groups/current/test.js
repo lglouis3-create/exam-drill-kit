@@ -10,48 +10,64 @@
  * in-page link are written by this test; DEENT's text is not copied.
  *
  * On the course's own page: the module loads and throws nothing; in each tab it folds, every
- * section has an entry in EXAM_GROUPS (or `otherwise`) that resolves, no section, heading,
- * table or id is lost or renamed against the same tab drawn without the module, every heading
- * keeps its jump-list entry, and with the switch one exam's folder is shown.
+ * section has an entry in EXAM_GROUPS (or `otherwise`) that resolves, no heading between
+ * sections is filed with a section it does not start (`stray`), no section, heading, table or
+ * id is lost or renamed against the same tab drawn without the module, every heading keeps its
+ * jump-list entry, and with the switch one exam's folder is shown; once every tab is drawn,
+ * every entry of EXAM_GROUPS.sections names a section start (`unused`).
  *
  * On scratch copies of this course with DEENT's data in place of its reading tabs and
  * lectures (lecture ids prefixed eg), DEENT's four exams (names and dates; the active exam's
  * paper drawing on Exams 1 to 3, as DEENT's Exam 4 does, with this course's own marks) and
  * DEENT's professors (course.js spelling first):
  *   B (the switch, DEENT's options: Guides start at h2.gdeck, Dr. names; Exam 4 active), at
- *     390 px and 1280 px: a switch per tab with a button per exam present, its name and date,
- *     at least 44 px tall; Exam 4 shown, the others closed and hidden until found, no folder
- *     header shown; each section in its exam's folder and its professor's folder (several:
- *     "Across professors", first), professors in course.js order with DEENT's names, lines
- *     and counts; nothing lost or renamed against the tab drawn without the module; the jump
- *     list shows the exam's own sections under its name; Exam 4 names its questions from
- *     Exams 1 to 3 with a button to each; no sideways scroll. At 390 px: a tap on Exam 1 shows
- *     it alone and stores {"ref":1} under <ns>:readExam, the other tabs keep theirs, the
- *     progress is unchanged, and a reload brings Exam 1 back; a wide table in a folder shown
- *     by the switch gets its side cue; a professor's folder closed by its header stays closed
- *     after a redraw and a reload (<ns>:readExamOpen); a jump from another tab (a real tap on
- *     a data-jump button) to a section in a hidden exam shows that exam with the section's
- *     professor folder open (also when stored closed) and the section on screen, and stores
- *     nothing; a jump inside Reference, then Back, returns to the exam and the line the reader
- *     left; the jump list's link and an in-page link to a section in a closed folder open it;
- *     find-in-page's beforematch shows a hidden exam; the place kept across a reload comes back
- *     on the same exam and line; printing opens every folder and puts them back; the Settings
- *     export of the reading tabs is drawn flat; the module's keys stored are <ns>:readExam
- *     and <ns>:readExamOpen (its code writes through the core's store in two places only).
- *   C (no switch; Guides as <section>s; Exam 2 active; one Reference and one Tell apart
- *     section left out of EXAM_GROUPS): every exam folder has a header, the active exam's
- *     folder open (Tell apart has no Exam 2: the latest before it, Exam 1), the others closed
- *     and not hidden; a section with no entry goes with the section before it (the first:
- *     with the next) and is reported; a header tapped open or closed is stored and kept after
- *     a redraw; a jump into a closed exam opens it without storing it, and the tab opened again
- *     from its button has it closed.
+ *     390 px and 1280 px: a switch per tab with a button per exam present, its name and date
+ *     (and both in its accessible name), at least 44 px tall; Exam 4 shown, the others closed
+ *     and hidden until found, no folder header shown; each section a closed row, its heading
+ *     the row's header, in its exam's folder and its professor's folder (several: "Across
+ *     professors", first, the row naming its professors in course.js order), professors in
+ *     course.js order with DEENT's names, lines and counts; at 1280 px two professors' folders
+ *     side by side and Across professors the whole width, at 390 px one column; nothing lost
+ *     or renamed against the tab drawn without the module; the jump list shows the exam's own
+ *     sections under its name; Exam 4 names its questions from Exams 1 to 3 with a button to
+ *     each; no sideways scroll. At 390 px: a pick stored under another active exam, and one in
+ *     DEENT's bare shape, are not used; a button of Exam 4's note shows that exam and moves the
+ *     focus to its switch button; a tap on Exam 1 shows it alone and stores
+ *     {"ref":{"exam":1,"active":"exam4"}} under <ns>:readExam, the other tabs keep theirs, the
+ *     progress is unchanged, and a reload brings Exam 1 back; a wide table in a row opened in
+ *     a folder shown by the switch gets its side cue; a professor's folder closed by its header
+ *     stays closed after a redraw and a reload (<ns>:readExamOpen); a jump from another tab
+ *     (a real tap on a data-jump button) to a section in a hidden exam shows that exam with
+ *     the section's professor folder (stored closed) and row open and the section on screen,
+ *     and stores nothing; a jump inside Reference, then Back, returns to the exam, the rows and
+ *     the line the reader left; the jump list's link and an in-page link to a section in a
+ *     closed folder open it; find-in-page's beforematch shows a hidden exam; the place kept
+ *     across a reload comes back on the same exam and line; printing opens every folder and
+ *     row and puts them back; the Settings export of the reading tabs is drawn flat; the api's
+ *     resolve of a section whose lectures span two exams gives the later exam and both
+ *     professors. Storage: every write made while the module's own code is running (its
+ *     functions on the stack, read in the page's storage trap and collected across the
+ *     reloads) is to <ns>:readExam or <ns>:readExamOpen, both are written, and the only keys
+ *     of localStorage new since the start of these steps are those two and keys written by
+ *     the core alone.
+ *   C (no switch; Guides as <section>s, their headings the rows' headers; Exam 2 active; one
+ *     Reference and one Tell apart section left out of EXAM_GROUPS; an <h2> written between
+ *     two Reference sections; an entry naming the id of a Guides heading, not of its section):
+ *     every exam folder has a header, the active exam's folder open (Tell apart has no Exam 2:
+ *     the latest before it, Exam 1), the others closed and not hidden; a section with no entry
+ *     goes with the section before it (the first: with the next) and is reported; the <h2> is
+ *     reported as stray and the heading's id as unused; a header tapped open or closed is
+ *     stored and kept after a redraw; a jump into a closed exam opens it without storing it,
+ *     and the tab opened again from its button has it closed; a jump to a Guides section
+ *     opens its row and lands with the row's header on screen.
  *   D (Reference only, no professor folders, `otherwise` for the sections not named): Guides
  *     and Tell apart are drawn without folders; Reference's sections sit directly in their
- *     exams' folders; every section is placed and none reported.
+ *     exams' folders, without rows; every section is placed and none reported.
  *   E (a start selector the browser refuses): the module is switched off for the visit with
  *     its error in FX.errors and the tab drawn flat, every section there.
  *   The build step refuses: no EXAM_GROUPS, a lecture course.js does not list, a section id
- *   no tab has, an exam that is not a whole number from 1, and malformed options.
+ *   no tab has, an exam that is not a whole number from 1, a professor course.js `professors`
+ *   does not list (said outright, and as a lecture's `prof`), and malformed options.
  * No page error, module error or console error anywhere.
  *
  *     node features/exam-groups/test.js
@@ -95,13 +111,16 @@ function groupsFor(tabs, drop){
 }
 const WIDE = id => `<table class="reftab"><thead><tr>${Array.from({length: 8}, (_, i) => `<th style="white-space:nowrap">Column ${i + 1} of the wide test table in ${id}</th>`).join('')}</tr></thead>` +
   `<tbody><tr>${Array.from({length: 8}, (_, i) => `<td style="white-space:nowrap">Cell ${i + 1}, written by the exam-groups test</td>`).join('')}</tr></tbody></table>`;
-function readingFiles(guideForm){
+function readingFiles(guideForm, extra){
+  extra = extra || {};
   const g = FIX.guide.map(s => guideForm === 'gdeck'
     ? `<h2 class="gdeck" id="${s.id}">${s.head}</h2>\n<h3>Objective 1 of ${s.id}</h3>\n<p class="prose">Body of ${s.id}, objective 1 (written by the test).</p>\n<h3>Objective 2 of ${s.id}</h3>\n<p class="prose">Body of ${s.id}, objective 2.</p>\n`
     : `<section class="gobj" id="${s.id}">\n<h3>${s.head}</h3>\n<p class="prose">Body of ${s.id} (written by the test).</p>\n</section>\n`).join('\n');
   const t = FIX.tell.map(s => `<h3 id="${s.id}">${s.head}</h3>\n<table class="reftab"><thead><tr><th>Looks alike</th><th>What separates them</th></tr></thead><tbody><tr><td>${s.id}: A vs B</td><td>Written by the test.</td></tr></tbody></table>\n`).join('\n');
   const firstEx1 = FIX.ref.find(s => s.exam === 1).id, lam3 = FIX.ref.find(s => s.exam === 3 && [].concat(s.prof).join() === 'Lam').id;
-  const r = FIX.ref.map((s, i) => `<h3 id="${s.id}">${s.head}</h3>\n<p class="prose">Body of ${s.id} (written by the test).` +
+  // C: an <h2> between two sections, which starts none (the module reports it as stray)
+  const r = FIX.ref.map((s, i) => (extra.strayBefore === s.id ? '<h2 id="eg-stray">A group heading written by the exam-groups test</h2>\n' : '') +
+    `<h3 id="${s.id}">${s.head}</h3>\n<p class="prose">Body of ${s.id} (written by the test).` +
     (s.id === firstEx1 ? ` See also <a href="#${lam3}" id="eg-inlink">a section of Exam 3</a>.` : '') + `</p>\n` + (i % 9 === 4 ? WIDE(s.id) + '\n' : '')).join('\n');
   const lit = s => s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
   return {
@@ -113,7 +132,7 @@ function readingFiles(guideForm){
 }
 function build(label, o){
   o = o || {};
-  const rf = readingFiles(o.guideForm || 'gdeck');
+  const rf = readingFiles(o.guideForm || 'gdeck', o);
   const files = {};
   if(o.groups !== null) files[FILE] = '/* EXAM_GROUPS for DEENT\'s sections, written by the exam-groups test */\nconst EXAM_GROUPS = ' + JSON.stringify(o.groups) + ';\n';
   const own = ownGroupFiles();
@@ -137,10 +156,19 @@ function build(label, o){
 }
 
 /* ---------- in the page ---------- */
+// every storage write, with whether the module's own code was running: one of its functions (all named eg..., none of the
+// core's is) on the stack, as V8 ("at egSaveSel (") and WebKit ("egSaveSel@") print it. The list is kept in this browser
+// tab's sessionStorage too (through the unwrapped setItem, so not listed itself), so it carries across a reload, writes made
+// while the page unloads included
 const trap = () => {
-  window.__writes = []; window.__cerr = [];
-  const S = Storage.prototype;
-  for(const f of ['setItem', 'removeItem']){ const o = S[f]; S[f] = function(k){ try { window.__writes.push([f, this === sessionStorage ? 'ss' : 'ls', String(k)]); } catch(e){} return o.apply(this, arguments); }; }
+  window.__cerr = [];
+  const S = Storage.prototype, mod = /(?:\bat |\n|^)eg[A-Z]\w*(?: \(|@)/, set = S.setItem, get = S.getItem, KEEP = '__egTestWrites';
+  let w = [];
+  try { w = JSON.parse(get.call(sessionStorage, KEEP) || '[]'); } catch(e){ w = []; }
+  window.__writes = w;
+  for(const f of ['setItem', 'removeItem']){ const o = S[f]; S[f] = function(k){
+    try { w.push([f, this === sessionStorage ? 'ss' : 'ls', String(k), mod.test(String(new Error().stack || ''))]); set.call(sessionStorage, KEEP, JSON.stringify(w)); } catch(e){}
+    return o.apply(this, arguments); }; }
   const o = console.error; console.error = function(){ try { window.__cerr.push([...arguments].map(String).join(' ')); } catch(e){} return o.apply(this, arguments); };
 };
 // a tab as drawn: its switch, its folders, the professor folders and the sections in each
@@ -151,7 +179,7 @@ const STATE = ([tab, start]) => {
   const sw = pane.querySelector(':scope > .egsw');
   const r = rect => ({top: Math.round(rect.top), h: Math.round(rect.height)});
   return {
-    sw: sw ? [...sw.querySelectorAll('button')].map(b => ({n: +b.dataset.egN, text: b.textContent, b: b.querySelector('b').textContent,
+    sw: sw ? [...sw.querySelectorAll('button')].map(b => ({n: +b.dataset.egN, text: b.textContent, label: b.getAttribute('aria-label'), b: b.querySelector('b').textContent,
       small: (b.querySelector('small') || {}).textContent || '', pressed: b.getAttribute('aria-pressed'), h: r(b.getBoundingClientRect()).h})) : null,
     // shown: the folder's content is on the page (a folder hidden until found, or closed, keeps a box of its own: checkVisibility()
     // is true for the <details> itself in Chromium and WebKit, and false for what is inside it); head: its header is on the page
@@ -159,8 +187,14 @@ const STATE = ([tab, start]) => {
       head: getComputedStyle(f.querySelector(':scope > summary')).display !== 'none' && vis(f.querySelector(':scope > summary')), name: f.querySelector('.egname').textContent, meta: f.querySelector('.egmeta').textContent,
       cross: (f.querySelector('.egcross') || {}).textContent || '', crossGo: [...f.querySelectorAll('.egcross [data-eg-go]')].map(b => +b.dataset.egGo),
       direct: starts(f.querySelector(':scope > .egbody')),
-      profs: [...f.querySelectorAll(':scope > .egbody > details.egp')].map(p => ({key: p.dataset.egKey, open: p.open, name: p.querySelector('.egpname').textContent,
-        line: (p.querySelector('.egpline') || {}).textContent || '', count: p.querySelector('.egpcount').textContent, ids: starts(p.querySelector(':scope > .egpbody'))}))})),
+      profs: [...f.querySelectorAll(':scope > .egbody > details.egp')].map(p => { const pb = p.querySelector(':scope > .egpbody'), b = p.getBoundingClientRect();
+        // each section's row: its section id, open or closed, the heading that is its header, the professors it names
+        const rows = [...pb.querySelectorAll(':scope > details.egr')].map(r => { const h = r.querySelector(':scope > summary > :is(h1,h2,h3,h4,h5,h6)');
+          return {sec: r.dataset.egSec, open: r.open, head: h ? h.id : null, tag: h ? h.tagName.toLowerCase() : null, tags: [...r.querySelectorAll(':scope > summary .egtag')].map(t => t.textContent)}; });
+        return {key: p.dataset.egKey, open: p.open, name: p.querySelector('.egpname').textContent, across: p.classList.contains('egpx'),
+          line: (p.querySelector('.egpline') || {}).textContent || '', count: p.querySelector('.egpcount').textContent, rows,
+          ids: rows.map(r => r.sec).concat(starts(pb)), box: {left: Math.round(b.left), top: Math.round(b.top), w: Math.round(b.width)}}; }),
+      bodyW: Math.round(f.querySelector(':scope > .egbody').getBoundingClientRect().width)})),
     outside: starts(pane),
     over: document.documentElement.scrollWidth - innerWidth,
   };
@@ -219,6 +253,7 @@ async function ownPage(browser){
     if(!st.drawn){ check(await page.evaluate(t => !document.querySelector(`#v-${t} > details.egx`), tab), `${TAB_NAME[tab]}: no section starts (${startOf(tab)}), so the tab is drawn as written`); continue; }
     check(!st.unassigned.length && !st.bad.length, `${TAB_NAME[tab]}: each of the ${st.drawn.sections.length} sections has an entry in EXAM_GROUPS (or otherwise) that resolves`,
       {noEntry: st.unassigned.slice(0, 6), bad: st.bad.slice(0, 4)});
+    check(!st.stray.length, `${TAB_NAME[tab]}: no heading between sections that starts none (it would be filed with the section before it)`, st.stray.slice(0, 4));
     const s = await page.evaluate(STATE, [tab, startOf(tab)]), same = await page.evaluate(SAME, tab);
     check(!s.outside.length && s.folders.length === st.drawn.exams.length, `${TAB_NAME[tab]}: every section is inside a folder, one folder per exam (${st.drawn.exams.join(', ')})`, s.outside.slice(0, 4));
     check(same.same && same.counts.every(c => c[1] === c[2]), `${TAB_NAME[tab]}: no section, heading, table or id lost or renamed against the tab without the module (${same.ids} ids)`, same);
@@ -226,6 +261,9 @@ async function ownPage(browser){
     const vis = s.folders.filter(f => f.shown && f.open);
     check(st.drawn.switch ? vis.length === 1 && vis[0].n === st.sel : vis.length >= 1, `${TAB_NAME[tab]}: ${st.drawn.switch ? 'one exam shown, the one the switch names' : 'at least one exam folder open'}`, s.folders.map(f => [f.n, f.open, f.hidden]));
   }
+  const un = await page.evaluate(() => FX.api('exam-groups').unused());
+  if(!un.complete) L.skip('EXAM_GROUPS entries that name no section start', 'not every tab the module folds is in this course');
+  else check(!un.ids.length, 'every entry of EXAM_GROUPS.sections names the id of a section start in the tabs', un.ids.slice(0, 6));
   await noErrors(o, ' (the course\'s page)');
   await o.ctx.close();
 }
@@ -252,6 +290,7 @@ async function partB(browser){
       if(!s.sw) continue;
       check(s.sw.every(x => x.b === EX[x.n].name && x.small === EX[x.n].date.split(',')[0].trim()), `${TAB_NAME[tab]}: each button names its exam and date ("${s.sw[0].text}")` + tag, s.sw.map(x => x.text));
       check(s.sw.every(x => x.h >= 43.5), `${TAB_NAME[tab]}: the buttons are at least 44 px tall` + tag, s.sw.map(x => x.h));
+      check(s.sw.every(x => x.label === `${x.b}, ${x.small}`), `${TAB_NAME[tab]}: each button's accessible name keeps its name and date apart ("${s.sw[0].label}")` + tag, s.sw.map(x => x.label));
       const vis = s.folders.filter(f => f.shown), act = 4;
       check(vis.length === 1 && vis[0].n === act && vis[0].open && s.folders.filter(f => f.n !== act).every(f => !f.open && f.hidden === 'until-found') &&
             s.sw.every(x => x.pressed === String(x.n === act)), `${TAB_NAME[tab]}: Exam 4 (the active exam) shown, the others closed and hidden until found` + tag, s.folders.map(f => [f.n, f.open, f.hidden, f.shown]));
@@ -278,6 +317,22 @@ async function partB(browser){
       const ord = s.folders.every(f => { const ks = f.profs.map(p => p.key.split('/')[1]); const rank = k => k === '*' ? -1 : FIX.professors.indexOf(k);
         return ks.every((k, i) => i === 0 || rank(ks[i - 1]) < rank(k)); });
       check(ord, `${TAB_NAME[tab]}: in each exam, Across professors first, then the professors in course.js order` + tag, order);
+      // the rows (DEENT's .prow): one per section, closed, its heading the row's header; an Across professors row names its professors
+      const rows = s.folders.reduce((a, f) => a.concat(...f.profs.map(p => p.rows.map(r => Object.assign({k: p.key.split('/')[1]}, r)))), []);
+      const rowBad = rows.filter(r => r.open || r.head !== r.sec || r.tag !== (tab === 'guide' ? 'h2' : 'h3')).map(r => r.sec);
+      check(rows.length === FIX[tab].length && !rowBad.length, `${TAB_NAME[tab]}: each of the ${FIX[tab].length} sections is a closed row whose header is its heading` + tag, {rows: rows.length, bad: rowBad.slice(0, 4)});
+      const tagBad = rows.filter(r => { const e = EXPECT[tab][r.sec];
+        return JSON.stringify(r.tags) !== JSON.stringify(r.k === '*' ? FIX.professors.filter(p => e.profs.includes(p)).map(p => FIX.profNames[p] || p) : []); }).map(r => [r.sec, r.tags]);
+      const across = rows.filter(r => r.k === '*').length;
+      check(!tagBad.length, `${TAB_NAME[tab]}: each of the ${across} Across professors rows names its professors in course.js order, and no other row names any` + tag, tagBad.slice(0, 4));
+      // the professors' folders of the exam shown: two to a row from 1100 px, one column below
+      const cols = s.folders.find(f => f.n === act), solo = cols.profs.filter(p => !p.across);
+      if(width >= 1100){
+        const side = solo.some((p, i) => solo.some((q, j) => j > i && Math.abs(p.box.top - q.box.top) <= 1 && p.box.left !== q.box.left));
+        check(side && solo.every(p => p.box.w < cols.bodyW * 0.6) && cols.profs.filter(p => p.across).every(p => p.box.w >= cols.bodyW - 1),
+              `${TAB_NAME[tab]}: Exam 4's professors' folders stand two to a row, Across professors the whole width` + tag, cols.profs.map(p => [p.key, p.box]));
+      } else check(cols.profs.every(p => p.box.left === cols.profs[0].box.left && p.box.w >= cols.bodyW - 1),
+              `${TAB_NAME[tab]}: Exam 4's professors' folders in one column, each the whole width` + tag, cols.profs.map(p => [p.key, p.box]));
       const same = await page.evaluate(SAME, tab);
       check(same.same && same.counts.every(c => c[1] === c[2]), `${TAB_NAME[tab]}: no section, heading, table or id lost or renamed against the tab without the module (${same.ids} ids)` + tag, same);
       check(same.navs === same.h3 && same.navOrder, `${TAB_NAME[tab]}: every heading keeps its jump-list entry, in the page's order` + tag, {navs: same.navs, h3: same.h3});
@@ -300,19 +355,44 @@ async function partB(browser){
 async function interactB(page, o, ns, KSEL, KOPEN, start, b){
   const tag = ' (390 px)';
   const db = () => page.evaluate(() => JSON.stringify(DB));
-  // the switch, stored per tab, nothing in the progress
+  const reload = async () => { await page.reload(); await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3); };
+  // the keys of localStorage before these steps (every write is also kept by the page's trap, across reloads)
+  const keys0 = await page.evaluate(() => Object.keys(localStorage));
+  const PICK = n => JSON.stringify({ref: {exam: n, active: FIX.activeExam}});
+
+  // a pick stored under another active exam, or in DEENT's shape (a bare number, which names no active exam), is not used
   await page.evaluate(() => show('ref')); await page.waitForTimeout(100);
+  for(const [what, v] of [['made while Exam 3 was the active exam', {ref: {exam: 1, active: 'exam3'}}], ['in DEENT\'s shape (a bare number)', {ref: 1}]]){
+    await page.evaluate(([k, v]) => { localStorage.setItem(k, JSON.stringify(v)); show('topics'); show('ref'); }, [KSEL, v]); await page.waitForTimeout(100);
+    check(JSON.stringify(await shown(page, 'ref')) === '[4]', `Reference: an Exam 1 pick stored ${what} is not used: Exam 4, the active exam, is shown` + tag, await shown(page, 'ref'));
+  }
+  await page.evaluate(k => { localStorage.removeItem(k); show('topics'); show('ref'); }, KSEL); await page.waitForTimeout(100);
+
+  // a button of Exam 4's note on earlier exams: that exam shown, and the focus on its own button in the switch
+  await page.click('#egx-ref-4 .egcross [data-eg-go="2"]'); await page.waitForTimeout(150);
+  const fo = await page.evaluate(() => { const a = document.activeElement; return {n: a && a.dataset ? a.dataset.egN || null : null, inSwitch: !!(a && a.closest && a.closest('#egsw-ref'))}; });
+  check(JSON.stringify(await shown(page, 'ref')) === '[2]' && fo.inSwitch && fo.n === '2' && await LS(page, KSEL) === PICK(2),
+        'Reference: the Exam 2 button of Exam 4\'s note shows Exam 2, stores it, and moves the focus to the switch\'s Exam 2 button' + tag, {shown: await shown(page, 'ref'), fo});
+
+  // the switch, stored per tab with the active exam, nothing in the progress
   const db0 = await db();
   await page.click('#egsw-ref [data-eg-n="1"]');
   check(JSON.stringify(await shown(page, 'ref')) === '[1]', 'Reference: a tap on Exam 1 shows Exam 1 alone' + tag, await shown(page, 'ref'));
-  check(await LS(page, KSEL) === '{"ref":1}', `Reference: the choice is stored under ${KSEL} for this tab only` + tag, await LS(page, KSEL));
+  check(await LS(page, KSEL) === PICK(1), `Reference: the choice is stored under ${KSEL} for this tab only, with the active exam (${PICK(1)})` + tag, await LS(page, KSEL));
   check(await db() === db0, 'the switch writes nothing in the progress' + tag);
   const navNow = await page.evaluate(() => [...document.querySelectorAll('#v-ref .refnav a')].filter(a => getComputedStyle(a).display !== 'none').map(a => +a.dataset.egExam));
   check(navNow.length && navNow.every(n => n === 1), 'Reference: the jump list follows the switch (Exam 1\'s sections)' + tag, navNow);
-  // a wide table in the folder just shown is measured
-  const wide = await page.evaluate(() => { const f = document.getElementById('egx-ref-1'); const bx = [...f.querySelectorAll('.tscroll')];
-    return bx.map(x => ({wide: x.classList.contains('wide'), cue: !!(x.previousElementSibling && x.previousElementSibling.classList.contains('tcue') && !x.previousElementSibling.hidden)})); });
-  check(wide.length > 0 && wide.every(x => x.wide && x.cue), `Reference: the ${wide.length} wide table(s) in Exam 1, shown by the switch, have their side cue` + tag, wide);
+  // a wide table in a row opened in the folder just shown is measured (the row's toggle), then the rows are closed again
+  const wide = await page.evaluate(async () => {
+    const rs = [...document.querySelectorAll('#egx-ref-1 details.egr')].filter(r => r.querySelector('.tscroll'));
+    rs.forEach(r => { r.open = true; });
+    await new Promise(x => setTimeout(x, 250));
+    const out = [].concat(...rs.map(r => [...r.querySelectorAll('.tscroll')].map(x => ({wide: x.classList.contains('wide'),
+      cue: !!(x.previousElementSibling && x.previousElementSibling.classList.contains('tcue') && !x.previousElementSibling.hidden)}))));
+    rs.forEach(r => { r.open = false; });
+    return out;
+  });
+  check(wide.length > 0 && wide.every(x => x.wide && x.cue), `Reference: the ${wide.length} wide table(s) in rows opened in Exam 1, shown by the switch, have their side cue` + tag, wide);
   await page.evaluate(() => show('tell')); await page.waitForTimeout(100);
   check(JSON.stringify(await shown(page, 'tell')) === '[4]', 'Tell apart keeps its own exam (Exam 4)' + tag, await shown(page, 'tell'));
   // a professor's folder closed by its header
@@ -324,7 +404,7 @@ async function interactB(page, o, ns, KSEL, KOPEN, start, b){
         `Reference: a tap on ${key}'s header closes it and stores that under ${KOPEN}` + tag, await LS(page, KOPEN));
   await page.evaluate(() => { show('topics'); show('ref'); }); await page.waitForTimeout(100);
   check(!(await page.evaluate(s => document.querySelector(s).open, sel)) && JSON.stringify(await shown(page, 'ref')) === '[1]', `Reference: drawn again, Exam 1 is shown and ${key} stays closed` + tag);
-  await page.reload(); await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3);
+  await reload();
   await page.evaluate(() => show('ref')); await page.waitForTimeout(150);
   check(JSON.stringify(await shown(page, 'ref')) === '[1]' && !(await page.evaluate(s => document.querySelector(s).open, sel)), `after a reload Reference opens on Exam 1 with ${key} closed` + tag);
   await page.click(`${sel} > summary`);
@@ -337,29 +417,30 @@ async function interactB(page, o, ns, KSEL, KOPEN, start, b){
   await page.evaluate(() => show('topics')); await page.waitForTimeout(100);
   await page.evaluate(id => { const x = document.createElement('button'); x.id = 'egjump'; x.dataset.jump = 'ref:' + id; x.textContent = 'Read it'; document.getElementById('v-topics').prepend(x); }, lam3);
   await page.click('#egjump'); await page.waitForTimeout(400);
-  const j = await onScreen(page, lam3), lamOpen = await page.evaluate(id => document.getElementById(id).closest('details.egp').open, lam3);
-  check(JSON.stringify(await shown(page, 'ref')) === '[3]' && lamOpen && j.inView && j.top >= 40,
-        `a jump from Topics to ${lam3} (Exam 3, hidden) shows Exam 3 with Dr. Lam's folder open (stored closed) and the section on screen` + tag, {shown: await shown(page, 'ref'), lamOpen, j});
+  const j = await onScreen(page, lam3), lamOpen = await page.evaluate(id => { const e = document.getElementById(id); return {prof: e.closest('details.egp').open, row: e.closest('details.egr').open}; }, lam3);
+  check(JSON.stringify(await shown(page, 'ref')) === '[3]' && lamOpen.prof && lamOpen.row && j.inView && j.top >= 40,
+        `a jump from Topics to ${lam3} (Exam 3, hidden) shows Exam 3 with Dr. Lam's folder (stored closed) and the section's row open, and the section on screen` + tag, {shown: await shown(page, 'ref'), lamOpen, j});
   check(JSON.stringify([await LS(page, KSEL), await LS(page, KOPEN)]) === JSON.stringify(stored0), 'the jump stores nothing' + tag);
   await page.click('#backbtn'); await page.waitForTimeout(200);
   check(await page.evaluate(() => VIEW) === 'topics', 'Back returns to Topics' + tag);
 
-  // a jump inside Reference, then Back: the exam and the line the reader left
+  // a jump inside Reference, then Back: the exam, the rows open and the line the reader left
   await page.evaluate(() => show('ref')); await page.waitForTimeout(150);
   check(JSON.stringify(await shown(page, 'ref')) === '[1]', 'Reference opened from its tab again shows the stored exam (Exam 1)' + tag, await shown(page, 'ref'));
+  const opened = await page.evaluate(() => { const r = document.querySelector('#egx-ref-1 details.egr'); r.open = true; return r.dataset.egSec; });
   await page.evaluate(() => window.scrollTo(0, 600)); await page.waitForTimeout(150);
   await page.evaluate(id => { const x = document.createElement('button'); x.id = 'egjump2'; x.dataset.jump = 'ref:' + id; x.textContent = 'See Exam 3';
-    const h = [...document.querySelectorAll('#egx-ref-1 h3')].find(e => e.getBoundingClientRect().top > 80); h.after(x); }, lam3);
+    const h = [...document.querySelectorAll('#egx-ref-1 h3')].find(e => e.getBoundingClientRect().top > 80); (h.closest('details.egr') || h).after(x); }, lam3);
   await page.waitForTimeout(100);
   const y0 = await page.evaluate(() => Math.round(scrollY)), at0 = await page.evaluate(WHERE, 'ref');
   // the button's own click (a tap would first scroll it into view): views.js's click listener and this module's see the same event
   await page.evaluate(() => document.getElementById('egjump2').click()); await page.waitForTimeout(400);
   check(JSON.stringify(await shown(page, 'ref')) === '[3]' && (await onScreen(page, lam3)).inView, 'a jump inside Reference to Exam 3 shows it and lands on the section' + tag);
   await page.click('#backbtn'); await page.waitForTimeout(300);
-  const at1 = await page.evaluate(WHERE, 'ref');
-  check(JSON.stringify(await shown(page, 'ref')) === '[1]' && await page.evaluate(() => Math.round(scrollY)) === y0 && at1 && at0 && at1.id === at0.id,
-        'Back returns to Exam 1 at the same line' + tag, {y0, y: await page.evaluate(() => Math.round(scrollY)), at0, at1});
-  check(await LS(page, KSEL) === '{"ref":1}', 'neither the jump nor Back changes the stored exam' + tag, await LS(page, KSEL));
+  const at1 = await page.evaluate(WHERE, 'ref'), rowsBack = await page.evaluate(() => [...document.querySelectorAll('#v-ref details.egr[open]')].map(r => r.dataset.egSec));
+  check(JSON.stringify(await shown(page, 'ref')) === '[1]' && await page.evaluate(() => Math.round(scrollY)) === y0 && at1 && at0 && at1.id === at0.id && JSON.stringify(rowsBack) === JSON.stringify([opened]),
+        `Back returns to Exam 1 at the same line, with the row the reader opened (${opened}) open and no other` + tag, {y0, y: await page.evaluate(() => Math.round(scrollY)), at0, at1, rowsBack});
+  check(await LS(page, KSEL) === PICK(1), 'neither the jump nor Back changes the stored exam' + tag, await LS(page, KSEL));
 
   // the jump list and an in-page link into a closed folder
   await page.evaluate(() => { show('ref'); window.scrollTo(0, 0); }); await page.waitForTimeout(100);
@@ -367,9 +448,12 @@ async function interactB(page, o, ns, KSEL, KOPEN, start, b){
   const link = await page.evaluate(() => { const a = [...document.querySelectorAll('#v-ref .refnav a')].filter(a => getComputedStyle(a).display !== 'none').pop(); return a.getAttribute('href').slice(1); });
   await page.evaluate(id => { const t = document.getElementById(id), p = t.closest('details.egp'); p.open = false; }, link);
   await page.click(`#v-ref .refnav a[href="#${link}"]`); await page.waitForTimeout(300);
-  check((await onScreen(page, link)).inView, `the jump list's last entry of Exam 1 (${link}), in a closed professor folder, opens it and lands on it` + tag, await onScreen(page, link));
+  const lk = await page.evaluate(id => { const t = document.getElementById(id); return {prof: t.closest('details.egp').open, row: t.closest('details.egr').open}; }, link);
+  check((await onScreen(page, link)).inView && lk.prof && lk.row, `the jump list's last entry of Exam 1 (${link}), in a closed professor folder, opens it and its row and lands on it` + tag, {at: await onScreen(page, link), lk});
   await page.evaluate(() => window.scrollTo(0, 0));
-  const inl = await page.evaluate(() => { const a = document.getElementById('eg-inlink'); a.scrollIntoView(); return !!a; });
+  // the test's in-page link is in the body of a section of Exam 1: its row is opened first, as the reader would
+  const inl = await page.evaluate(() => { const a = document.getElementById('eg-inlink'); if(!a) return false;
+    a.closest('details.egp').open = true; a.closest('details.egr').open = true; a.scrollIntoView(); return true; });
   if(inl){
     await page.click('#eg-inlink'); await page.waitForTimeout(300);
     check(JSON.stringify(await shown(page, 'ref')) === '[3]' && (await onScreen(page, lam3)).inView, `an in-page link to ${lam3} in hidden Exam 3 shows it and lands on it` + tag, {shown: await shown(page, 'ref'), at: await onScreen(page, lam3)});
@@ -382,44 +466,67 @@ async function interactB(page, o, ns, KSEL, KOPEN, start, b){
   await page.evaluate(() => document.getElementById('egx-ref-2').dispatchEvent(new Event('beforematch')));
   const bm = await page.evaluate(() => ({shown: [...document.querySelectorAll('#v-ref > details.egx')].filter(f => f.open && !f.hasAttribute('hidden')).map(f => +f.dataset.egExam),
     pressed: (document.querySelector('#egsw-ref [aria-pressed="true"]') || {}).dataset}));
-  check(JSON.stringify(bm.shown) === '[2]' && bm.pressed && bm.pressed.egN === '2' && await LS(page, KSEL) === '{"ref":1}', 'find-in-page on hidden Exam 2 (beforematch) shows it and moves the switch, storing nothing' + tag, bm);
+  check(JSON.stringify(bm.shown) === '[2]' && bm.pressed && bm.pressed.egN === '2' && await LS(page, KSEL) === PICK(1), 'find-in-page on hidden Exam 2 (beforematch) shows it and moves the switch, storing nothing' + tag, bm);
 
   // the place kept across a reload
   await page.click('#egsw-ref [data-eg-n="2"]');
   await page.evaluate(() => { const h = document.querySelectorAll('#egx-ref-2 h3'); h[Math.min(5, h.length - 1)].scrollIntoView(); window.scrollBy(0, -100); });
   await page.waitForTimeout(800);
   const pl0 = await page.evaluate(WHERE, 'ref');
-  await page.reload(); await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3); await page.waitForTimeout(1600);
+  await reload(); await page.waitForTimeout(1600);
   const pl1 = await page.evaluate(WHERE, 'ref');
   check(await page.evaluate(() => VIEW) === 'ref' && JSON.stringify(await shown(page, 'ref')) === '[2]' && pl0 && pl1 && pl0.id === pl1.id && Math.abs(pl0.top - pl1.top) <= 4,
         'after a reload Reference comes back on Exam 2 at the same line' + tag, {pl0, pl1, shown: await shown(page, 'ref')});
 
-  // printing
-  const before = await page.evaluate(() => [...document.querySelectorAll('#v-ref details.egx, #v-ref details.egp')].map(d => [d.id, d.open, d.getAttribute('hidden')]));
-  const during = await page.evaluate(() => { window.dispatchEvent(new Event('beforeprint'));
-    return [...document.querySelectorAll('#v-ref details.egx, #v-ref details.egp')].filter(d => !d.open || d.hasAttribute('hidden')).length; });
-  const after = await page.evaluate(() => { window.dispatchEvent(new Event('afterprint')); return [...document.querySelectorAll('#v-ref details.egx, #v-ref details.egp')].map(d => [d.id, d.open, d.getAttribute('hidden')]); });
+  // printing (rows have no id: they are named by their section)
+  const FOLDS = '#v-ref details.egx, #v-ref details.egp, #v-ref details.egr';
+  const snap = s => [...document.querySelectorAll(s)].map(d => [d.id || d.dataset.egSec, d.open, d.getAttribute('hidden')]);
+  const before = await page.evaluate(snap, FOLDS);
+  const during = await page.evaluate(s => { window.dispatchEvent(new Event('beforeprint'));
+    return {shut: [...document.querySelectorAll(s)].filter(d => !d.open || d.hasAttribute('hidden')).length}; }, FOLDS);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  const after = await page.evaluate(snap, FOLDS);
   await page.waitForTimeout(150);
-  check(during === 0 && JSON.stringify(after) === JSON.stringify(before), 'printing opens every folder, then puts each back as it was' + tag, {during});
+  check(during.shut === 0 && before.some(d => !d[1]) && JSON.stringify(after) === JSON.stringify(before), `printing opens every folder and row (${before.length}), then puts each back as it was` + tag, {during});
+  // in print, the exam folders' own headers (hidden on screen with the switch) are printed as the exams' headings
+  await page.emulateMedia({media: 'print'});
+  const ph = await page.evaluate(() => [...document.querySelectorAll('#v-ref > details.egx > summary')].map(x => ({head: getComputedStyle(x).display, chev: getComputedStyle(x.querySelector('.egchev')).display})));
+  await page.emulateMedia({media: 'screen'});
+  check(ph.length > 1 && ph.every(x => x.head !== 'none' && x.chev === 'none'), 'in print, each exam folder\'s header is shown (as the exam\'s heading), its Open/Close mark is not' + tag, ph);
+
+  // the api's resolve: a section whose lectures span two exams goes with the later exam, under both professors
+  const two = [LECTURES.find(l => l.exam === 1 && l.prof === 'Smith'), LECTURES.find(l => l.exam === 2 && l.prof === 'Patel')];
+  const rs = await page.evaluate(ids => FX.api('exam-groups').resolve(ids), two.map(l => l.id));
+  check(rs && rs.exam === 2 && JSON.stringify(rs.profs) === '["Smith","Patel"]', `resolve([${two.map(l => l.id).join(', ')}]), lectures of Exams 1 and 2: Exam 2, professors Smith and Patel` + tag, rs);
 
   // the export of the reading tabs from Settings
   const ex = await page.evaluate(() => { show('settings'); const h = readingHtml(); return {folds: /class="egx/.test(h), ids: ['gdeck-pp', 'tell-ex4-ar', 'ref-p8-sun'].every(i => h.includes(`id="${i}"`))}; });
   check(!ex.folds && ex.ids, 'the Settings export of the reading tabs is drawn without folders, every section in it' + tag, ex);
 
-  // what was stored (read at the end: the page was reloaded on the way, so a list of writes kept in the page starts again)
-  const keys = await page.evaluate(() => Object.keys(localStorage));
-  const mine = keys.filter(k => /readExam/i.test(k));
-  check(JSON.stringify(mine.sort()) === JSON.stringify([KSEL, KOPEN].sort()),
-        `the module's keys stored are ${KSEL} and ${KOPEN}, under the course's namespace` + tag, keys);
+  // what was stored: every write the page's trap kept (it keeps them in sessionStorage, so across the two reloads), and
+  // the keys of localStorage new since these steps began
+  const W = await page.evaluate(() => window.__writes || []), keys1 = await page.evaluate(() => Object.keys(localStorage));
+  const modW = W.filter(w => w[3]), modBad = modW.filter(w => !(w[0] === 'setItem' && w[1] === 'ls' && [KSEL, KOPEN].includes(w[2])));
+  check(!modBad.length && modW.some(w => w[2] === KSEL) && modW.some(w => w[2] === KOPEN),
+        `each of the ${modW.length} storage writes made by the module's own code is to ${KSEL} or ${KOPEN}, and both are written` + tag, {bad: modBad.slice(0, 4), writes: W.length});
+  const fresh = keys1.filter(k => !keys0.includes(k));
+  const coreOnly = k => W.some(w => w[2] === k) && W.filter(w => w[2] === k).every(w => !w[3]);
+  const other = fresh.filter(k => ![KSEL, KOPEN].includes(k)), notCore = other.filter(k => !coreOnly(k));
+  check(fresh.includes(KSEL) && fresh.includes(KOPEN) && !notCore.length,
+        `the keys new in localStorage since these steps began are ${KSEL} and ${KOPEN}` + (other.length ? ` and ${other.length} written by the core alone (${other.join(', ')})` : '') + tag, {fresh, notCore});
 }
 
 /* ---------- C: no switch ---------- */
 async function partC(browser){
-  console.log('\n=== C: no switch, Guides as sections, Exam 2 active, two sections without an entry (scratch copy) ===');
+  console.log('\n=== C: no switch, Guides as sections, Exam 2 active, two sections without an entry, a stray heading, an unused entry (scratch copy) ===');
   const ref1 = FIX.ref.find(s => s.exam === 2).id, refPrev = FIX.ref[FIX.ref.findIndex(s => s.id === ref1) - 1];
   const tell0 = FIX.tell[0].id, tellNext = FIX.tell[1];
+  // an <h2> before the first Reference section of Exam 3: it starts no section, so it is filed with the last of Exam 2
+  const ref3 = FIX.ref.find(s => s.exam === 3).id, ref3Prev = FIX.ref[FIX.ref.findIndex(s => s.id === ref3) - 1].id;
   const G = groupsFor(TABS, [ref1, tell0]);
-  const b = build('eg-c', {groups: {sections: G.sections}, opts: {switch: false}, guideForm: 'section', active: 'exam2'});
+  // guide-0: the id the core gives the first Guides heading (it has none); its section's start is the <section>, whose id is gdeck-...
+  const sections = Object.assign({}, G.sections, {'guide-0': LECTURES[0].id});
+  const b = build('eg-c', {groups: {sections}, opts: {switch: false}, guideForm: 'section', active: 'exam2', strayBefore: ref3});
   if(b.code !== 0){ check(false, 'the scratch copy C builds', b.out.split('\n').slice(-3).join(' ')); return; }
   const o = await open(browser, b.page, 390), {page} = o, tag = ' (C)';
   const ns = await page.evaluate(() => NS), KOPEN = ns + ':readExamOpen';
@@ -438,6 +545,14 @@ async function partC(browser){
         `Reference: ${ref1} (no entry) goes with the section before it (${refPrev.id}, Exam ${refPrev.exam}) and is reported` + tag, {unassigned: st.unassigned, a});
   check(JSON.stringify(stT.unassigned) === JSON.stringify([tell0]) && bb.exam === tellNext.exam && JSON.stringify(bb.profs) === JSON.stringify([].concat(tellNext.prof)),
         `Tell apart: ${tell0}, the first section, with no entry goes with the next (${tellNext.id}) and is reported` + tag, {unassigned: stT.unassigned, bb});
+  check(st.stray.length === 1 && st.stray[0].after === ref3Prev && st.stray[0].tag === 'h2' && st.stray[0].id === 'eg-stray' && !stT.stray.length,
+        `Reference: the <h2> written before ${ref3} starts no section, is filed with ${ref3Prev} and is reported as stray` + tag, {stray: st.stray, tell: stT.stray});
+  const un = await page.evaluate(() => FX.api('exam-groups').unused());
+  check(un.complete && JSON.stringify(un.ids) === '["guide-0"]', 'the entry guide-0 (a heading\'s id, not its section\'s) is reported as naming no section start' + tag, un);
+  const gst = await page.evaluate(() => { show('guide'); const r = document.querySelector('#v-guide details.egr'); const h = r && r.querySelector(':scope > summary > h3');
+    return {row: !!r, head: h ? h.id : null, moved: r ? r.dataset.egMoved : null, sec: r ? r.dataset.egSec : null, secFirst: r ? (r.querySelector(':scope > section') || {}).id : null}; });
+  check(gst.row && gst.head === 'guide-0' && gst.moved === '1' && gst.sec === FIX.guide[0].id && gst.secFirst === FIX.guide[0].id,
+        `Guides: a section's first heading (guide-0) is its row's header, the <section> (${FIX.guide[0].id}) under it` + tag, gst);
   // headers tapped
   await page.evaluate(() => show('ref')); await page.waitForTimeout(100);
   await page.click('#egx-ref-3 > summary'); await page.click('#egx-ref-2 > summary');
@@ -453,6 +568,15 @@ async function partC(browser){
   check(s1.folders.find(f => f.n === 1).open && (await onScreen(page, t1)).inView && await LS(page, KOPEN) === k0, `a jump to ${t1} opens closed Exam 1 and lands on it, storing nothing` + tag, {open: s1.folders.map(f => [f.n, f.open]), at: await onScreen(page, t1)});
   await page.evaluate(() => { show('topics'); }); await page.click('#nav button[data-v="ref"]'); await page.waitForTimeout(100);
   check(!(await fold('ref')).folders.find(f => f.n === 1).open, 'Reference opened from its tab again has Exam 1 closed' + tag);
+  // a jump to a Guides section (its <section>, whose heading is now the row's header): the row opens and the header is on screen
+  const g1 = FIX.guide.find(x => x.exam === 1).id;
+  await page.evaluate(() => show('topics'));
+  await page.evaluate(id => { const x = document.createElement('button'); x.id = 'egjumpg'; x.dataset.jump = 'guide:' + id; x.textContent = 'Read the guide'; document.getElementById('v-topics').prepend(x); }, g1);
+  await page.click('#egjumpg'); await page.waitForTimeout(500);
+  const gl = await page.evaluate(id => { const sec = document.getElementById(id), row = sec.closest('details.egr'), sm = row.querySelector(':scope > summary').getBoundingClientRect();
+    return {view: VIEW, exam: sec.closest('details.egx').open, row: row.open, top: Math.round(sm.top), h: Math.round(sm.height), inner: innerHeight}; }, g1);
+  check(gl.view === 'guide' && gl.exam && gl.row && gl.h > 0 && gl.top >= 0 && gl.top < gl.inner / 2,
+        `a jump to the Guides section ${g1} (Exam 1, closed) opens its exam and row and lands with the row's header, its heading, on screen` + tag, gl);
   check(await page.evaluate(() => (FX.api('exam-groups').state('ref').drawn || {}).switch) === false, 'the switch option off: no switch' + tag);
   await noErrors(o, tag);
   await o.ctx.close();
@@ -507,6 +631,10 @@ function refusals(){
     ['a lecture course.js does not list', {groups: {sections: Object.assign({}, G, {[id0]: 'egNoSuchLecture'})}}, /names "egNoSuchLecture", which course\.js `lectures` does not list/],
     ['a section id no tab has', {groups: {sections: Object.assign({}, G, {'ref-no-such-section': LECTURES[0].id})}}, /names "ref-no-such-section", which no reading tab/],
     ['an exam that is not a whole number from 1', {groups: {sections: Object.assign({}, G, {[id0]: {exam: 0, prof: 'Smith'}})}}, /has exam 0, not a whole number from 1/],
+    ['a professor course.js `professors` does not list, said outright', {groups: {sections: Object.assign({}, G, {[id0]: {exam: 1, prof: 'Nobody'}})}},
+     /names professor "Nobody", which course\.js `professors` does not list/],
+    ['a professor course.js `professors` does not list, as a lecture\'s prof', {groups: {sections: G}, lectures: LECTURES.map(l => l.id === G[id0] ? Object.assign({}, l, {prof: 'Nobody'}) : l)},
+     new RegExp(`lecture ${G[id0]} names professor "Nobody", which course\\.js \`professors\` does not list`)],
     ['a tab that is not a reading tab', {groups: {sections: G}, opts: {tabs: ['ref', 'quiz']}}, /option tabs/],
     ['an empty start selector', {groups: {sections: G}, opts: {start: {ref: ''}}}, /option start/],
   ]){

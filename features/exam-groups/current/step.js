@@ -3,10 +3,14 @@
    `files`); every entry of `sections` (and `otherwise`) puts its section in one exam and
    under at least one professor: a lecture id course.js `lectures` lists (with a whole
    `exam` number and a `prof`), a list of them, or {lectures, exam, prof}; every id it names
-   is a section of a reading tab (an element's id, or the id the core gives an <h3> that
-   has none: <tab>-<n>, views.js renderDoc); `lines` is {<exam number>: {<professor>: text}};
-   the options are of their kind. Which sections have no entry is checked in the browser
-   (test.js on the course's page), because what starts a section is a CSS selector. */
+   is an id written in a reading tab (an element's id, or the id the core gives an <h3> that
+   has none: <tab>-<n>, views.js renderDoc, counted with the figures of diagrams.js that
+   <!--DIA:key--> puts in); every professor an entry names, itself or through its lectures,
+   is in course.js `professors`; `lines` is {<exam number>: {<professor>: text}}; the options
+   are of their kind. Three things are checked in the browser (test.js on the course's page),
+   because what starts a section is a CSS selector: which sections have no entry, which
+   entries name an id that starts no section (the module's api `unused`), and a heading
+   between sections that starts none (`stray`). */
 const errs = [];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 if(typeof EXAM_GROUPS === 'undefined') throw new Error('EXAM_GROUPS is not declared: put it in a data file listed in course.js `files` (features/exam-groups/current/exam-groups.js says what it holds)');
@@ -18,6 +22,9 @@ if(extra.length) errs.push(`EXAM_GROUPS has ${extra.join(', ')}; it takes sectio
 const lec = {};
 (COURSE.lectures || []).forEach(l => { if(l && l.id != null) lec[String(l.id)] = l; });
 const profOk = p => typeof p === 'string' && p.trim() !== '';
+const PROFS = Array.isArray(COURSE.professors) ? COURSE.professors : [];
+if(!PROFS.length) errs.push('course.js `professors` lists no professor: the professor folders follow it');
+const listed = (what, ps) => { const out = ps.filter(p => !PROFS.includes(p)); if(out.length) errs.push(`${what} names professor ${out.map(p => JSON.stringify(p)).join(', ')}, which course.js \`professors\` does not list`); };
 function where(what, v){
   let lecs = [], exam = null, prof = null;
   if(typeof v === 'string' || Array.isArray(v)) lecs = [].concat(v);
@@ -38,10 +45,12 @@ function where(what, v){
   if(prof != null){
     const ps = [].concat(prof);
     if(!ps.length || ps.some(p => !profOk(p))) return errs.push(`${what} has prof ${JSON.stringify(prof)}: a professor's name, or a list of names`);
+    listed(what, ps);
   } else {
     const badP = ls.filter(l => !profOk(l.prof)).map(l => l.id);
     if(badP.length) return errs.push(`${what}: lecture ${badP.join(', ')} has no \`prof\` in course.js`);
     if(!ls.length) return errs.push(`${what} names no lecture and no prof`);
+    ls.forEach(l => listed(`${what}: lecture ${l.id}`, [l.prof]));
   }
 }
 
@@ -51,6 +60,7 @@ const SRC = {guide: () => GUIDE_HTML, tell: () => TELL_HTML, ref: () => REFERENC
 TABS.forEach(t => {
   let html = '';
   try { html = String(SRC[t]()); } catch(e){ return; }
+  html = html.replace(/<!--DIA:([\w-]+)-->/g, (m, k) => (typeof DIA !== 'undefined' && DIA && DIA[k]) ? String(DIA[k]) : '');
   for(const m of html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)) ids[m[1]] = t;
   let i = 0;
   for(const m of html.matchAll(/<h3([^>]*)>/g)) if(!/\bid=/.test(m[1])) ids[`${t}-${i++}`] = t;

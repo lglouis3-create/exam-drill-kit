@@ -13,18 +13,31 @@
      option `start`, by default `section, h3`, and everything after it up to the
      next one) goes into the folder of its exam, one <details> per exam;
    - inside an exam's folder, one <details> per professor, in course.js
-     `professors` order; a section that belongs to more than one professor goes
-     in an "Across professors" folder, first (option `byProfessor: false`: no
-     professor folders);
+     `professors` order, open unless the reader closed it; a section that
+     belongs to more than one professor goes in an "Across professors" folder,
+     first, whose line names them in course.js order (option
+     `byProfessor: false`: no professor folders, no rows);
+   - inside a professor's folder, each section is a row (DEENT's .prow): the
+     section's heading (its start when that is a heading, else the heading that
+     is its first element) is the row's header and the rest of the section opens
+     under it, so the folder opens on a short list of headings; rows start
+     closed. A row of the "Across professors" folder names its professors under
+     its heading (DEENT's tags). A section with no heading of its own is drawn
+     as written, without a row;
+   - on a screen at least 1100 px wide the professors' folders stand two to a
+     row; the "Across professors" folder, a folder with a row open, a folder
+     alone and the note on earlier exams take the whole width (DEENT);
    - with the option `switch` (on by default) and two or more exams, a row of
      buttons above the folders, one per exam with its date, shows one exam's
      folder at a time; the others are closed and hidden with
-     hidden="until-found", so find-in-page still reaches them (the folder then
-     opens and the switch follows: the `beforematch` event). Without the switch
-     every exam folder has its own header and opens and closes on its own;
+     hidden="until-found", so find-in-page still reaches them where the browser
+     supports it (the folder then opens and the switch follows: the
+     `beforematch` event). Without the switch every exam folder has its own
+     header and opens and closes on its own;
    - an exam whose paper also draws on earlier exams (an `exams[].pools` filter
      `{exam: [...]}` without the exam itself) says so at the end of its folder,
-     with a button to each of those exams.
+     with a button to each of those exams (the focus then goes to that exam's
+     button in the switch).
 
    Which exam and professor a section belongs to comes from the course's own
    data, never from the heading's words: EXAM_GROUPS, in a data file listed in
@@ -39,60 +52,77 @@
          otherwise: 'L01',               // optional: where every section not named goes
          lines: {2: {Patel: 'Dermatitis, acne, ...'}},   // optional: a line under a professor's name
        };
-   A section's id is the id of its first element, else of the first <h3 id>
-   in it; an <h3> with no id gets the id the core would give it
-   (`<tab>-<n>`, views.js renderDoc), so the ids and links of the tab are the
-   same as without this module. A section with no entry (and no `otherwise`)
-   goes with the section before it (the first ones: with the next that has
-   one), so nothing is ever left outside a folder; the module's test fails on
-   the course's page until every section has one. The build step refuses
-   entries that name a lecture course.js does not list, or a section no tab
-   has.
+   Every professor named, outright or through a lecture's `prof`, must be in
+   course.js `professors`. A section's id is the id of its first element, else
+   of the first <h3 id> in it; an <h3> with no id gets the id the core would
+   give it (`<tab>-<n>`, views.js renderDoc, counted after the figures of
+   diagrams.js that <!--DIA:key--> puts in, which are put in here first for
+   that), so the ids and links of the tab are the same as without this module.
+   A section with no entry (and no `otherwise`) goes with the section before it
+   (the first ones: with the next that has one), so nothing is ever left
+   outside a folder; the module's test fails on the course's page until every
+   section has one, until every entry names a section start (`unused`), and
+   while a top-level heading that is not below the sections' own headings sits
+   between two sections without starting one (`stray`: an <h2> between <h3>
+   sections is filed with the section before it, where it may not belong). The
+   build step refuses entries that name a lecture course.js does not list, a
+   professor course.js `professors` does not list, or an id no tab has.
 
-   The folders are <details>: find-in-page opens a closed one around a match,
-   the core's place across a reload records which <details> are open (the
-   headers' text is the same open or closed: "Open" and "Close" are drawn by
-   the stylesheet), and the toggle event fires however a folder opens, which
-   is where its tables are measured for their side cue (views.js sideCue skips
-   a box that is not on screen).
+   The folders and rows are <details>: find-in-page opens a closed one around
+   a match (where the browser supports it), the core's place across a reload
+   records which <details> are open (the headers' text is the same open or
+   closed: "Open" and "Close" are drawn by the stylesheet, in elements hidden
+   from screen readers), and the toggle event fires however a folder opens,
+   which is where its tables are measured for their side cue (views.js sideCue
+   skips a box that is not on screen).
 
    Everything that goes to a place inside a folder finds it open: a jump
    (`data-jump`: "Explain more", the review plan's "Read") draws the tab with
-   the target's exam shown and its folders open; the "Jump to a section" list
-   (which shows the exam's own sections when the switch is on, each exam's
-   under its name), an in-page link and a `data-xgo` button open the folders
-   around their target first; the Back button draws the tab with the folders as
-   they were when the reader left it; printing opens every folder and closes
-   them after.
+   the target's exam shown and its folders and row open; the "Jump to a
+   section" list (which shows the exam's own sections when the switch is on,
+   each exam's under its name), an in-page link and a `data-xgo` button open
+   the folders and the row around their target first; a jump or link to a
+   section whose heading became its row's header lands on the row; the Back
+   button draws the tab with the folders and rows as they were when the reader
+   left it; printing opens every folder and row and closes them after (with
+   the switch, each exam folder's header is printed as the exam's heading).
 
    Stored, on this device only, through the core's `store` under the course's
    namespace (never in the progress, the history or another profile's keys):
-     <ns>:readExam      {<tab>: <exam number>}: the exam the reader picked with
-                        the switch, per tab (DEENT's key and shape)
+     <ns>:readExam      {<tab>: {exam: <exam number>, active: <the course.js
+                        activeExam it was picked under>}}: the exam the reader
+                        picked with the switch, per tab (DEENT's key; the
+                        shape is new here: a pick made under another active
+                        exam, or stored in DEENT's shape {<tab>: <number>}, is
+                        not used)
      <ns>:readExamOpen  {<tab>: {"<exam>": true|false, "<exam>/<professor>":
                         true|false}}: the folders the reader opened or closed by
                         their own header (DEENT's key; the professor entries are
                         new here)
-   A folder opened by a jump, a link, find-in-page, the place after a reload or
-   printing is not remembered. With nothing stored, the exam shown (or open) is
-   the active exam's (COURSE.activeExam), else the latest exam before it, else
-   the latest; professor folders start open.
+   Rows are never stored. A folder opened by a jump, a link, find-in-page, the
+   place after a reload or printing is not remembered. With nothing stored,
+   the exam shown (or open) is the active exam's (COURSE.activeExam), else the
+   latest exam before it, else the latest; professor folders start open.
 
    What changed from DEENT's copy: the exam and professor of each section come
    from EXAM_GROUPS and course.js instead of the maps typed into the file
    (TOPIC_DECKS, SECTION_EXAM, DECK_PROF, SECTION_PROF, PROF_LINE, PROFS); a
-   professor's group is a folder (<details>) holding the sections as they are
-   drawn, where DEENT drew a card with one folder per section; the folders are
-   built in the tab's HTML before the core draws it (X.reading), not moved after
+   professor's card is a folder (<details>, open at first) where DEENT drew a
+   card that is always open, and has no initial avatar; the folders are built
+   in the tab's HTML before the core draws it (X.reading), not moved after
    (DEENT wrapped renderGuide, renderTell, renderRef); the Back and jump state
    rides on the core's own Back list (RET) through click listeners, not by
-   wrapping jump(); the core's placeAnchor and placeScroll are not wrapped
-   (modules do not wrap engine functions: features/README.md), so the place
-   after a reload is the core's own. Left in DEENT, as its own course parts:
-   the Diagrams tab's folders and key, Tell apart's list of the Diseases tab's
-   comparisons, pausing a walkthrough or narrated figure in a folder that
-   closes, the stars, slide links and text cleaning of other DEENT files, and
-   its tab-drawing cache (tabspeed_ui.js).
+   wrapping jump() or RET.push (in the kit core only a data-jump button makes
+   a Back entry: views.js jump()); the core's
+   placeAnchor and placeScroll are not wrapped (modules do not wrap engine
+   functions: features/README.md), so the place after a reload is the core's
+   own and the line it keeps can be one inside a closed folder or row. Left in
+   DEENT, as its own course parts: the Topics exam folders, the Diagrams tab's
+   folders and key, Tell apart's list of the Diseases tab's comparisons,
+   pausing a walkthrough or narrated figure in a folder or row that closes, the
+   slide citations repeated as the first line of a row, the stars, slide links
+   and text cleaning of other DEENT files, and its tab-drawing cache
+   (tabspeed_ui.js).
    ========================================================================== */
 if(typeof EXAM_GROUPS === 'undefined' || !EXAM_GROUPS || typeof EXAM_GROUPS !== 'object' || Array.isArray(EXAM_GROUPS))
   throw new Error('exam-groups needs EXAM_GROUPS, in a data file listed in course.js `files`');
@@ -138,6 +168,8 @@ function egResolve(v){
   (prof != null ? [].concat(prof) : ls.map(l => l.prof)).forEach(p => { if(typeof p === 'string' && p && !profs.includes(p)) profs.push(p); });
   if(!Number.isInteger(exam) || exam < 1) return {bad: 'gives no exam number (its own `exam` or its lectures\')'};
   if(!profs.length) return {bad: 'gives no professor (its own `prof` or its lectures\')'};
+  const out = profs.filter(p => !egProfs().includes(p));
+  if(out.length) return {bad: `names professor ${out.join(', ')}, which course.js \`professors\` does not list`};
   return {exam, profs};
 }
 
@@ -145,8 +177,14 @@ function egResolve(v){
 const EG_KSEL = () => NS + ':readExam', EG_KOPEN = () => NS + ':readExamOpen';
 const egObj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
 const egRead = k => { try { return egObj(JSON.parse(store.get(k) || '{}')) || {}; } catch(e){ return {}; } };
+// the exam picked is kept with the active exam it was picked under: once course.js moves on to another active exam,
+// the pick is no longer used (and a bare number, DEENT's shape, which says nothing of the active exam, is not used either)
 function egSaveSel(tab, n){
-  try { const v = egRead(EG_KSEL()); v[tab] = n; store.set(EG_KSEL(), JSON.stringify(v)); } catch(e){ /* the switch still works for this visit */ }
+  try { const v = egRead(EG_KSEL()); v[tab] = {exam: n, active: COURSE.activeExam == null ? null : String(COURSE.activeExam)}; store.set(EG_KSEL(), JSON.stringify(v)); } catch(e){ /* the switch still works for this visit */ }
+}
+function egPicked(tab){
+  const v = egObj(egRead(EG_KSEL())[tab]);
+  return v && Number.isInteger(v.exam) && v.active === (COURSE.activeExam == null ? null : String(COURSE.activeExam)) ? v.exam : null;
 }
 function egSaveOpen(tab, key, on){
   try {
@@ -163,7 +201,7 @@ function egDefault(nums){
 }
 
 /* ---------- page memory ---------- */
-const EGS = {sel: {}, drawn: {}, unassigned: {}, bad: {}, print: null};
+const EGS = {sel: {}, drawn: {}, unassigned: {}, bad: {}, stray: {}, used: {}, print: null};
 let EG_WANT = null;        // {view, id}: the target of a jump in progress
 let EG_LEFT = null;        // the folders of the tab a jump leaves, for its Back entry (and for a jump inside one tab)
 let EG_LEFT_N = 0;         // RET's length before that jump
@@ -176,10 +214,20 @@ function egSnap(view){
   const open = {};
   fs.forEach(f => { open[f.dataset.egExam] = f.open; });
   pane.querySelectorAll('details.egp').forEach(p => { open[p.dataset.egKey] = p.open; });
+  pane.querySelectorAll('details.egr').forEach(r => { open['r:' + r.dataset.egSec] = r.open; });
   return {view, exam: EGS.sel[view] == null ? null : EGS.sel[view], open};
 }
 
 /* ---------- the folders, built in the tab's HTML before the core draws it ---------- */
+const EG_HEADS = 'h1, h2, h3, h4, h5, h6';
+const egRank = p => { const i = egProfs().indexOf(p); return i < 0 ? egProfs().length : i; };
+const egByRank = ps => ps.slice().sort((a, b) => egRank(a) - egRank(b));   // a stable sort: course.js `professors` order
+// the heading a section's row shows: the section's start when it is a heading, else the heading that is its first element
+function egHeadOf(s){
+  if(s.matches(EG_HEADS)) return s;
+  const k = s.firstElementChild;
+  return k && k.matches(EG_HEADS) ? k : null;
+}
 function egGroups(runs){
   const by = new Map();
   runs.forEach(r => {
@@ -188,8 +236,35 @@ function egGroups(runs){
     const g = by.get(k); g.runs.push(r);
     r.profs.forEach(p => { if(!g.profs.includes(p)) g.profs.push(p); });
   });
-  const order = egProfs(), rank = k => k === EG_ACROSS ? -1 : order.includes(k) ? order.indexOf(k) : order.length;
-  return [...by.values()].sort((a, b) => rank(a.key) - rank(b.key));   // a stable sort: other professors in the order they first appear
+  by.forEach(g => { g.profs = egByRank(g.profs); });
+  const rank = k => k === EG_ACROSS ? -1 : egRank(k);
+  return [...by.values()].sort((a, b) => rank(a.key) - rank(b.key));
+}
+const egCls = p => 'egp-' + (['sik', 'yen', 'p3', 'p4'][egProfs().indexOf(p)] || 'p3');
+// one section as a row of a professor's folder (DEENT makeRow): its heading is the row's header, the rest opens under it;
+// a section for several professors names them under its heading (DEENT tagsHTML)
+function egRow(doc, r, open){
+  const head = egHeadOf(r.nodes[0]);
+  if(!head) return null;
+  const row = doc.createElement('details');
+  row.className = 'egr'; row.dataset.egSec = r.id;
+  const sum = doc.createElement('summary');
+  sum.className = 'egrsum';
+  sum.appendChild(head);         // the start itself, or the heading taken out of the start (the start stays under it)
+  if(r.profs.length > 1){
+    const t = doc.createElement('span');
+    t.className = 'egrtags';
+    t.innerHTML = egByRank(r.profs).map(p => `<span class="egtag ${egCls(p)}">${egH(egName(p))}</span>`).join('');
+    sum.appendChild(t);
+  }
+  const chev = doc.createElement('span');
+  chev.className = 'egrchev'; chev.setAttribute('aria-hidden', 'true');
+  sum.appendChild(chev);
+  row.appendChild(sum);
+  if(head !== r.nodes[0]){ row.dataset.egMoved = '1'; row.appendChild(r.nodes[0]); }
+  r.nodes.slice(1).forEach(x => row.appendChild(x));
+  if(open) row.open = true;
+  return row;
 }
 function egCross(doc, body, n, nums){
   const e = egExam(n) || {};
@@ -204,11 +279,14 @@ function egCross(doc, body, n, nums){
     olds.map(x => `<button type="button" data-eg-go="${x}">${egH(egLabel(x))}</button>`).join(' ') + '.</p>';
   body.appendChild(el);
 }
+// a figure drawn in diagrams.js (<!--DIA:key-->) put in as the core puts it (views.js refFigures), before the <h3>s are
+// counted: an <h3> with no id inside a figure is numbered by the core with the others, so it is numbered here the same way
+const egDia = html => html.replace(/<!--DIA:([\w-]+)-->/g, (m, k) => (typeof DIA !== 'undefined' && DIA && DIA[k]) ? String(DIA[k]) : '');
 function egFold(tab, html){
-  EGS.unassigned[tab] = []; EGS.bad[tab] = []; EGS.drawn[tab] = null;
-  // the ids the core gives headings that have none (views.js renderDoc), counted the same way, on the tab as written
+  EGS.unassigned[tab] = []; EGS.bad[tab] = []; EGS.stray[tab] = []; EGS.used[tab] = []; EGS.drawn[tab] = null;
+  // the ids the core gives headings that have none (views.js renderDoc), counted the same way, on the tab as the core draws it
   let i = 0;
-  const ided = html.replace(/<h3([^>]*)>/g, (m, a) => /\bid=/.test(a) ? m : `<h3 id="${tab}-${i++}"${a}>`);
+  const ided = egDia(html).replace(/<h3([^>]*)>/g, (m, a) => /\bid=/.test(a) ? m : `<h3 id="${tab}-${i++}"${a}>`);
   const tpl = document.createElement('template');
   tpl.innerHTML = ided;
   const frag = tpl.content, doc = frag.ownerDocument, kids = [...frag.childNodes], startSel = egStart(tab);
@@ -219,6 +297,7 @@ function egFold(tab, html){
   const got = starts.map(s => {
     const id = sid(s);
     if(id && egHas(map, id)){
+      EGS.used[tab].push(id);
       const r = egResolve(map[id]);
       if(!r.bad) return r;
       EGS.bad[tab].push({id, why: r.bad});
@@ -236,6 +315,14 @@ function egFold(tab, html){
     const a = kids.indexOf(s), b = k + 1 < starts.length ? kids.indexOf(starts[k + 1]) : kids.length;
     return {id: sid(s), nodes: kids.slice(a, b), exam: got[k].exam, profs: got[k].profs};
   });
+  // a top-level heading inside a section that is not below the section's own heading (an <h2> between <h3> sections,
+  // say) does not start a section and so is filed with the section before it, where it may not belong: it is reported,
+  // as a section with no entry is, and the module's test fails on the course's page until the tab or `start` is changed
+  runs.forEach(r => {
+    const h = egHeadOf(r.nodes[0]), lev = h ? +h.tagName.slice(1) : 6;
+    r.nodes.slice(1).forEach(x => { if(x.nodeType === 1 && x.matches(EG_HEADS) && +x.tagName.slice(1) <= lev)
+      EGS.stray[tab].push({after: r.id, tag: x.tagName.toLowerCase(), id: x.id || '', text: (x.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80)}); });
+  });
   const prelude = kids.slice(0, kids.indexOf(starts[0]));
   const nums = [...new Set(runs.map(r => r.exam))].sort((a, b) => a - b);
   // what the drawing starts from: a jump's target first, then Back or a jump inside this tab, then the reader's own choices
@@ -243,7 +330,7 @@ function egFold(tab, html){
   const wantRun = want ? runs.find(r => r.nodes.some(n => n === want || (n.contains && n.contains(want)))) : null;
   const base = EG_BACK && EG_BACK.view === tab ? EG_BACK
     : EG_LEFT && EG_LEFT.view === tab && EG_WANT && EG_WANT.view === tab ? EG_LEFT : null;
-  const stored = egObj(egRead(EG_KOPEN())[tab]) || {}, storedSel = +egRead(EG_KSEL())[tab];
+  const stored = egObj(egRead(EG_KOPEN())[tab]) || {}, storedSel = egPicked(tab);
   const useSw = EG_SW && nums.length > 1;
   const sel = wantRun ? wantRun.exam : base && nums.includes(base.exam) ? base.exam : nums.includes(storedSel) ? storedSel : egDefault(nums);
   const openOf = (key, fallback) => base && egHas(base.open, key) ? !!base.open[key] : egHas(stored, key) ? !!stored[key] : fallback;
@@ -261,7 +348,8 @@ function egFold(tab, html){
     sw.style.setProperty('--egn', String(nums.length));
     sw.innerHTML = nums.map(n => {
       const d = String((egExam(n) || {}).date || '').split(',')[0].trim();
-      return `<button type="button" data-eg-n="${n}" aria-pressed="${n === sel}"><b>${egH(egLabel(n))}</b>${d ? `<small>${egH(d)}</small>` : ''}</button>`;
+      // the name and the date are two lines on the button: its accessible name keeps them apart
+      return `<button type="button" data-eg-n="${n}" aria-pressed="${n === sel}" aria-label="${egH(egLabel(n) + (d ? ', ' + d : ''))}"><b>${egH(egLabel(n))}</b>${d ? `<small>${egH(d)}</small>` : ''}</button>`;
     }).join('');
     c.appendChild(sw);
   }
@@ -282,15 +370,20 @@ function egFold(tab, html){
     if(EG_BYPROF){
       egGroups(mine).forEach((g, gi) => {
         const p = doc.createElement('details');
-        p.className = 'egp' + (g.key === EG_ACROSS ? ' egpx' : ' egp-' + (['sik', 'yen', 'p3', 'p4'][egProfs().indexOf(g.key)] || 'p3'));
+        p.className = 'egp' + (g.key === EG_ACROSS ? ' egpx' : ' ' + egCls(g.key));
         p.id = `egp-${tab}-${n}-${gi + 1}`;
         p.dataset.egKey = n + '/' + g.key;
         const name = g.key === EG_ACROSS ? 'Across professors' : egName(g.key);
         const line = g.key === EG_ACROSS ? 'Sections for more than one professor: ' + g.profs.map(egName).join(', ') : egLine(n, g.key);
         p.innerHTML = `<summary class="egphead"><span class="egptxt"><span class="egpname">${egH(name)}</span>` +
-          `${line ? `<span class="egpline">${egH(line)}</span>` : ''}</span><span class="egpcount">${egH(egPlural(g.runs.length, 'section'))}</span></summary><div class="egpbody"></div>`;
+          `${line ? `<span class="egpline">${egH(line)}</span>` : ''}</span><span class="egpcount">${egH(egPlural(g.runs.length, 'section'))}</span>` +
+          `<span class="egpchev" aria-hidden="true"></span></summary><div class="egpbody"></div>`;
         const pb = p.querySelector('.egpbody');
-        g.runs.forEach(r => r.nodes.forEach(x => pb.appendChild(x)));
+        // each section a row, closed unless a jump goes into it or Back or a jump inside the tab returns to it open
+        g.runs.forEach(r => {
+          const row = egRow(doc, r, r === wantRun || !!(base && base.open['r:' + r.id]));
+          if(row) pb.appendChild(row); else r.nodes.forEach(x => pb.appendChild(x));
+        });
         if((wantRun && g.runs.includes(wantRun)) || openOf(p.dataset.egKey, true)) p.open = true;
         body.appendChild(p);
       });
@@ -366,7 +459,13 @@ function egNav(pane, tab){
 function egGo(tab, n){
   const pane = document.getElementById('v-' + tab), f = document.getElementById(`egx-${tab}-${n}`);
   if(!pane || !f) return;
-  if(f.classList.contains('egxsw')){ egSelect(tab, n, true); const sw = pane.querySelector(':scope > .egsw'); if(sw && typeof scrollToEl === 'function') scrollToEl(sw); }
+  if(f.classList.contains('egxsw')){
+    egSelect(tab, n, true);
+    const sw = pane.querySelector(':scope > .egsw'), b = sw && sw.querySelector(`[data-eg-n="${n}"]`);
+    // the button pressed in the note leaves the screen with the exam it was in: the focus goes to the exam's own button
+    if(b) try { b.focus({preventScroll: true}); } catch(e){ b.focus(); }
+    if(sw && typeof scrollToEl === 'function') scrollToEl(sw);
+  }
   else { if(!f.open){ f.open = true; egSaveOpen(tab, String(n), true); egMeasure(f); } if(typeof scrollToEl === 'function') scrollToEl(f); }
 }
 function egWire(pane, tab){
@@ -392,6 +491,11 @@ function egWire(pane, tab){
     if(sum) sum.addEventListener('click', () => egSaveOpen(tab, p.dataset.egKey, !p.open));
     p.addEventListener('toggle', () => { if(p.open) egMeasure(p); });
   });
+  pane.querySelectorAll('details.egr').forEach(r => {
+    if(r.egWired) return;
+    r.egWired = true;
+    r.addEventListener('toggle', () => { if(r.open) egMeasure(r); });
+  });
   const sw = pane.querySelector(':scope > .egsw');
   if(sw && !sw.egWired){
     sw.egWired = true;
@@ -413,6 +517,14 @@ function egWire(pane, tab){
 X.rendered((pane, view) => { if(EG_TABS.includes(view)) egWire(pane, view); });
 
 /* ---------- jumps, links, Back ---------- */
+// a section whose heading became its row's header (a <section> whose first element is its heading): a jump or a link to
+// the section lands on the row, so its heading is on screen (the core scrolls to the section, now under the heading)
+function egLand(id){
+  try {
+    const el = id ? document.getElementById(id) : null, row = el && el.parentElement ? el.parentElement.closest('details.egr') : null;
+    if(row && row.dataset.egMoved && row.dataset.egSec === id && row.open && typeof scrollToEl === 'function') scrollToEl(row);
+  } catch(e){ /* it lands on the section */ }
+}
 document.addEventListener('click', e => {
   try {
     const t = e.target;
@@ -424,7 +536,7 @@ document.addEventListener('click', e => {
       EG_LEFT = typeof VIEW === 'undefined' ? null : egSnap(VIEW);
       EG_LEFT_N = typeof RET === 'undefined' ? 0 : RET.length;
       EG_WANT = EG_TABS.includes(v) ? {view: v, id: a || null} : null;
-      setTimeout(() => { EG_WANT = null; EG_LEFT = null; }, 0);
+      setTimeout(() => { EG_WANT = null; EG_LEFT = null; if(EG_TABS.includes(v)) egLand(a); }, 0);
       return;
     }
     if(t.closest('#backbtn')){
@@ -438,7 +550,7 @@ document.addEventListener('click', e => {
     let id = null;
     try { id = a ? decodeURIComponent(a.getAttribute('href').slice(1)) : g ? g.dataset.xgo : null; } catch(err){ id = null; }
     const el = id ? document.getElementById(id) : null;
-    if(el && el.closest && el.closest('details.egx')) egReveal(el);
+    if(el && el.closest && el.closest('details.egx')){ egReveal(el); setTimeout(() => egLand(id), 0); }
   } catch(err){ /* the click goes on as before */ }
 }, true);
 // after views.js has handled the click (this listener is added at start-up, after views.js's own): the Back entry the
@@ -456,7 +568,7 @@ X.start(() => {
 if(typeof window !== 'undefined' && window.addEventListener){
   window.addEventListener('beforeprint', () => {
     try {
-      EGS.print = {y: window.scrollY, shut: [...document.querySelectorAll('details.egx:not([open]), details.egp:not([open])')],
+      EGS.print = {y: window.scrollY, shut: [...document.querySelectorAll('details.egx:not([open]), details.egp:not([open]), details.egr:not([open])')],
                    hid: [...document.querySelectorAll('details.egx[hidden]')]};
       EGS.print.hid.forEach(f => f.removeAttribute('hidden'));
       EGS.print.shut.forEach(d => { d.open = true; });
@@ -477,7 +589,14 @@ if(typeof window !== 'undefined' && window.addEventListener){
 X.api({
   tabs: () => EG_TABS.slice(),
   state: tab => ({sel: EGS.sel[tab] == null ? null : EGS.sel[tab], drawn: EGS.drawn[tab] ? JSON.parse(JSON.stringify(EGS.drawn[tab])) : null,
-                  unassigned: (EGS.unassigned[tab] || []).slice(), bad: (EGS.bad[tab] || []).map(x => Object.assign({}, x))}),
+                  unassigned: (EGS.unassigned[tab] || []).slice(), bad: (EGS.bad[tab] || []).map(x => Object.assign({}, x)),
+                  stray: (EGS.stray[tab] || []).map(x => Object.assign({}, x))}),
+  // the entries of EXAM_GROUPS.sections that name no section start in the tabs drawn so far (the build step accepts any id
+  // written in a reading tab; only the browser knows which of them start a section): complete once every tab was drawn
+  unused: () => {
+    const seen = EG_TABS.filter(t => EGS.used[t]), used = new Set(seen.reduce((a, t) => a.concat(EGS.used[t]), []));
+    return {complete: seen.length === EG_TABS.length, ids: Object.keys(egObj(EGD.sections) || {}).filter(id => !used.has(id))};
+  },
   select: (tab, n) => egSelect(tab, n, false),
   reveal: egReveal,
   resolve: egResolve,
