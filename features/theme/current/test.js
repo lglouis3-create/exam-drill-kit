@@ -453,7 +453,7 @@ const LOW = function(){
   for(const [scheme, pick, label] of [['dark', null, 'on a dark device (Match device)'], ['light', 'dark', 'with Dark picked on a light device']]){
     const {ctx, page, errors} = await open(scheme);
     if(pick){ await page.selectOption('#themeSel', pick); await page.waitForTimeout(100); }
-    const tabs = await page.evaluate(() => [...document.querySelectorAll('#nav button')].map(b => b.dataset.v));
+    const tabs = await page.evaluate(() => [...document.querySelectorAll('#nav button[data-v]')].map(b => b.dataset.v));
     const low = [];
     for(const v of tabs){
       await page.evaluate(v => show(v), v); await page.waitForTimeout(150);
