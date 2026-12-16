@@ -22,6 +22,14 @@ Dated kit changes, newest first.
 - `FEATURES.md` (exam-groups: a v2 line marked `current/`, the Enable line, Known issues and Test), the modules table in `features/README.md`, and `review/port-queue.md` item 37.
 - Louis asked for the feature for his Renal course on 2026-12-16 ("One folder per exam and when each opens it has the specific professors split up. I would use the DEENT REPO as a good reference."). No change to `core/`, `template/` or any other module; no course repository changed.
 
+## 2026-12-16 (theme: ready to switch on; design check fix 7)
+- Louis chose to turn on dark mode on 2026-12-16 ("Turn on dark mode", in the design-check thread), after the choice told him that a picked Dark can flash light for a moment on reload (known limit T1, which still needs the core change B5 of #30). The module comes out of draft with T1 as a documented known limit.
+- `features/theme/current/theme.css`: dark values for main's design-check changes: the keyboard focus outline (#86AEEC, 6.5 to 8.4 : 1 on the dark backgrounds; the core's #1F4E99 is about 2 : 1 there), the chosen-not-graded exam letter (`.opt.exsel .k`, white on the dark accent was 2.26 : 1, now 8.38 : 1), the top edge of the sticky Next bar, and a 44 px, 16 px header picker on phones.
+- `features/theme/current/test.js`: the dark contrast scan also covers an exam paper with an answer chosen and the open More menu.
+
+## 2026-12-16 (ux_test: the Atlas count check reads the count before it hides a tile)
+- `core/ux_test.js` section 5, test only: "the count leaves out a tile hidden by a class" now reads the Atlas count just before it hides a tile and expects one tile fewer, the same total and the same words after it. Before, it expected "N-1 of N structures" outright, which a course whose own controls already leave tiles out cannot read: with structure-atlas v2 on (kit pull request #118), reference-only tiles start hidden and the count reads "N-3 of N structures · 2 reference-only hidden". An Atlas that shows every tile, as the template's does, must still read "N structures" before and "N-1 of N structures" after, so the template course is checked exactly as before; a count of "S of N" with nothing after it to say what else is hidden fails, as it did. No page code changes.
+
 ## 2026-12-16 (design check: phone layout fixes 1 to 6)
 - Louis picked all seven fixes of the design check of 2026-12-16 ("Make all seven"; page "Drill site design check"). This entry holds fixes 1 to 6 in the core; fix 7 (dark mode) is the theme module, port queue item 5, handled on its own.
 - `core/shell.html`, `core/views.js`: (1) the answer screen on a phone: an option's explanation starts beside its mark, its figure on the line below, the concept box reads in the page's font, and Next question with the buttons beside it stays on screen (`overflow: clip` on the card where supported); (2) the tab strip keeps Topics, Quiz, Exam sim, Guides and Atlas or Diagrams, the other tabs go under a More menu that marks and names the view shown (`navArrange`; `course.js` `tabs.main` names other main tabs, `tabs.more: false` keeps the old strip); (3) filter chips, Start buttons, small buttons and Switch 44 px tall on screens up to 620 px, tags, counts and labels no smaller than 12 px, the keyboard ring dark blue `#1F4E99` (8.0:1 on white) on the page and light blue on the dark bars; (4) `--ok` `#17763F` (5.1:1 on its pale green) and `--warn` `#8A5300` (5.8:1 on its pale amber); (5) a topic's line on Topics shows its `label` when it has one, its `cite` otherwise; (6) What's new is one line (heading, date, count, Got it) until it is opened.
@@ -213,6 +221,18 @@ Dated kit changes, newest first.
 - Checks open built pages over HTTP from 127.0.0.1, not from disk, so WebKit no longer refuses the manifest.
 - Kit checks on GitHub: each changed feature module, and each module that needs it, is checked on a course of its own.
 - `core/render_test.js`: answers calculation and matching items with their own controls; no more random failures.
+- New feature module `theme` v1 (`features/theme/`), from Basic-Pharmacokinetics `ac2eb73`
+  (`src/views.js` 6323-6333 and `src/shell.html` 979-1042): dark colours for the whole page
+  (the core has light colours only) and the student's choice of Match device, Light or Dark
+  in the header and in Settings. The choice is kept in the browser under `<ns>:theme` for
+  every profile, not in the progress, so Export does not carry it. Its test has 46 checks,
+  run on Basic-Pharmacokinetics questions as well as the course's own (first frame, reload
+  timing, Export and Import, storage denied and full, contrast); run on a copy with the
+  module's code emptied it fails. Known limit: on a page of 1.5 MB or more a stored Dark can
+  show light for a moment when the page opens, and a stored Light dark (on 2026-11-03, 6 to 10
+  and 4 to 8 of 12 reloads of a 1.6 MB page); the test reports it as a skip labelled KNOWN LIMIT
+  T1 with its count, and the fix needs a core change (a script in `<head>`). `features/theme/ci/oncourse.js` switches it on in the kit's
+  CI courses. No course switches it on yet.
 
 ## 2026-11-01
 - `core/`: an exam with `questions: null` or a pool with `marks: null` no longer breaks the page (`nullexam.js`).

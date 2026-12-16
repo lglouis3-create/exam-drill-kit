@@ -398,10 +398,15 @@ const NAMES = ['Zylonol', 'Quarbate', 'Fenmorine'];
       el.querySelector('#atHide').click();
       r.labelsBack = tiles.map(t => t.querySelector('svg').getAttribute('aria-label'));
       r.headBack = el.querySelector('#at-uxfix h3').innerText.trim();
-      // the count leaves out a tile a class hides, not only one the search hides
+      // the count leaves out a tile a class hides, not only one the search hides. It is read
+      // against the count just before the class goes on, so a course whose own controls already
+      // leave tiles out (a module's reference-only filter) is held to the same rule: one tile
+      // fewer, the same total, the same words after it
+      const q = el.querySelector('#atq'); q.value = ''; q.oninput();
+      r.before = el.querySelector('#atCount').textContent.trim();
       const st = document.createElement('style'); st.textContent = '.uxgone{display:none}'; document.head.appendChild(st);
       tiles[2].classList.add('uxgone');
-      const q = el.querySelector('#atq'); q.value = ''; q.oninput();
+      q.value = ''; q.oninput();
       r.count = el.querySelector('#atCount').textContent.trim();
       r.total = el.querySelectorAll('.attile').length;
       return r;
@@ -414,7 +419,13 @@ const NAMES = ['Zylonol', 'Quarbate', 'Fenmorine'];
     check(!a.leaks.length, `${w} px: in Hide names mode no label, heading, section label, intro or hidden text names a structure`, a.leaks.join(', '));
     check(a.svgBack === 'Zylonol', `${w} px: a revealed tile's drawing is labelled with its name again`, a.svgBack);
     check(a.labelsBack.join() === NAMES.join() && /Zylonol and Quarbate/.test(a.headBack), `${w} px: with names shown again, labels and headings are restored`, JSON.stringify([a.labelsBack, a.headBack]));
-    check(a.count === `${a.total - 1} of ${a.total} structures`, `${w} px: the count leaves out a tile hidden by a class`, a.count);
+    // Before: "N structures" (every tile shown), or "S of N structures<rest>" where <rest> says what
+    // else leaves tiles out (" · 2 reference-only hidden"); after: "S-1 of N structures<rest>". An
+    // Atlas that shows every tile (the template's) must read "N structures" and then
+    // "N-1 of N structures", as this check always required.
+    const was = a.before === `${a.total} structures` ? {shown: a.total, rest: ''}
+      : ((m) => m && +m[2] === a.total && m[3] ? {shown: +m[1], rest: m[3]} : null)(/^(\d+) of (\d+) structures( · .+)$/.exec(a.before));
+    check(!!was && was.shown >= 2 && a.count === `${was.shown - 1} of ${a.total} structures${was.rest}`, `${w} px: the count leaves out a tile hidden by a class`, JSON.stringify([a.before, a.count]));
     // the way back after a jump out of the Atlas
     const back = await page.evaluate(() => { show('atlas'); jump('ref'); const b = document.getElementById('backbtn'); const t = b ? b.textContent : '';
       if(b) b.click(); return {t, view: VIEW}; });

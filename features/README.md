@@ -157,6 +157,7 @@ is off says so on its card and offers the next question.
 | `equation-drill` | v2 | Basic-Pharmacokinetics `ac2eb73` | an Equations tab: every equation with its symbols and conditions, typed or built from pieces; needs `formulas-in-text` |
 | `wrong-number-diagnosis` | v1 | Basic-Pharmacokinetics `ac2eb73` | what a wrong typed number says about the slip behind it, beside the miss chips; converts PK's saved `missKind` |
 | `exam-groups` | v2 | DEENT `955e7ba` (`examfold_ui.js`) | Guides, Tell apart and Reference as one folder per exam, then one folder per professor holding each section as a closed row under its heading, two folders to a row when the exam's folder is at least 900 px wide, with an exam switch; each section's exam and professor from the course's `EXAM_GROUPS`, `lectures` and `professors`; stores the exam picked (with the active exam it was picked under) and the folders the reader opened or closed (`<ns>:readExam`, `<ns>:readExamOpen`) on the device; DEENT's Diagrams and Topics folders not ported |
+| `theme` | v1 | Basic-Pharmacokinetics `ac2eb73` | dark colours, and the student's choice of Match device, Light or Dark (header and Settings), kept per device under `<ns>:theme`, not in the progress |
 
 `ci/deent_fixture.js` beside exam-groups' `current/` writes the fixture line of its test from a DEENT
 checkout (read-only); like `ci/bdk_facts.js` beside compare-tab's, it is not copied into a course.
