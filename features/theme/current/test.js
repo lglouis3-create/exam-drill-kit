@@ -482,6 +482,26 @@ const LOW = function(){
         return {bg: cs.backgroundColor, fg: cs.color, bgLum: +bg.toFixed(3), ratio: +((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05)).toFixed(2)}; });
       check(box && box.bgLum < 0.2 && box.ratio >= 4.5, `${label}, the answer box of a calculation (${num}) is dark with text at 4.5 : 1 or better`, box);
     } else L.skip(`${label}, the answer box of a calculation`, 'the course has no calculation question');
+    // an exam paper with an answer chosen and not yet graded (the core's .exsel letter), then the
+    // More menu open: two parts of the page that the tab and quiz-card scan does not reach
+    const exLow = await page.evaluate(async low => {
+      if(EXAM.questions === null || EXAM.questions === undefined) return null;
+      show('exam'); try { beginExam(); } catch(e){ return null; }
+      const i = EX && EX.qs ? EX.qs.findIndex(q => !q.type && !isMulti(q) && (q.options || []).length) : -1;
+      if(i < 0){ clearExam(); return null; }
+      EX.i = i; renderExamQ(); const o = document.querySelector('#v-exam .opt'); if(o) o.click();
+      await new Promise(r => setTimeout(r, 150));
+      const out = {chosen: !!document.querySelector('#v-exam .opt.exsel'), low: eval('(' + low + ')()')};
+      clearExam(); show('topics'); return out; }, LOW);
+    if(exLow) check(exLow.chosen && !exLow.low.length, `${label}, an exam paper with an answer chosen reads at 4.5 : 1 or better`, exLow);
+    else L.skip(`${label}, an exam paper with an answer chosen`, 'the course has no exam paper with a one-answer question');
+    const more = await page.evaluate(() => { const b = document.getElementById('navmore'); if(!b) return false; b.click(); return true; });
+    if(more){
+      await page.waitForTimeout(150);
+      const mLow = await page.evaluate('(' + LOW + ')()');
+      await page.keyboard.press('Escape');
+      check(!mLow.length, `${label}, the More menu reads at 4.5 : 1 or better`, mLow.slice(0, 4).join(' | '));
+    } else L.skip(`${label}, the More menu`, 'the page has no More menu');
     // native parts the page's colours do not reach (scrollbars, the Settings radio buttons, a text
     // box without its own colours) are drawn in the browser's dark style: color-scheme dark
     await page.evaluate(() => show('settings')); await page.waitForTimeout(150);

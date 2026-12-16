@@ -2,6 +2,11 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-16 (theme: ready to switch on; design check fix 7)
+- Louis chose to turn on dark mode on 2026-12-16 ("Turn on dark mode", in the design-check thread), after the choice told him that a picked Dark can flash light for a moment on reload (known limit T1, which still needs the core change B5 of #30). The module comes out of draft with T1 as a documented known limit.
+- `features/theme/current/theme.css`: dark values for main's design-check changes: the keyboard focus outline (#86AEEC, 6.5 to 8.4 : 1 on the dark backgrounds; the core's #1F4E99 is about 2 : 1 there), the chosen-not-graded exam letter (`.opt.exsel .k`, white on the dark accent was 2.26 : 1, now 8.38 : 1), the top edge of the sticky Next bar, and a 44 px, 16 px header picker on phones.
+- `features/theme/current/test.js`: the dark contrast scan also covers an exam paper with an answer chosen and the open More menu.
+
 ## 2026-12-16 (ux_test: the Atlas count check reads the count before it hides a tile)
 - `core/ux_test.js` section 5, test only: "the count leaves out a tile hidden by a class" now reads the Atlas count just before it hides a tile and expects one tile fewer, the same total and the same words after it. Before, it expected "N-1 of N structures" outright, which a course whose own controls already leave tiles out cannot read: with structure-atlas v2 on (kit pull request #118), reference-only tiles start hidden and the count reads "N-3 of N structures · 2 reference-only hidden". An Atlas that shows every tile, as the template's does, must still read "N structures" before and "N-1 of N structures" after, so the template course is checked exactly as before; a count of "S of N" with nothing after it to say what else is hidden fails, as it did. No page code changes.
 

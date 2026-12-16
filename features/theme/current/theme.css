@@ -34,7 +34,8 @@
 :root:not([data-theme="light"]) img[src^="data:image/svg+xml"]{filter:invert(.88) hue-rotate(180deg)}
 :root:not([data-theme="light"]) .reffig img{border-color:var(--line)}
 :root:not([data-theme="light"]) select,:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) textarea{color-scheme:dark}
-:root:not([data-theme="light"]) .btn:not(.ghost):not(.amber),:root:not([data-theme="light"]) .subrow button,:root:not([data-theme="light"]) .gbar,:root:not([data-theme="light"]) .gbar *,:root:not([data-theme="light"]) #swbar button,:root:not([data-theme="light"]) .opt.pick-ok .k,:root:not([data-theme="light"]) .opt.pick-bad .k,:root:not([data-theme="light"]) .opt.reveal-ok .k,:root:not([data-theme="light"]) .wrow .mark{color:#0B1118}
+:root:not([data-theme="light"]) .btn:not(.ghost):not(.amber),:root:not([data-theme="light"]) .subrow button,:root:not([data-theme="light"]) .gbar,:root:not([data-theme="light"]) .gbar *,:root:not([data-theme="light"]) #swbar button,:root:not([data-theme="light"]) .opt.exsel .k,:root:not([data-theme="light"]) .opt.pick-ok .k,:root:not([data-theme="light"]) .opt.pick-bad .k,:root:not([data-theme="light"]) .opt.reveal-ok .k,:root:not([data-theme="light"]) .wrow .mark{color:#0B1118}
+:root:not([data-theme="light"]) #v-quiz .qcard>.qfoot{border-top-color:var(--line)}
 :root:not([data-theme="light"]) :focus-visible,:root:not([data-theme="light"]) nav #navmenu :focus-visible{outline-color:#86AEEC}
 }
 :root[data-theme="dark"]{--ink:#0B1118; --ink-2:#141D27; --paper:#18212B; --surface:#10161D;
@@ -62,10 +63,14 @@
 :root[data-theme="dark"] img[src^="data:image/svg+xml"]{filter:invert(.88) hue-rotate(180deg)}
 :root[data-theme="dark"] .reffig img{border-color:var(--line)}
 :root[data-theme="dark"] select,:root[data-theme="dark"] input,:root[data-theme="dark"] textarea{color-scheme:dark}
-:root[data-theme="dark"] .btn:not(.ghost):not(.amber),:root[data-theme="dark"] .subrow button,:root[data-theme="dark"] .gbar,:root[data-theme="dark"] .gbar *,:root[data-theme="dark"] #swbar button,:root[data-theme="dark"] .opt.pick-ok .k,:root[data-theme="dark"] .opt.pick-bad .k,:root[data-theme="dark"] .opt.reveal-ok .k,:root[data-theme="dark"] .wrow .mark{color:#0B1118}
+:root[data-theme="dark"] .btn:not(.ghost):not(.amber),:root[data-theme="dark"] .subrow button,:root[data-theme="dark"] .gbar,:root[data-theme="dark"] .gbar *,:root[data-theme="dark"] #swbar button,:root[data-theme="dark"] .opt.exsel .k,:root[data-theme="dark"] .opt.pick-ok .k,:root[data-theme="dark"] .opt.pick-bad .k,:root[data-theme="dark"] .opt.reveal-ok .k,:root[data-theme="dark"] .wrow .mark{color:#0B1118}
+:root[data-theme="dark"] #v-quiz .qcard>.qfoot{border-top-color:var(--line)}
 :root[data-theme="dark"] :focus-visible,:root[data-theme="dark"] nav #navmenu :focus-visible{outline-color:#86AEEC}
 
 /* the choice in the header, as Basic-Pharmacokinetics src/shell.html line 1030 */
 header .themesel{background:#2A3A4D;color:#DCE6F2;border:1px solid #3B4F66;border-radius:6px;padding:3px 6px;font:inherit;font-size:12px}
 .fxtheme label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:15px}
 .fxtheme p{font-size:13.5px;color:var(--text-dim);margin:8px 0 0}
+/* phones: the header choice is as easy to tap as the header buttons (design check 12/16), and at 16 px
+   iOS Safari does not zoom in when it is tapped */
+@media (max-width:620px){header .themesel{min-height:44px;font-size:16px}}
