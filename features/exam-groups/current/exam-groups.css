@@ -25,14 +25,20 @@
   font:inherit;color:var(--text);background:var(--paper);border:2px solid var(--line);border-radius:12px;cursor:pointer}
 .egsw button b{font-size:16px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;text-align:center}
 .egsw button small{font-size:12.5px;color:var(--text-dim);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.egsw button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.egsw button[aria-pressed=true] small{color:#fff}
+.egsw button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;color:light-dark(#fff,#0B1118)}
+.egsw button[aria-pressed=true] small{color:inherit}
 .egsw button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* a professor's folder */
 .egp{margin:14px 0;min-width:0;border:1px solid var(--line);border-left:6px solid var(--egpc,var(--line));border-radius:12px;background:var(--paper)}
 /* the professors' colours, in course.js `professors` order (exam-groups.js egCls): eight distinct, then again */
 .egp-sik{--egpc:var(--sik)}.egp-yen{--egpc:var(--yen)}.egp-p3{--egpc:#2f6b3a}.egp-p4{--egpc:#8a2d3b}
 .egp-p5{--egpc:#1f6f78}.egp-p6{--egpc:#9a4a14}.egp-p7{--egpc:#5c5a1e}.egp-p8{--egpc:#a3246b}
+/* the dark colours: light-dark() picks the second value when the page's color-scheme is dark, which only the
+   theme module sets (Match device on a dark device, or Dark picked); each is at least 7 : 1 on the dark paper.
+   A browser without light-dark() keeps the light colours above. */
+@supports (color:light-dark(#000,#fff)){
+.egp-p3{--egpc:light-dark(#2f6b3a,#5DC58C)}.egp-p4{--egpc:light-dark(#8a2d3b,#F2A0A8)}.egp-p5{--egpc:light-dark(#1f6f78,#5CC8D2)}
+.egp-p6{--egpc:light-dark(#9a4a14,#E7AE55)}.egp-p7{--egpc:light-dark(#5c5a1e,#CFCB6A)}.egp-p8{--egpc:light-dark(#a3246b,#F09AC4)}}
 .egp.egpx{border-left-style:double;--egpc:var(--text-dim)}
 .egp>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;min-height:44px;box-sizing:border-box;padding:10px 14px;border-radius:11px}
 .egp>summary::-webkit-details-marker{display:none}
