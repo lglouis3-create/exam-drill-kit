@@ -318,7 +318,10 @@ function navArrange(){
           if(i >= 0){ e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
         }
       });
-      more.addEventListener('keydown', e => { if(e.key === 'Escape') navMenuClose(true); });
+      more.addEventListener('keydown', e => {
+        if(e.key === 'Escape') navMenuClose(true);
+        else if(e.key === 'Tab') setTimeout(() => { const a = document.activeElement; if(!a || (!menu.contains(a) && a !== more)) navMenuClose(false); }, 0);
+      });
       document.addEventListener('click', e => { if(menu.classList.contains('open') && !n.contains(e.target)) navMenuClose(false); }, true);
       window.addEventListener('resize', () => navMenuClose(false), {passive: true});
     }

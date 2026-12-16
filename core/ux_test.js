@@ -478,7 +478,7 @@ const NAMES = ['Zylonol', 'Quarbate', 'Fenmorine'];
       const nb = document.getElementById('btnNext').getBoundingClientRect();
       return {beside: Math.abs(tr.top - mr.top) < 6 && tr.left > mr.right, next: nb.top >= 0 && nb.bottom <= innerHeight + 1, nb: Math.round(nb.top)};
     });
-    if(q.none) L.skip(`${w} px: the answer screen`, 'no option question in the first topic');
+    if(q.none) L.skip(`${w} px: the answer screen`, 'no one-answer option question in the first topic');
     else {
       check(q.beside, `${w} px: an option's explanation starts beside its mark, not on the line below`, JSON.stringify(q));
       check(q.next, `${w} px: with the explanations open, Next question is on screen at the top of the page`, JSON.stringify(q));
