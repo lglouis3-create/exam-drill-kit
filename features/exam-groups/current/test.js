@@ -566,7 +566,7 @@ async function partC(browser){
   await page.click('#egjumpc'); await page.waitForTimeout(400);
   const s1 = await fold('ref');
   check(s1.folders.find(f => f.n === 1).open && (await onScreen(page, t1)).inView && await LS(page, KOPEN) === k0, `a jump to ${t1} opens closed Exam 1 and lands on it, storing nothing` + tag, {open: s1.folders.map(f => [f.n, f.open]), at: await onScreen(page, t1)});
-  await page.evaluate(() => { show('topics'); }); await page.click('#nav button[data-v="ref"]'); await page.waitForTimeout(100);
+  await page.evaluate(() => { show('topics'); }); await L.tab(page, 'ref'); await page.waitForTimeout(100);
   check(!(await fold('ref')).folders.find(f => f.n === 1).open, 'Reference opened from its tab again has Exam 1 closed' + tag);
   // a jump to a Guides section (its <section>, whose heading is now the row's header): the row opens and the header is on screen
   const g1 = FIX.guide.find(x => x.exam === 1).id;

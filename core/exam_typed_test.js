@@ -66,7 +66,7 @@ const paperLine = typed => `COURSE.activeExam = COURSE.exams[0].id; Object.assig
     const {ctx, page, errors} = await L.openPage(browser, on.page);
     const nOn = await count(page);
     check(nOn > 0, `typed: true puts them on papers (${nOn} on 40 papers of 10)`);
-    await page.click('#nav button[data-v="exam"]');
+    await L.tab(page, 'exam');
     check(await page.evaluate(() => !!document.getElementById('exTypedNote')), 'the exam page says the paper draws calculations and matching items');
     // a fixed paper: the calculation, the matching item, and a multiple-choice item
     await page.evaluate(() => { const mc = QUESTIONS.find(q => !q.type && !q.multi);
