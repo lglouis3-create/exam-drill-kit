@@ -33,6 +33,7 @@
 :root:not([data-theme="light"]) .examhead{background:#141D27}
 :root:not([data-theme="light"]) img[src^="data:image/svg+xml"]{filter:invert(.88) hue-rotate(180deg)}
 :root:not([data-theme="light"]) .reffig img{border-color:var(--line)}
+:root:not([data-theme="light"]) .ateg .ateglbl{opacity:1}
 :root:not([data-theme="light"]) select,:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) textarea{color-scheme:dark}
 :root:not([data-theme="light"]) .btn:not(.ghost):not(.amber),:root:not([data-theme="light"]) .subrow button,:root:not([data-theme="light"]) .gbar,:root:not([data-theme="light"]) .gbar *,:root:not([data-theme="light"]) #swbar button,:root:not([data-theme="light"]) .opt.exsel .k,:root:not([data-theme="light"]) .opt.pick-ok .k,:root:not([data-theme="light"]) .opt.pick-bad .k,:root:not([data-theme="light"]) .opt.reveal-ok .k,:root:not([data-theme="light"]) .wrow .mark{color:#0B1118}
 :root:not([data-theme="light"]) #v-quiz .qcard>.qfoot{border-top-color:var(--line)}
@@ -62,6 +63,7 @@
 :root[data-theme="dark"] .examhead{background:#141D27}
 :root[data-theme="dark"] img[src^="data:image/svg+xml"]{filter:invert(.88) hue-rotate(180deg)}
 :root[data-theme="dark"] .reffig img{border-color:var(--line)}
+:root[data-theme="dark"] .ateg .ateglbl{opacity:1}
 :root[data-theme="dark"] select,:root[data-theme="dark"] input,:root[data-theme="dark"] textarea{color-scheme:dark}
 :root[data-theme="dark"] .btn:not(.ghost):not(.amber),:root[data-theme="dark"] .subrow button,:root[data-theme="dark"] .gbar,:root[data-theme="dark"] .gbar *,:root[data-theme="dark"] #swbar button,:root[data-theme="dark"] .opt.exsel .k,:root[data-theme="dark"] .opt.pick-ok .k,:root[data-theme="dark"] .opt.pick-bad .k,:root[data-theme="dark"] .opt.reveal-ok .k,:root[data-theme="dark"] .wrow .mark{color:#0B1118}
 :root[data-theme="dark"] #v-quiz .qcard>.qfoot{border-top-color:var(--line)}

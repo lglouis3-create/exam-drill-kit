@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-16 (theme: the Atlas's "e.g." label readable in dark colours)
+- `features/theme/current/theme.css`: in dark colours the core Atlas's "e.g." label (`.ateg .ateglbl`, 11 px at opacity .7 of the dim text, `core/shell.html:354`) read at 4.24 : 1, below the 4.5 : 1 the theme's contrast scan requires. It is now drawn at full opacity in both dark blocks (the dim text, about 7 : 1); light colours are unchanged. The scan found it once Medicinal-chemistry's live course switched the theme on (its `Chromium · medicinal-chemistry` job, red on `main` from run 49848475033).
+
 ## 2026-12-16 (theme: ready to switch on; design check fix 7)
 - Louis chose to turn on dark mode on 2026-12-16 ("Turn on dark mode", in the design-check thread), after the choice told him that a picked Dark can flash light for a moment on reload (known limit T1, which still needs the core change B5 of #30). The module comes out of draft with T1 as a documented known limit.
 - `features/theme/current/theme.css`: dark values for main's design-check changes: the keyboard focus outline (#86AEEC, 6.5 to 8.4 : 1 on the dark backgrounds; the core's #1F4E99 is about 2 : 1 there), the chosen-not-graded exam letter (`.opt.exsel .k`, white on the dark accent was 2.26 : 1, now 8.38 : 1), the top edge of the sticky Next bar, and a 44 px, 16 px header picker on phones.
