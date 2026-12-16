@@ -232,6 +232,7 @@ function show(v){
   figClose();
   VIEW = v;
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected', b.dataset.v===v));
+  navMoreSync();
   VIEWS.forEach(k=> document.getElementById('v-'+k).classList.toggle('hide', k!==v));
   window.scrollTo(0,0);
   ({topics:renderTopics, quiz:renderQuiz, gaps:renderGaps, exam:renderExam,
@@ -262,7 +263,9 @@ function navCue(){
 }
 function navReveal(v){
   const n = document.getElementById('nav');
-  const b = n && n.querySelector && n.querySelector(`button[data-v="${v}"]`);
+  let b = n && n.querySelector && n.querySelector(`button[data-v="${v}"]`);
+  // a tab in the More menu has no place in the strip: the More button is revealed instead
+  if(b && b.closest && b.closest('#navmenu')) b = document.getElementById('navmore');
   if(!b || typeof b.getBoundingClientRect !== 'function' || typeof n.scrollWidth !== 'number') return navCue();
   const nr = n.getBoundingClientRect(), br = b.getBoundingClientRect(), pad = 30;
   if(br.left < nr.left + pad) n.scrollLeft -= (nr.left + pad - br.left);
@@ -270,6 +273,92 @@ function navReveal(v){
   navCue();
 }
 
+
+/* ---------- the tab strip and its More menu (design check 2026-12-16) ----------
+   The strip keeps the main tabs: Topics, Quiz, Exam sim, Guides and the course's own
+   picture tab (Atlas, or Diagrams when there is no atlas), or the list in course.js
+   `tabs.main`. Every other tab (Weak spots, Tell apart, Reference, Settings and a feature
+   module's tab) moves into a menu under More, in the order it had. The buttons are the
+   same elements, moved, so show('<view>') and every link that calls it work as before;
+   More is marked, and names the view, when the view on screen is one of its tabs. A tab
+   added later (a feature module's) is placed by the same rule. Ported from DEENT's
+   start_ui.js part 2 and Pharmacokinetics' layout.js; nothing is stored. */
+const NAV_MAIN = () => {
+  const own = COURSE.tabs && Array.isArray(COURSE.tabs.main) ? COURSE.tabs.main : null;
+  if(own) return own;
+  const pic = document.querySelector('#nav button[data-v="atlas"]') ? 'atlas' : 'diagrams';
+  return ['topics', 'quiz', 'exam', 'guide', pic];
+};
+let NAV_ARRANGING = false;
+function navArrange(){
+  const n = document.getElementById('nav');
+  if(!n || !n.querySelector || NAV_ARRANGING || (COURSE.tabs && COURSE.tabs.more === false)) return;
+  NAV_ARRANGING = true;
+  try {
+    const main = NAV_MAIN();
+    const all = [...n.querySelectorAll('button[data-v]')];
+    const rest = all.filter(b => !main.includes(b.dataset.v));
+    if(!rest.length) return;
+    let more = document.getElementById('navmore'), menu = document.getElementById('navmenu');
+    if(!more){
+      more = document.createElement('button'); more.type = 'button'; more.id = 'navmore';
+      more.setAttribute('aria-haspopup', 'true'); more.setAttribute('aria-expanded', 'false');
+      more.setAttribute('aria-controls', 'navmenu'); more.setAttribute('aria-selected', 'false');
+      more.innerHTML = '<span class="nm-n">More</span><span class="nm-cur" hidden></span><span class="nm-car" aria-hidden="true">\u25BE</span>';
+      menu = document.createElement('div'); menu.id = 'navmenu'; menu.setAttribute('aria-label', 'More tabs');
+      n.appendChild(more); n.appendChild(menu);
+      more.onclick = e => { e.stopPropagation(); menu.classList.contains('open') ? navMenuClose(true) : navMenuOpen(); };
+      menu.addEventListener('click', e => { if(e.target.closest && e.target.closest('button[data-v]')) navMenuClose(false); });
+      menu.addEventListener('keydown', e => {
+        if(e.key === 'Escape'){ e.stopPropagation(); navMenuClose(true); }
+        else if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+          const bs = [...menu.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+          if(i >= 0){ e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+        }
+      });
+      more.addEventListener('keydown', e => { if(e.key === 'Escape') navMenuClose(true); });
+      document.addEventListener('click', e => { if(menu.classList.contains('open') && !n.contains(e.target)) navMenuClose(false); }, true);
+      window.addEventListener('resize', () => navMenuClose(false), {passive: true});
+    }
+    // the main tabs stay in the strip, in their order, before More; the rest go into the menu in order
+    all.filter(b => main.includes(b.dataset.v)).forEach(b => { if(b.parentNode !== n || b.compareDocumentPosition(more) & 2) n.insertBefore(b, more); });
+    rest.forEach(b => menu.appendChild(b));
+    navMoreSync();
+  } finally { NAV_ARRANGING = false; }
+}
+function navMenuOpen(){
+  const n = document.getElementById('nav'), more = document.getElementById('navmore'), menu = document.getElementById('navmenu');
+  if(!menu) return;
+  menu.classList.add('open'); more.setAttribute('aria-expanded', 'true');
+  try {
+    const nr = n.getBoundingClientRect(), mr = more.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth || window.innerWidth, w = Math.min(320, vw - 16);
+    menu.style.top = Math.round(nr.bottom + 2) + 'px';
+    menu.style.left = Math.round(Math.max(8, Math.min(mr.right - w, vw - w - 8))) + 'px';
+    menu.style.width = w + 'px';
+    menu.style.maxHeight = Math.max(160, (window.innerHeight || 700) - nr.bottom - 14) + 'px';
+  } catch(e){}
+  const first = menu.querySelector('button[aria-selected="true"]') || menu.querySelector('button');
+  if(first && first.focus) first.focus({preventScroll: true});
+}
+function navMenuClose(refocus){
+  const more = document.getElementById('navmore'), menu = document.getElementById('navmenu');
+  if(!menu || !menu.classList.contains('open')) return;
+  menu.classList.remove('open'); more.setAttribute('aria-expanded', 'false');
+  if(refocus && more.focus) more.focus({preventScroll: true});
+}
+function navMoreSync(){
+  const more = typeof document !== 'undefined' && document.getElementById && document.getElementById('navmore');
+  const menu = more && document.getElementById('navmenu');
+  // the node checks give every id a stand-in object with no querySelector
+  if(!menu || typeof menu.querySelector !== 'function' || typeof more.querySelector !== 'function') return;
+  const b = typeof VIEW === 'string' ? menu.querySelector(`button[data-v="${VIEW}"]`) : null;
+  more.setAttribute('aria-selected', b ? 'true' : 'false');
+  const c = more.querySelector('.nm-cur');
+  if(c){ c.hidden = !b; c.textContent = b ? b.textContent.trim() : ''; }
+  more.setAttribute('aria-label', b ? `More: ${b.textContent.trim()} is open` : 'More tabs');
+  navMenuClose(false);
+}
 
 /* ==========================================================================
    JUMPING TO A READING SECTION, AND BACK
@@ -417,12 +506,14 @@ function newsCard(){
   const fresh = log.slice(0, i < 0 ? 1 : i);
   if(!fresh.length) return '';
   const items = fresh.flatMap(c => c.items), shown = items.slice(0, 8);
+  // One line until it is opened, so the topics stay on the first screen of a phone
+  // (design check 2026-12-16): the heading, the date and the count; Got it beside them.
   return `<div class="panel news" id="news">
-    <div class="row spread"><b>What's new</b><span class="meta">${esc(fresh[0].date.replace(/\s*\(.*\)$/, ''))}</span></div>
+    <details class="newsd"><summary><b>What's new</b> <span class="meta">${esc(fresh[0].date.replace(/\s*\(.*\)$/, ''))} · ${items.length} change${items.length === 1 ? '' : 's'}</span></summary>
     <ul>${shown.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     ${items.length > shown.length ? `<p class="meta" style="margin:0 0 8px">+ ${items.length - shown.length} more</p>` : ''}
-    <div class="row"><button class="btn" id="newsok">Got it</button>
-      <button class="btn ghost" id="newsall">All changes</button></div></div>`;
+    <button class="btn ghost small" id="newsall">All changes</button></details>
+    <button class="btn small" id="newsok">Got it</button></div>`;
 }
 /* ---------- the Home Screen card ----------
    Safari on iPhone and iPad deletes a site's saved data after 7 days without
@@ -1369,7 +1460,7 @@ function renderTopics(){
     // an optional topic says so on its line, and that it is outside the active exam
     h += `<details class="topic${t.optional ? ' optional' : ''}"${t.open?' open':''}>
       <summary>
-        <span class="tname">${t.optional ? `<span class="lbl optional" data-optional>Optional</span> ` : ''}${esc(t.name)}<small>${esc(t.cite)}${
+        <span class="tname">${t.optional ? `<span class="lbl optional" data-optional>Optional</span> ` : ''}${esc(t.name)}<small>${esc(t.label || t.cite)}${
           t.optional ? ` · optional practice, outside ${esc(EXAM.name)}: left out of Everything, the passes, exam papers and Weak spots` : ''}</small></span>
         ${profTag(t.prof)}
         <span class="meter"><i style="width:${pct}%"></i></span>
@@ -3714,6 +3805,11 @@ bootStep('the Atlas tab', () => {
   if(COURSE.atlas === false || typeof ATLAS === 'undefined' || !ATLAS.boards || !ATLAS.boards.length) dropTab('atlas');
 }, () => dropTab('atlas'));
 bootStep('the Diagrams tab', () => { if(!DIA_LIST().length) dropTab('diagrams'); }, () => dropTab('diagrams'));
+bootStep('the More menu', () => {
+  navArrange();
+  const n = document.getElementById('nav');
+  if(n && typeof MutationObserver === 'function') new MutationObserver(() => navArrange()).observe(n, {childList: true});
+});
 // Chrome offers installing the drill after the first render; the Home Screen
 // section in Settings turns into an Install button where it is on screen, and
 // shows one the next time Settings is drawn.

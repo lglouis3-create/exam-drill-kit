@@ -14,8 +14,8 @@
   --ink:#16202E; --ink-2:#22303F; --paper:#FFFFFF; --surface:#F2F4F7;
   --line:#D3DAE3; --line-soft:#E7ECF1;
   --text:#16202E; --text-dim:#5A6878;
-  --ok:#1B7F4B; --ok-bg:#E8F5ED; --bad:#B3261E; --bad-bg:#FCEBEA;
-  --warn:#B26B00; --warn-bg:#FDF3E2; --accent:#2F5FA8; --accent-bg:#EAF0F9;
+  --ok:#17763F; --ok-bg:#E8F5ED; --bad:#B3261E; --bad-bg:#FCEBEA;
+  --warn:#8A5300; --warn-bg:#FDF3E2; --accent:#2F5FA8; --accent-bg:#EAF0F9;
   --sik:#2F5FA8; --yen:#7A3E9D;
   /* heteroatom palette + highlight wash, used by the functional group atlas */
   --at-o:#C2402F; --at-n:#2B62B5; --at-s:#96700C; --at-p:#7A46B0; --at-x:#2C7A50;
@@ -55,6 +55,22 @@ nav button{
   border-bottom:3px solid transparent;white-space:nowrap
 }
 nav button[aria-selected="true"]{color:#fff;border-bottom-color:#6FA0E8}
+/* the More button and its menu (views.js navArrange; design check 2026-12-16) */
+#navmore{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:44px}
+#navmore .nm-cur{font-size:12px;color:#C9D6E6;white-space:nowrap}
+#navmore[aria-selected="true"]{color:#fff;border-bottom-color:#6FA0E8}
+#navmore[aria-selected="true"] .nm-cur{color:#fff}
+#navmore .nm-car{font-size:11px}
+#navmenu{display:none;position:fixed;z-index:60;background:var(--paper);color:var(--text);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:6px;overflow-y:auto;overscroll-behavior:contain}
+#navmenu.open{display:block}
+nav #navmenu button{display:block;width:100%;min-height:48px;text-align:left;white-space:normal;color:var(--text);
+  background:none;border:0;border-radius:8px;padding:10px 12px;font-size:15px}
+nav #navmenu button:hover{background:var(--surface)}
+nav #navmenu button[aria-selected="true"]{background:var(--accent-bg);box-shadow:inset 3px 0 0 var(--accent);font-weight:600}
+nav #navmenu :focus-visible{outline-color:#1F4E99;outline-offset:-3px}
+@media (max-width:420px){nav{padding:0 4px}nav button{padding-left:8px;padding-right:8px;font-size:13px}#navmore .nm-cur{font-size:11.5px}}
+@media (max-width:370px){#navmore .nm-cur{display:none}}
 /* More tabs off the edge (views.js navCue): a chevron on a fade, on the side that
    has more; the bar scrolls under it. Each takes no width of its own. */
 nav::before,nav::after{position:sticky;z-index:1;flex:0 0 30px;display:none;align-items:center;
@@ -83,7 +99,7 @@ h3{font-size:16px;margin:22px 0 8px}
 .topic[open]>summary::before{transform:rotate(90deg)}
 .topic .tname{font-weight:600;flex:1;min-width:0}
 .topic .tname small{display:block;font-weight:400;color:var(--text-dim);font-size:12.5px;margin-top:2px}
-.tag{font-size:11px;padding:2px 7px;border-radius:20px;border:1px solid;white-space:nowrap}
+.tag{font-size:12px;padding:2px 7px;border-radius:20px;border:1px solid;white-space:nowrap}
 .tag.sik{color:var(--sik);border-color:#BDD0EA;background:#F1F6FD}
 .tag.yen{color:var(--yen);border-color:#DCC7EA;background:#F8F2FB}
 .tag.p3{background:#eef6ee;color:#2f6b3a;border-color:#bfe0c4}
@@ -101,7 +117,7 @@ h3{font-size:16px;margin:22px 0 8px}
 .subrow button.done{background:var(--ok)}
 .meter{height:5px;background:var(--line-soft);border-radius:3px;overflow:hidden;width:64px;flex:none}
 .meter i{display:block;height:100%;background:var(--ok)}
-.counts{font-size:11.5px;color:var(--text-dim);white-space:nowrap;min-width:52px;text-align:right}
+.counts{font-size:12px;color:var(--text-dim);white-space:nowrap;min-width:52px;text-align:right}
 
 /* ---------- filter bar ---------- */
 .filters{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
@@ -117,6 +133,9 @@ h3{font-size:16px;margin:22px 0 8px}
 
 /* ---------- quiz ---------- */
 .qcard{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+/* clip, where supported, keeps the rounded corners without making the card a scroll box,
+   so the answer footer below can stay on screen on a phone (design check 2026-12-16) */
+@supports (overflow:clip){.qcard{overflow:clip}}
 .qhead{
   padding:9px 14px;border-bottom:1px solid var(--line-soft);display:flex;gap:8px;
   align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-dim)
@@ -180,7 +199,7 @@ h3{font-size:16px;margin:22px 0 8px}
 .wrow:first-of-type{border-top:0}
 .wrow .mark{flex:none;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
 .wrow .mark.y{background:var(--ok)} .wrow .mark.n{background:var(--bad)}
-.wrow .wtxt{font-size:14.5px;line-height:1.55}
+.wrow .wtxt{font-size:14.5px;line-height:1.55;flex:1 1 0;min-width:0}
 .wrow .wtxt b{font-weight:600}
 .teach{margin-top:14px;background:var(--accent-bg);border:1px solid #CFDDF0;border-radius:9px;padding:13px 15px}
 .teach h4{margin:0 0 7px;font-size:13px;color:var(--accent);font-weight:600}
@@ -387,7 +406,7 @@ body.swbar-on{padding-bottom:76px}
 .gask li{margin:3px 0}
 @media (max-width:600px){.gwords{grid-template-columns:1fr}.gwords dd{margin:0 0 6px 10px}}
 /* labels on a question card, typed question kinds */
-.lbl{font-size:11.5px;color:var(--text-dim);border:1px solid var(--line-soft);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.lbl{font-size:12px;color:var(--text-dim);border:1px solid var(--line-soft);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .lbl.kind{background:var(--surface)}
 .lbl.optional{color:var(--text);border-color:var(--text-dim);font-weight:600}   /* an optional topic, outside the active exam */
 .numin{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
@@ -460,6 +479,11 @@ input[type=text]{font:inherit;padding:8px 11px;border:1px solid var(--line);bord
 
 /* ---------- What's new (the change log the build embeds) ---------- */
 .news{border-left:4px solid var(--accent)}
+.news{display:flex;align-items:flex-start;gap:10px;padding-top:10px;padding-bottom:10px}
+.news .newsd{flex:1;min-width:0}
+.news .newsd summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.news .newsd[open]{padding-bottom:4px}
+.news #newsok{flex:none}
 .news ul{margin:7px 0 9px;padding-left:20px;font-size:14px}
 .news li{margin:3px 0}
 
@@ -554,7 +578,26 @@ body:has(#backbtn) #xback{bottom:64px}
   header h1{font-size:13.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
-:focus-visible{outline:3px solid #6FA0E8;outline-offset:2px}
+:focus-visible{outline:3px solid #1F4E99;outline-offset:2px}
+/* the concept box under an answer reads in the page's own font, like the explanations above it */
+.teach .prose{font-family:inherit}
+/* the light ring stays on the dark header and tab bar, where it measures 5:1 or more */
+header :focus-visible,nav :focus-visible,#swbar :focus-visible{outline-color:#6FA0E8}
+/* ---------- phones (design check 2026-12-16) ----------
+   Touch targets of 44 px; the explanation of an option starts beside its mark, its
+   figure on the line below; the concept box reads in the page's own font; and the
+   answer footer (Next question and the buttons beside it) stays on screen while the
+   explanations scroll under it. */
+@media (max-width:620px){
+  .chip{min-height:44px;padding:10px 14px}
+  .subrow button,.btn.small{min-height:44px;padding:10px 15px}
+  header .who button{min-height:44px;padding:8px 14px;font-size:13px}
+  .wrow .wfig{flex-basis:100%;margin:7px 0 0 32px}
+  #v-quiz .qcard>.qfoot{position:sticky;bottom:0;z-index:10;background:var(--paper);
+    box-shadow:0 -4px 12px rgba(22,32,46,.08);padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  body.swbar-on #v-quiz .qcard>.qfoot{bottom:76px}
+  body:has(#backbtn) #v-quiz .qcard>.qfoot,body:has(#xback) #v-quiz .qcard>.qfoot{position:static;box-shadow:none}
+}
 </style>
 </head>
 <body>
