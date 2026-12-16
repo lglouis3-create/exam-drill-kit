@@ -18,6 +18,11 @@
  *      structure; in Hide names mode no drawing label, heading, section label or
  *      intro names a structure; the count leaves out tiles hidden by a class too;
  *      "Back to the atlas" after a jump out of it.
+ *   6  Design check of 2026-12-16 on a phone: the strip keeps Topics, Quiz, Exam sim and
+ *      Guides and puts the other tabs under More, which opens, marks and names the view
+ *      shown and closes on Escape; filter chips, subtopic Start buttons and Switch are
+ *      44 px tall; an answer's explanation starts beside its mark; Next question stays
+ *      on screen with the explanations open; What's new is one line until opened.
  *
  * Widths: 360, 390, 430 portrait, 844x390 landscape, 768 and 1024 tablet, 1280.
  * Chromium (or DRILL_BROWSER) emulation, not a phone.
@@ -157,7 +162,9 @@ const NAMES = ['Zylonol', 'Quarbate', 'Fenmorine'];
       const start = {r: nav.classList.contains('more-r'), l: nav.classList.contains('more-l'), edgeR: over ? edge('r') : true};
       const last = [...nav.querySelectorAll('button[data-v]')].pop();
       show(last.dataset.v); await raf(); await new Promise(r => setTimeout(r, 450));
-      const nr = nav.getBoundingClientRect(), br = last.getBoundingClientRect();
+      // a tab in the More menu has no place in the strip: the More button, which names it, is what must be in view
+      const shown = last.closest('#navmenu') ? document.getElementById('navmore') : last;
+      const nr = nav.getBoundingClientRect(), br = shown.getBoundingClientRect();
       const inView = br.left >= nr.left - 1 && br.right <= nr.right + 1;
       nav.scrollLeft = nav.scrollWidth; nav.dispatchEvent(new Event('scroll')); await raf();
       const end = {r: nav.classList.contains('more-r'), l: nav.classList.contains('more-l'), edgeL: over ? edge('l') : true};
@@ -173,7 +180,7 @@ const NAMES = ['Zylonol', 'Quarbate', 'Fenmorine'];
     if(n.over){
       check(n.start.r && !n.start.l, `${w}x${h}: tabs run off the right edge and the bar shows a cue there`, JSON.stringify(n.start));
       check(!n.end.r && n.end.l, `${w}x${h}: at the end the cue moves to the left edge`, JSON.stringify(n.end));
-      check(n.inView, `${w}x${h}: the tab opened last is scrolled into view`);
+      check(n.inView, `${w}x${h}: the tab opened last (or More, when it sits in the More menu) is scrolled into view`);
       check(n.start.edgeR && n.end.edgeL, `${w}x${h}: each chevron covers the bar's edge, with no sliver of a tab outside it`, JSON.stringify([n.start, n.end]));
     }else{
       check(!n.start.r && !n.start.l, `${w}x${h}: every tab fits and no cue shows`, JSON.stringify(n.start));
@@ -426,6 +433,70 @@ const NAMES = ['Zylonol', 'Quarbate', 'Fenmorine'];
     const side = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     check(!side, `${w} px: no sideways scroll on the Atlas`);
     check(!errors.length, `${w} px: no page error on the Atlas`, errors.join(' | '));
+    await ctx.close();
+  }
+
+  console.log('\n=== 6. Design check: More menu, touch targets, the answer screen, What\'s new ===');
+  for(const [w, h] of [[390, 844], [360, 740]]){
+    const {ctx, page, errors} = await L.openFile(browser, {viewport: {width: w, height: h}});
+    const strip = await page.evaluate(() => {
+      const nav = document.getElementById('nav'), menu = document.getElementById('navmenu');
+      return {strip: [...nav.children].filter(c => c.matches('button[data-v]')).map(b => b.dataset.v),
+        menu: menu ? [...menu.querySelectorAll('button[data-v]')].map(b => b.dataset.v) : [], more: !!document.getElementById('navmore')};
+    });
+    check(strip.more && ['topics', 'quiz', 'exam', 'guide'].every(v => strip.strip.includes(v)) && strip.menu.includes('settings') && !strip.strip.includes('settings'),
+          `${w} px: the strip keeps Topics, Quiz, Exam sim and Guides; Settings is under More`, JSON.stringify(strip));
+    await L.tab(page, 'settings');
+    const m = await page.evaluate(() => { const more = document.getElementById('navmore');
+      return {view: VIEW, sel: more.getAttribute('aria-selected'), name: more.querySelector('.nm-cur').textContent,
+        open: document.getElementById('navmenu').classList.contains('open')}; });
+    check(m.view === 'settings' && m.sel === 'true' && m.name === 'Settings' && !m.open, `${w} px: a tab chosen under More opens, the menu closes, and More is marked and names it`, JSON.stringify(m));
+    await page.click('#navmore');
+    const opened = await page.evaluate(() => document.getElementById('navmenu').classList.contains('open') && document.activeElement && document.activeElement.closest('#navmenu') !== null);
+    await page.keyboard.press('Escape');
+    const closed = await page.evaluate(() => !document.getElementById('navmenu').classList.contains('open') && document.activeElement && document.activeElement.id === 'navmore');
+    check(opened && closed, `${w} px: More opens its menu with the focus inside, and Escape closes it back onto More`, JSON.stringify([opened, closed]));
+    // choosing a tab from the menu by keyboard leaves the focus on More, not lost on the page
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => { const b = document.querySelector('#navmenu button[data-v="settings"]'); if(b) b.focus(); });
+    await page.keyboard.press('Enter');
+    const kb = await page.evaluate(() => ({view: VIEW, focus: document.activeElement && document.activeElement.id, open: document.getElementById('navmenu').classList.contains('open')}));
+    check(kb.view === 'settings' && kb.focus === 'navmore' && !kb.open, `${w} px: a tab chosen from the menu with Enter leaves the focus on More`, JSON.stringify(kb));
+    await L.tab(page, 'topics');
+    const sizes = await page.evaluate(() => {
+      const hs = sel => [...document.querySelectorAll(sel)].filter(b => b.offsetParent).map(b => Math.round(b.getBoundingClientRect().height));
+      document.querySelectorAll('#v-topics details.topic').forEach(d => d.open = true);
+      return {chips: hs('#v-topics .chip'), starts: hs('#v-topics .subrow button'), who: hs('#btnWho')};
+    });
+    const small = Object.entries(sizes).flatMap(([k, v]) => v.filter(x => x < 44).map(x => `${k} ${x}`));
+    check(sizes.chips.length && sizes.starts.length && !small.length, `${w} px: filter chips, Start buttons and Switch are at least 44 px tall`, small.join(', ') || JSON.stringify(sizes));
+    const news = await page.evaluate(() => { store.set(NS + ':newsSeen', ''); show('topics'); const n = document.getElementById('news');
+      if(!n) return {none: true}; const d = n.querySelector('details'); return {closed: d && !d.open, h: Math.round(n.getBoundingClientRect().height)}; });
+    if(news.none) L.skip(`${w} px: What's new is one line`, 'the build carries no change log');
+    else check(news.closed && news.h <= 80, `${w} px: What's new is one line until it is opened`, JSON.stringify(news));
+    // an answered question: the explanation sits beside its mark, and Next question is on screen
+    const q = await page.evaluate(async () => {
+      const t = TOPICS[0]; startQuiz(t.id, t.subs[0].id);
+      // a one-answer option question (not a typed or select-all one, which answer() does not take)
+      const plain = () => Q.current && !Q.current.type && !isMulti(Q.current);
+      let tries = 0; while(Q.current && !plain() && tries++ < 40){ startQuiz(t.id, null); }
+      if(!plain()) return {none: true};
+      const wrong = Q.order.findIndex(oi => !Q.current.options[oi].correct); answer(wrong < 0 ? 0 : wrong);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const row = document.querySelector('#v-quiz .wrow'), mark = row.querySelector('.mark'), txt = row.querySelector('.wtxt');
+      const mr = mark.getBoundingClientRect(), tr = txt.getBoundingClientRect();
+      window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 50));
+      const nb = document.getElementById('btnNext').getBoundingClientRect();
+      return {beside: Math.abs(tr.top - mr.top) < 6 && tr.left > mr.right, next: nb.top >= 0 && nb.bottom <= innerHeight + 1, nb: Math.round(nb.top)};
+    });
+    if(q.none) L.skip(`${w} px: the answer screen`, 'no one-answer option question in the first topic');
+    else {
+      check(q.beside, `${w} px: an option's explanation starts beside its mark, not on the line below`, JSON.stringify(q));
+      check(q.next, `${w} px: with the explanations open, Next question is on screen at the top of the page`, JSON.stringify(q));
+    }
+    const side = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    check(!side, `${w} px: no sideways scroll`);
+    check(!errors.length, `${w} px: no page error`, errors.join(' | '));
     await ctx.close();
   }
 
