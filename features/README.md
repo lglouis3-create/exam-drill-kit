@@ -157,6 +157,7 @@ is off says so on its card and offers the next question.
 | `equation-drill` | v2 | Basic-Pharmacokinetics `ac2eb73` | an Equations tab: every equation with its symbols and conditions, typed or built from pieces; needs `formulas-in-text` |
 | `wrong-number-diagnosis` | v1 | Basic-Pharmacokinetics `ac2eb73` | what a wrong typed number says about the slip behind it, beside the miss chips; converts PK's saved `missKind` |
 | `structure-atlas` | v2 | DEENT `955e7ba` | the Atlas tab as DEENT built it on the core's Atlas: priority badges, deck page and exam, citations in Sources, Compare structures, Deeper understanding; Show reference-only and Hide key features, kept under `<ns>:atlas:ref` and `<ns>:atlas:shade` once pressed; folders by deck and exam; a structure inside a guide; "See it on the structure" after an answer. Course data from its own tools (below) |
+| `theme` | v1 | Basic-Pharmacokinetics `ac2eb73` | dark colours, and the student's choice of Match device, Light or Dark (header and Settings), kept per device under `<ns>:theme`, not in the progress |
 
 `port_from_pk.py` beside a module's `current/` (equation-drill, wrong-number-diagnosis) is the
 script that wrote the module's code from Basic-Pharmacokinetics' files; each of its
