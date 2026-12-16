@@ -2,6 +2,13 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-16 (feature module exam-groups v2: reading tabs in exam folders, then professor folders)
+- `features/exam-groups/current/` (new): the module, ported from DEENT's `src/examfold_ui.js` (DEENT `955e7ba`, read-only). Guides, Tell apart and Reference are drawn as one folder per exam (the exam being studied open) and, inside each exam, one folder per professor; a row of exam buttons shows one exam at a time. Which exam and professor each section belongs to comes from the course's own data: a data file declaring `EXAM_GROUPS` (section id to lecture id, or exam and professor) and course.js `lectures`, `exams`, `professors` and `activeExam`, in place of the maps DEENT typed into its file. Off unless a course names it in course.js `features`; a course that does not builds as before.
+- It stores, on the device only and under the course's namespace: `<ns>:readExam` (the exam picked with the buttons) and `<ns>:readExamOpen` (the folders the reader opened or closed). This is new browser data, so the pull request waits for Louis's yes before it is merged, and switching it on in a course is a separate decision.
+- `features/exam-groups/current/test.js` (checks on the course's own page, and on scratch copies with DEENT's sections, exams and professors), `ci/oncourse.js` (switches it on in the kit's check course) and `ci/deent_fixture.js` (writes the test's fixture line from a DEENT checkout).
+- `FEATURES.md` (exam-groups: a v2 line marked `current/`, the Enable line, Known issues and Test), the modules table in `features/README.md`, and `review/port-queue.md` item 37.
+- Louis asked for the feature for his Renal course on 2026-12-16 ("One folder per exam and when each opens it has the specific professors split up. I would use the DEENT REPO as a good reference."). No change to `core/`, `template/` or any other module; no course repository changed.
+
 ## 2026-12-10 (the first switch-on of a feature with approved storage)
 - `skill/SKILL.md` and `skill/installed/SKILL.md`: the first time a feature whose storage Louis approved is turned on in a course, the ask tells and shows him in plain, easy-to-read words what it will do for the site and how it helps him study, with a `/preview/` example (Louis, 2026-12-10).
 - `review/standing-autonomy-2026-12-10.md` §4: his words. `review/decisions-2026-12-10.md`: that condition, and the storage report (#66) added as a record.
