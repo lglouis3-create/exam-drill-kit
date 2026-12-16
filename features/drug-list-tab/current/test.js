@@ -176,7 +176,7 @@ async function bdkView(browser, file, width){
   await page.evaluate(() => { window.__writes = []; });
   const nav = await page.$(`#nav button[data-v="${BDK_OPT.tab}"]`);
   check(!!nav && (await nav.textContent()) === BDK_OPT.label, `the nav has the ${BDK_OPT.label} tab` + tag);
-  await nav.click();
+  await L.tab(page, BDK_OPT.tab);
   check(await page.evaluate(p => !document.querySelector(p).classList.contains('hide'), pane), 'the tab opens its pane' + tag);
   const wk14 = FIX.groups.find(g => g.label === BDK_OPT.defaultGroup);
   check(JSON.stringify(await shownIds(page)) === JSON.stringify(groupIds(wk14)), `opens on the default group's pages (${BDK_OPT.defaultGroup}: ${groupIds(wk14).join(', ')})` + tag, await shownIds(page));
@@ -340,7 +340,7 @@ async function bdkView(browser, file, width){
 
   // nothing stored
   await page.evaluate(() => show('topics'));
-  await page.click(`#nav button[data-v="${BDK_OPT.tab}"]`);
+  await L.tab(page, BDK_OPT.tab);
   const after = await snapshot(page);
   /* The core's own place record (views.js placeSave: sessionStorage <NS>:place, the open
      tab and the line at the top of the screen, so a reload comes back to it) is written
@@ -381,7 +381,7 @@ async function recallView(browser, file, width){
   const cerr = []; page.on('console', m => { if(m.type() === 'error') cerr.push(m.text()); });
   const before = await snapshot(page);
   await page.evaluate(() => { window.__writes = []; });
-  await page.click(`#nav button[data-v="${BDK_OPT.tab}"]`);
+  await L.tab(page, BDK_OPT.tab);
   const off = await page.evaluate(p => ({pressed: document.querySelector(p + ' [data-dl="recall"]').getAttribute('aria-pressed'),
     hid: document.querySelectorAll(p + ' td[data-hidden]').length, rows: document.querySelectorAll(p + ' tr.dlt-recall').length,
     note: !!document.querySelector(p + ' [data-recallnote]'), extra: document.querySelectorAll(p + ' [data-dl="revealall"], ' + p + ' [data-dl="showcls"]').length}), pane);
@@ -514,7 +514,7 @@ async function recallView(browser, file, width){
   // a reload: what was typed is gone
   await page.reload();
   await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3);
-  await page.click(`#nav button[data-v="${BDK_OPT.tab}"]`).catch(() => {});
+  await L.tab(page, BDK_OPT.tab).catch(() => {});
   await page.evaluate(t => show(t), BDK_OPT.tab);
   await page.click(`${pane} [data-dl="recall"]`);
   await page.click(`${pane} [data-listgroup="${FIX.groups.findIndex(g => g.label === 'Week 14')}"]`);
@@ -532,7 +532,7 @@ async function optionView(browser, file, o){
   const p = '#v-' + o.tab;
   const nav = await page.$(`#nav button[data-v="${o.tab}"]`);
   check(!!nav && (await nav.textContent()) === o.label && !(await page.$(`#nav button[data-v="${BDK_OPT.tab}"]`)), `options: the tab is "${o.label}" at #v-${o.tab}`);
-  await nav.click();
+  await L.tab(page, o.tab);
   const rc = await page.evaluate(p => [...document.querySelectorAll(p + ' tr[data-ref]')].slice(0, 30).map(tr => [...tr.children].map(td => td.dataset.hidden === '1' ? 'H' : 'V').join('')), p);
   check(await page.$eval(`${p} [data-dl="recall"]`, b => b.getAttribute('aria-pressed')) === 'true' && rc.length && rc.every(x => x === 'HV'),
         `options: recallDefault true opens in recall mode, and recallShow ['label'] keeps only the Listed as column visible`, rc.slice(0, 3));
@@ -617,7 +617,7 @@ const v2State = page => page.evaluate(() => ({ev: DB.drugs ? JSON.parse(JSON.str
   answers: DB.answers.length, qn: DB.qn || 0, log: LOG.length, profile: PROFILE,
   stored: (() => { try { const d = JSON.parse(localStorage.getItem(NS + ':data:' + PROFILE) || 'null'); return d && d.drugs ? d.drugs.ev : null; } catch(e){ return 'unreadable'; } })()}));
 const v2Open = async (page, field) => {
-  await page.click(`#nav button[data-v="${V2_OPT.tab}"]`);
+  await L.tab(page, V2_OPT.tab);
   await page.click(`${pane} [data-listgroup="-1"]`);
   if(await page.$eval(`${pane} [data-dl="recall"]`, b => b.getAttribute('aria-pressed')) !== 'true') await page.click(`${pane} [data-dl="recall"]`);
   // only a different field is chosen: choosing the same one again would start the openings again
@@ -695,7 +695,7 @@ async function v2View(browser, file, width){
   // bank answers are read, never written, by the tab; a rating never changes them
   const before = await v2State(page);
   await page.evaluate(() => { record(byId('s1-1'), 'correct', 0, 1000); });
-  await page.click(`#nav button[data-v="${V2_OPT.tab}"]`); await page.selectOption(`${pane} [data-dl="ask"]`, 'indication');
+  await L.tab(page, V2_OPT.tab); await page.selectOption(`${pane} [data-dl="ask"]`, 'indication');
   let s2 = await statusOf(page, R0);
   check(/^Common indications: last rated Forgot on .+ \(2 ratings\) · bank questions: Remembered \(1 answer\)$/.test(s2 || ''), 'a right answer to one of the two mapped bank questions shows Remembered (1 answer); the ratings line is unchanged' + tag, s2);
   await page.selectOption(`${pane} [data-dl="ask"]`, 'essential');
@@ -703,7 +703,7 @@ async function v2View(browser, file, width){
   check(/^Essential knowledge: not rated yet · bank question: Not practised$/.test(s3 || ''), 'an answer to s1-1 leaves a fact only s1-2 tests Not practised: each fact reads only its own questions' + tag, s3);
   await page.selectOption(`${pane} [data-dl="ask"]`, 'indication');
   await page.evaluate(() => { record(byId('s1-2'), 'wrong', 1, 1000); });
-  await page.click(`#nav button[data-v="${V2_OPT.tab}"]`); await page.selectOption(`${pane} [data-dl="ask"]`, 'indication');
+  await L.tab(page, V2_OPT.tab); await page.selectOption(`${pane} [data-dl="ask"]`, 'indication');
   s2 = await statusOf(page, R0);
   check(/^Common indications: last rated Forgot on .+ \(2 ratings\) · bank questions: Forgot \(2 answers\)$/.test(s2 || ''), 'the last answer wrong: Forgot (2 answers), the two mapped questions read together; the ratings line is unchanged' + tag, s2);
   let after = await v2State(page);
@@ -939,7 +939,7 @@ async function v2ImportMeasure(browser, file){
     const {browser} = await L.launch(NAME);
     try {
       const {ctx, page, errors} = await L.openFile(browser);
-      await page.click(`#nav button[data-v="${o.tab || DEFAULTS.tab}"]`);
+      await L.tab(page, o.tab || DEFAULTS.tab);
       if(o.groups && o.groups.length) await page.click(`#v-${o.tab || DEFAULTS.tab} [data-listgroup="-1"]`);
       const got = await page.$$eval(`#v-${o.tab || DEFAULTS.tab} [data-body] section[data-table]`, s => s.map(e => [e.dataset.table, e.querySelectorAll('tbody tr[data-ref]').length]));
       check(JSON.stringify(got) === JSON.stringify(X.T.map(t => [String(t.id), t.rows.length])), `the tab draws every one of the course's tables with every row (${got.length})`, got.slice(0, 3));
@@ -998,7 +998,7 @@ async function v2ImportMeasure(browser, file){
     if(s3.code !== 0) check(false, 'the scratch copy with a shown sub-field builds', s3.out.split('\n').pop());
     else {
       const {ctx, page} = await L.openPage(browser, s3.page, {viewport: {width: 820, height: 900}}, consoleTrap);
-      await page.click(`#nav button[data-v="${BDK_OPT.tab}"]`);
+      await L.tab(page, BDK_OPT.tab);
       const want = actTables.flatMap((t, ti) => t.rows.map((r, i) => [`${ti}:${i}`, r.activity]).filter(x => x[1]));
       const got = await page.evaluate(([tab, want]) => want.map(([ref, a]) => { const tr = document.querySelector(`#v-${tab} tr[data-ref="${ref}"]`);
         return !!tr && tr.textContent.includes(a); }), [BDK_OPT.tab, want]);
@@ -1024,7 +1024,7 @@ async function v2ImportMeasure(browser, file){
     }
     {
       const {ctx, page} = await L.openPage(browser, s.page, {viewport: {width: 820, height: 900}});
-      await page.click(`#nav button[data-v="${BDK_OPT.tab}"]`); await page.click(`${pane} [data-dl="recall"]`);
+      await L.tab(page, BDK_OPT.tab); await page.click(`${pane} [data-dl="recall"]`);
       check(!(await page.$(`${pane} [data-dl="ask"]`)), 'with recallFields empty (the default) recall mode has no Ask for and rates nothing (v1)');
       await ctx.close();
     }
