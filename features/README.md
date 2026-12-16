@@ -156,8 +156,17 @@ is off says so on its card and offers the next question.
 | `compare-tab` | v1 | BDK `05c36c3` | a Compare tab: 2 to 5 drugs side by side, each item marked shared or different, Only differences; a Compare button in drug-list-tab's detail row; nothing stored |
 | `equation-drill` | v2 | Basic-Pharmacokinetics `ac2eb73` | an Equations tab: every equation with its symbols and conditions, typed or built from pieces; needs `formulas-in-text` |
 | `wrong-number-diagnosis` | v1 | Basic-Pharmacokinetics `ac2eb73` | what a wrong typed number says about the slip behind it, beside the miss chips; converts PK's saved `missKind` |
+| `structure-atlas` | v2 | DEENT `955e7ba` | the Atlas tab as DEENT built it on the core's Atlas: priority badges, deck page and exam, citations in Sources, Compare structures, Deeper understanding; Show reference-only and Hide key features, kept under `<ns>:atlas:ref` and `<ns>:atlas:shade` once pressed; folders by deck and exam; a structure inside a guide; "See it on the structure" after an answer. Course data from its own tools (below) |
 
 `port_from_pk.py` beside a module's `current/` (equation-drill, wrong-number-diagnosis) is the
 script that wrote the module's code from Basic-Pharmacokinetics' files; each of its
 replacements must match exactly once, so run on other files it stops instead of writing a
 different module. It is not copied into a course.
+
+structure-atlas's `current/` also holds three course-side tools, copied into the course with the
+module and run there by hand (never by the build): `verify_pubchem.py` checks each structure's
+SMILES against PubChem and ChEMBL and writes the result into the course's `atlas_data.json`;
+`gen_atlas.py` writes `atlas.js` from it (RDKit drawings, and `FGQ`, the unlabelled, unshaded
+drawing a question shows before its answer); `gen_exfig.py` writes `exfig.js`, the "See it on
+the structure" figures. Each file's opening comment gives its data format; `FEATURES.md`
+structure-atlas gives the order to run them in.

@@ -1,0 +1,97 @@
+/* structure-atlas v2: DEENT src/atlas_ui.js's styles (955e7ba), without the board-heading
+   rules the core now has (.athead-*), with mol_ui.js's and exfig_ui.js's */
+.attile{min-width:0}
+.atname{overflow-wrap:anywhere}
+.atmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0}
+.atpri{display:inline-block;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:1px 6px;border:1px solid var(--line);color:var(--text-dim)}
+.atpri.p-core{border-color:var(--accent);color:var(--accent)}
+.atpri.p-verify{border-style:dashed}
+.atpg{font-size:11px;color:var(--text-dim)}
+.atunassigned{font-size:10.5px;color:var(--text-dim);border:1px dashed var(--line);border-radius:4px;padding:1px 6px}
+.atlbl{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);margin:0 0 -4px}
+.atalso ul{margin:0;padding-left:16px;font-size:12px;line-height:1.45;color:var(--text-dim)}
+.atalso li{margin:0 0 2px}
+.atdeep,.atsrcs{font-size:12px;line-height:1.45;color:var(--text-dim);border-top:1px solid var(--line);padding-top:5px;overflow-wrap:anywhere}
+.atdeep summary,.atsrcs summary{cursor:pointer;font-size:11.5px;color:var(--text);min-height:24px}
+.atdeep summary small{color:var(--text-dim);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+.atdeep p,.atsrcs p{margin:5px 0 0}
+.atsrcs dl{margin:5px 0 0}
+.atsrcs dt{font-weight:600;color:var(--text);margin-top:4px}
+.atsrcs dd{margin:0;overflow-wrap:anywhere}
+.atsrcs ul{margin:0;padding-left:16px}
+.atdeep a,.atsrcs a{color:var(--accent);overflow-wrap:anywhere}
+.atlegend{font-size:12px;color:var(--text-dim);margin:-8px 0 14px;line-height:1.5}
+.atlegend b{font-weight:600;color:var(--text)}
+.atempty{font-size:13.5px;color:var(--text);margin:8px 0 18px}
+.atempty[hidden]{display:none}
+#v-atlas .at-none{display:none!important}
+#v-atlas.ref-off .attile.is-ref{display:none}
+#v-atlas.shade-off .atfig svg [fill="var(--wash)"],#v-atlas.shade-off .atfig svg [stroke="var(--wash)"]{display:none}
+#v-atlas.namesoff .atpg,#v-atlas.namesoff .atlbl,#v-atlas.namesoff .atalso,#v-atlas.namesoff .atdeep,#v-atlas.namesoff .atsrcs,
+#v-atlas.namesoff .atcmpbtn,#v-atlas.namesoff .atcmp,#v-atlas.namesoff .atexcl{display:none}
+#v-atlas.namesoff .attile.shown .atpg{display:inline}
+#v-atlas.namesoff .attile.shown .atlbl,#v-atlas.namesoff .attile.shown .atalso,#v-atlas.namesoff .attile.shown .atdeep,
+#v-atlas.namesoff .attile.shown .atsrcs,#v-atlas.namesoff .attile.shown .atcmpbtn{display:block}
+#v-atlas.namesoff .attile.shown .atcmp:not([hidden]){display:block}
+.atcmpbtn{align-self:flex-start;min-height:44px}
+.attile.cmp-open{grid-column:1/-1}
+.attile:has(details[open]){grid-column:1/-1}
+.attile.cmp-open .atfig svg{max-height:220px;width:auto}
+.atcmp{border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--surface)}
+.atcmp[hidden]{display:none}
+.atcmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:520px){.atcmpgrid{grid-template-columns:1fr}}
+.atcmp figure{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.atcmp figure svg{max-width:100%;height:auto;color:var(--text)}
+.atcmp figcaption{font-size:11.5px;font-weight:600}
+.atcmp dl{margin:8px 0 0;font-size:12px;line-height:1.45}
+.atcmp dt{font-weight:600;margin-top:4px}
+.atcmp dd{margin:0;color:var(--text-dim)}
+.atexcl{font-size:12.5px;color:var(--text-dim);margin-top:18px}
+.atfold{margin:14px 0;border:1px solid var(--line,#D3DAE3);border-radius:var(--r,10px);background:var(--paper,#fff);min-width:0}
+.atfold>summary{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:10px 14px;cursor:pointer;list-style:none;font-weight:700;font-size:15.5px;line-height:1.35;color:var(--text)}
+.atfold>summary::-webkit-details-marker,.atbfold>summary::-webkit-details-marker{display:none}
+.atfold>summary::after,.atbfold>summary::after{content:'';flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--accent,#2F5FA8);border-bottom:2px solid var(--accent,#2F5FA8);transform:rotate(45deg);transition:transform .15s}
+.atfold[open]>summary::after,.atbfold[open]>summary::after{transform:rotate(-135deg)}
+.atfold>summary:focus-visible,.atbfold>summary:focus-visible{outline:3px solid var(--accent,#2F5FA8);outline-offset:2px;border-radius:6px}
+.atfold[open]>summary{border-bottom:1px solid var(--line,#D3DAE3)}
+.atft{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.atfn{font-weight:400;font-size:12.5px;color:var(--text-dim)}
+.atfbody{padding:6px 14px 10px;min-width:0}
+.atftools{display:flex;justify-content:flex-end;margin:0}
+.atftools .chip{min-height:44px}
+.atftools[hidden]{display:none}
+#v-atlas .atfold .atboard{margin:0;border-top:1px solid var(--line,#D3DAE3);scroll-margin-top:150px}
+#v-atlas .atfold .atftools:not([hidden])+.atboard{border-top:0}
+.atbfold>summary{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:8px 2px;cursor:pointer;list-style:none}
+#v-atlas .atbfold>summary h3{border:0;padding:0;margin:0;font-size:15px;line-height:1.35;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.atbn{flex:none;font-size:12px;font-weight:400;color:var(--text-dim);white-space:nowrap}
+.atbbody{padding:6px 0 16px;min-width:0}
+@media (prefers-reduced-motion: reduce){.atfold>summary::after,.atbfold>summary::after{transition:none}}
+/* a structure inside a reading tab (DEENT mol_ui.js) */
+.g2-mol{display:block;margin:2px auto 6px;max-width:260px;background:var(--paper);color:var(--text);border-radius:8px;padding:4px}
+.g2-mol svg{display:block;width:100%;height:auto;max-height:170px}
+/* "See it on the structure" (DEENT exfig_ui.js): the drawing follows the page's --text and --paper */
+:root{--xf-key:rgba(0,114,178,.26);--xf-key-line:#0072B2;--xf-acid:rgba(230,159,0,.34);--xf-acid-line:#9A6700;
+  --xf-diff:rgba(204,121,167,.34);--xf-diff-line:#A0507E}
+.xfwrap{margin:12px 0 4px}
+.fig.exfig{max-width:none;background:var(--paper);color:var(--text)}
+.fig.exfig .xfscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.fig.exfig .xfscroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig.exfig svg.xf{width:auto;max-width:none;height:auto;display:block;margin:0 auto;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.fig.exfig.big svg.xf{width:100%;max-width:none;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px)}
+.fig.exfig .xfctl{margin:4px 0 0}
+.xf .xt{font-size:12px;font-weight:700;fill:var(--text)}
+.xf .xl{font-size:11px;font-weight:600;fill:var(--text)}
+.xf .xl.xp{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+.xf .xb{fill:var(--paper);stroke-width:1.4}
+.xf .xb.key{stroke:var(--xf-key-line)}
+.xf .xb.acid{stroke:var(--xf-acid-line);stroke-dasharray:4 2}
+.xf .xb.diff{stroke:var(--xf-diff-line);stroke-dasharray:1.5 1.5;stroke-width:1.8}
+.xf .xc{fill:none;stroke:currentColor;stroke-width:1.1;stroke-dasharray:2.5 2}
+.xf .xld{stroke:var(--text-dim);stroke-width:1;fill:none}
+.xf .xr{font-size:15px;font-weight:700;font-style:italic;fill:var(--text-dim)}
+.xf .xn{font-size:9px;fill:var(--text-dim)}
+.xf .xv{font-size:11.5px;fill:var(--text)}
+.xf .xv.yes{font-weight:700}

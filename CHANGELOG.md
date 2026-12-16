@@ -2,6 +2,13 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-16 (structure-atlas v2: DEENT's Atlas as a module)
+- `features/structure-atlas/` (new): module v2, ported from DEENT `955e7ba` (`src/atlas_ui.js`, `src/mol_ui.js`, `src/exfig_ui.js`; port queue item 41). On the core's Atlas tab it adds DEENT's tile layout (priority badge, deck page and exam, citations moved to Sources, Also in the lecture, Compare structures, Deeper understanding), the study controls (Show reference-only, Hide key features), folders by deck and exam, a structure drawn inside a reading tab, and "See it on the structure" after an answer. Off unless a course names it in `features`.
+- It keeps two settings in the browser under the course's namespace, `<ns>:atlas:ref` and `<ns>:atlas:shade` (DEENT used the fixed prefix `phar4346-atlas:`), written only when the student presses the button. That is new browser storage, so the pull request waits for Louis's yes.
+- Course-side tools beside the module: `gen_atlas.py` (RDKit drawings, `atlas.js`), `gen_exfig.py` (`exfig.js`) and `verify_pubchem.py` (each SMILES against PubChem and ChEMBL), with the decks, defaults and course name moved from DEENT's code into the course's `atlas_data.json`. The build never runs them.
+- `features/structure-atlas/ci/oncourse.js`: the module's CI course, from the test's fixture (DEENT's data cut to 9 structures), without its two reference-only structures, which the core's `ux_test.js` Atlas count check does not expect (`FEATURES.md` structure-atlas, Known issues).
+- `FEATURES.md` structure-atlas (v1 recorded as the core's own Atlas; the v2 line, Enable, Known issues, Test), `features/README.md` (the module and its tools), `review/port-queue.md` item 41, `coordinator/improvements.json` `rdkit-atlas-generator` (awaiting-approval). No change to `core/`, `template/` or another module.
+
 ## 2026-12-10 (the first switch-on of a feature with approved storage)
 - `skill/SKILL.md` and `skill/installed/SKILL.md`: the first time a feature whose storage Louis approved is turned on in a course, the ask tells and shows him in plain, easy-to-read words what it will do for the site and how it helps him study, with a `/preview/` example (Louis, 2026-12-10).
 - `review/standing-autonomy-2026-12-10.md` §4: his words. `review/decisions-2026-12-10.md`: that condition, and the storage report (#66) added as a record.

@@ -31,16 +31,17 @@
    "studentBenefit": "drug-sized structures at one scale, checked against reference databases, so a wrong structure does not reach the student",
    "evidence": "evaluated 2026-11-06 by a separate reviewer agent from the DEENT and Medicinal-chemistry builds served locally in Chromium at 390 and 1280 px (github.io was not reachable from the session; dark mode not judged: the core has no dark theme); no learning-outcome evidence; DEENT src/verification: 69 exact, 2 exact-pubchem, 5 stereo-unspecified, 4 tautomer, 11 teaching-structure, 0 mismatches; three slide drawing errors caught",
    "technicalRisk": "medium: RDKit needed at build time; the check needs PubChem and EBI (cached); course strings hard-coded in gen_atlas.py",
-   "existsInKit": "none: the core renders atlas data but has no generator",
+   "existsInKit": "features/structure-atlas/ v2 (branch claude/structure-atlas-v2-2026-12-16): gen_atlas.py, gen_exfig.py and verify_pubchem.py as course-side tools beside the module, with the decks, defaults and course name in the course data",
    "candidateCourses": [
     "deent",
     "medicinal-chemistry"
    ],
-   "status": "evaluating",
+   "status": "awaiting-approval",
    "relatedQueueItems": [
-    "FEATURES.md structure-atlas v1"
+    "FEATURES.md structure-atlas v1",
+    "review/port-queue.md item 41"
    ],
-   "notes": "second step: a kit tool, with course strings moved to course.js",
+   "notes": "second step done 2026-12-16: a kit module with the tools beside it (course strings moved to atlas_data.json); the merge waits for Louis because the module keeps two settings in the browser (<ns>:atlas:ref, <ns>:atlas:shade)",
    "prs": [],
    "decision": null
   },
