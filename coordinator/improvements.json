@@ -31,7 +31,7 @@
    "studentBenefit": "drug-sized structures at one scale, checked against reference databases, so a wrong structure does not reach the student",
    "evidence": "evaluated 2026-11-06 by a separate reviewer agent from the DEENT and Medicinal-chemistry builds served locally in Chromium at 390 and 1280 px (github.io was not reachable from the session; dark mode not judged: the core has no dark theme); no learning-outcome evidence; DEENT src/verification: 69 exact, 2 exact-pubchem, 5 stereo-unspecified, 4 tautomer, 11 teaching-structure, 0 mismatches; three slide drawing errors caught",
    "technicalRisk": "medium: RDKit needed at build time; the check needs PubChem and EBI (cached); course strings hard-coded in gen_atlas.py",
-   "existsInKit": "features/structure-atlas/ v2 (branch claude/structure-atlas-v2-2026-12-16): gen_atlas.py, gen_exfig.py and verify_pubchem.py as course-side tools beside the module, with the decks, defaults and course name in the course data",
+   "existsInKit": "in a pull request, not merged: features/structure-atlas/ v2 (kit pull request #118, a draft, branch claude/structure-atlas-v2-2026-12-16): gen_atlas.py, gen_exfig.py and verify_pubchem.py as course-side tools beside the module, with the decks, defaults and course name in the course data",
    "candidateCourses": [
     "deent",
     "medicinal-chemistry"

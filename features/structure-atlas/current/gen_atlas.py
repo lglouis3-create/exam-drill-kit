@@ -44,11 +44,17 @@ ITEM:
                     every url an https: address
      "lecture"?     {"smiles", "diff", "slide"?, "primary"?}: a lecture slide draws it otherwise;
                     with "discrepancy": {"lecture_shows", "verified_has", "where", "emphasized",
-                    "changes_concept", "verified_diff"} the tile offers Compare structures
+                    "changes_concept", "verified_diff"} the tile offers Compare structures.
+                    lecture.smiles must be another structure than "smiles" (their canonical
+                    isomeric SMILES differ), or the script stops: a comparison of a structure
+                    with itself is not a slide that draws it otherwise
      "teaching"?    true: a teaching structure, not a drug record (verify_pubchem.py)
-     "no_tile_cid"? a reason not to print the PubChem CID (verify_pubchem.py)
+     "no_tile_cid"? on a teaching structure only ("teaching": true): a reason not to print
+                    the PubChem CID of the record that holds it (verify_pubchem.py); a drug
+                    always shows its CID, and the build step refuses a drug without one
      and the fields verify_pubchem.py --merge writes: pubchem_checked, pubchem_cid,
-     chembl_id, chembl_rejected, verification, verification_note, verification_date}
+     chembl_id, chembl_rejected, chembl_checked, verification, verification_note,
+     verification_date}
 
 Drawings: RDKit SVG at one bond length, bonds in the page's text colour
 (currentColor), heteroatoms in the page's --at-* colours, the shaded part in
@@ -165,6 +171,14 @@ def _short_style(m):
 PRIORITIES = ('core', 'reference', 'verify')
 
 
+def canonical(smiles):
+    """RDKit's canonical isomeric SMILES: one string per structure, however the SMILES is written"""
+    m = Chem.MolFromSmiles(smiles)
+    if m is None:
+        raise ValueError('bad SMILES: ' + smiles)
+    return Chem.MolToSmiles(m)
+
+
 def arg(name, default):
     if name not in sys.argv:
         return default
@@ -243,6 +257,12 @@ def build(data, png_dir=None):
                     need(lec, 'smiles', k + ' lecture')
                     need(lec, 'diff', k + ' lecture')
                     need(it['discrepancy'], 'verified_diff', k + ' discrepancy')
+                    # the two drawings of a comparison are two structures, however each SMILES is written
+                    lcan, vcan = canonical(lec['smiles']), canonical(it['smiles'])
+                    if lcan == vcan:
+                        raise ValueError('%s: its lecture drawing (lecture.smiles) is the same structure as its verified '
+                                         'one (smiles), canonical SMILES %s; a comparison needs a slide that draws it otherwise'
+                                         % (k, lcan))
                 if lec and lec.get('primary', True):
                     # the lecture's only drawing differs from the drug: it is the
                     # primary picture, with the verified structure beside it
@@ -258,7 +278,10 @@ def build(data, png_dir=None):
                     vsvg, _ = draw(it['smiles'], it['discrepancy']['verified_diff'], it['name'] + ' (verified drug structure)')
                     cmp[k] = {'lecture': lsvg, 'verified': vsvg, 'slide': lec.get('slide', it['slide']),
                               'lecture_cid': lec.get('pubchem_cid'), 'lecture_title': lec.get('pubchem_title'),
-                              'primary': 'lecture' if lec.get('primary', True) else 'verified'}
+                              'primary': 'lecture' if lec.get('primary', True) else 'verified',
+                              # canonical isomeric SMILES (RDKit) of each drawing: the build step
+                              # refuses a comparison whose two are equal
+                              'lecture_smiles': lcan, 'verified_smiles': vcan}
                 if fg[k] is None:
                     fg[k], mol = draw(it['smiles'], it.get('mark'), it['name'])
                 if png_dir:
@@ -272,6 +295,10 @@ def build(data, png_dir=None):
                         'psrc': it.get('priority_source', ''), 'vnote': it.get('verification_note', ''),
                         'note': it.get('note', ''),
                         'assigned': it.get('assigned', True)}
+                if isinstance(it.get('chembl_checked'), bool):
+                    # whether verify_pubchem.py read the item's ChEMBL record (DEENT's own data,
+                    # written before the field existed, has none)
+                    meta['chemblChecked'] = it['chembl_checked']
                 if it.get('deeper'):
                     dp = it['deeper']
                     if not isinstance(dp, dict) or not dp.get('text') or not isinstance(dp.get('sources'), list) or not dp['sources'] or \

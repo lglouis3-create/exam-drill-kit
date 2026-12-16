@@ -11,8 +11,11 @@ or changed; the page build never runs it.
 Needs RDKit and network access to pubchem.ncbi.nlm.nih.gov and www.ebi.ac.uk.
 VERIFY_CACHE=<dir> keeps the responses there (not committed) so a rerun asks nothing again.
 Ported from DEENT src/verify_pubchem.py (955e7ba); what changed: the paths are
-arguments, and the course's teaching structures and the tiles that show no CID are
-marked in the data ("teaching": true; "no_tile_cid": "<why>") instead of in the code.
+arguments, and the course's teaching structures and the teaching tiles that show no CID
+are marked in the data ("teaching": true; "no_tile_cid": "<why>") instead of in the code.
+"no_tile_cid" is for a teaching structure only (DEENT's one: titanium dioxide, whose exact
+PubChem record carries a misleading title): a drug always shows its CID, and the module's
+build step refuses a drug without one.
 
 Sources, queried live (network: pubchem.ncbi.nlm.nih.gov and www.ebi.ac.uk):
   PubChem PUG-REST  https://pubchem.ncbi.nlm.nih.gov/rest/pug/
@@ -25,7 +28,11 @@ InChIKey of the Atlas SMILES; the same connectivity (first InChIKey block);
 the item's name. ChEMBL is read by the ChEMBL id the item already carries
 ("chembl_id", found in ChEMBL by the drug's name or InChIKey when the item is
 written), with its parent record when it is a salt; an item without one is checked
-against PubChem alone (exact-pubchem at best). An item marked "teaching": true (a
+against PubChem alone (exact-pubchem at best; stereo-unspecified and tautomer can also
+come from PubChem alone). Whether the item's own ChEMBL record was read and compared is
+written as "chembl_checked" (true or false) on --merge, so the build step asks for a
+ChEMBL id only where ChEMBL was cross-checked (and always for exact, which means the
+Atlas, PubChem and ChEMBL keys agree). An item marked "teaching": true (a
 skeleton, a fragment, a radical: not a drug record) is checked and reported, never
 forced onto a record ("teaching-structure").
 
@@ -120,6 +127,7 @@ def failed(it, e, today):
     url = getattr(e, 'filename', None) or ''
     return {'key': it['key'], 'name': it['name'], 'slide': it['slide'], 'priority': it.get('priority'),
             'atlas': {'smiles': it['smiles']}, 'pubchem': None, 'chembl': None, 'pubchem_checked': False,
+            'chembl_checked': False,
             'how_found': None, 'date': today, 'status': 'not-checked',
             'detail': 'Not checked: %s answered HTTP %s (bad request) to %s.' % (
                 'ChEMBL' if 'ebi.ac.uk' in url else 'PubChem', e.code, url)}
@@ -267,6 +275,10 @@ def verify(it):
                            'inchikey': cs.get('standard_inchi_key'), 'smiles': cs.get('canonical_smiles'),
                            'parent': parent}
     r['status'], r['detail'] = classify(it, r)
+    # ChEMBL was cross-checked when the record of the id the item carries was read and not
+    # rejected as another stereoisomer (a rejected id is reread, but it is not the item's record)
+    r['chembl_checked'] = bool(r['chembl'] and it.get('chembl_id') and r['chembl']['id'] == it['chembl_id']
+                               and not r.get('chembl_wrong_record'))
     if r['status'] not in ('teaching-structure', 'tautomer') and r['pubchem'] and same_drawing(it['smiles'], r['pubchem']['smiles']) is False:
         r['detail'] += (' The Atlas draws another tautomer than PubChem (as the slide does); InChI treats the two '
                         'as one molecule, so the keys agree.')
@@ -386,6 +398,7 @@ def main():
             if r.get('chembl_wrong_record'):
                 it.pop('chembl_id', None)
                 it['chembl_rejected'] = r['chembl_wrong_record']
+            it['chembl_checked'] = r['chembl_checked']
             it['verification_date'] = today
             if it.get('lecture') and r.get('lecture_drawing'):
                 it['lecture']['pubchem_cid'] = r['lecture_drawing']['pubchem_cid']
