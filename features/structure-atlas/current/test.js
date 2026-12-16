@@ -255,7 +255,7 @@ async function atlasChecks(browser, file, w, h){
     const v = document.getElementById('v-atlas');
     return [...v.querySelectorAll('details.atfold')].map(d => ({deck: d.dataset.deck, exam: d.dataset.exam, open: d.open, name: d.querySelector('.atfname').textContent,
       boards: [...d.querySelectorAll('section.atboard')].filter(s => s.id.startsWith('at-' + PRE)).map(s => ({id: s.id, open: s.querySelector(':scope > details.atbfold').open})),
-      sumH: d.querySelector('summary').getBoundingClientRect().height}));
+      shown: getComputedStyle(d).display !== 'none', sumH: d.querySelector('summary').getBoundingClientRect().height}));
   }, PRE);
   const mine = fo.filter(f => f.deck.startsWith(PRE));
   const active = await page.evaluate(() => { const e = COURSE.exams.find(x => x.id === COURSE.activeExam) || {}; return [String(COURSE.activeExam || ''), String(e.name || '')].map(x => x.replace(/\s+/g, '').toLowerCase()); });
@@ -264,7 +264,9 @@ async function atlasChecks(browser, file, w, h){
         'one folder per deck and exam, named "<exam> · <deck>"' + tag, mine.map(f => [f.deck, f.exam, f.name]));
   check(mine.every(f => f.open === active.includes(f.exam.replace(/\s+/g, '').toLowerCase())) && mine.every(f => f.boards.every(b => !b.open)) && mine.reduce((n, f) => n + f.boards.length, 0) === FIX.atlasData.boards.length,
         'only the active exam\'s folder is open, and every board in it is closed' + tag, mine);
-  check(fo.every(f => f.sumH >= 44), 'every folder heading is at least 44 px tall' + tag, fo.map(f => f.sumH));
+  // a folder whose every tile is hidden (here sat-OOO: urea, reference-only, hidden by default) is not drawn, so it has no height to measure
+  const shownF = fo.filter(f => f.shown);
+  check(shownF.length > 0 && shownF.every(f => f.sumH >= 44), `every folder heading on screen (${shownF.length} of ${fo.length}) is at least 44 px tall` + tag, fo.map(f => [f.deck, f.shown, f.sumH]));
   const srch = await page.evaluate(PRE => {
     const v = document.getElementById('v-atlas'), q = v.querySelector('#atq');
     const snap = () => [...v.querySelectorAll('details.atfold')].filter(d => d.dataset.deck.startsWith(PRE)).map(d => [d.dataset.deck, d.open, d.classList.contains('at-none'),

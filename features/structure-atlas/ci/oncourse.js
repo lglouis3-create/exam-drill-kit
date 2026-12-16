@@ -16,7 +16,13 @@
  *                       subtopic `a`) and the fixture's two questions, in the kit's
  *                       question-file format (one question per line opening `{id:'...'`,
  *                       the course's first professor as a literal), each with the
- *                       course's `read` skill (else its first) and tier 'new'
+ *                       course's `read` skill (else its first) and tier 'new', put at the
+ *                       head of QUESTIONS (unshift), so the bank's order runs through
+ *                       them first: optional_test.js marks the course's smallest topic
+ *                       optional (this one, 2 questions), answers the whole bank wrong in
+ *                       bank order, then opens that topic and expects the adaptive runner
+ *                       to serve one of its questions, which the scheduler does only once
+ *                       4 other questions (GAP) came after a miss
  * and one line appended to course.js: atlas true, the two files in COURSE.files, the deck
  * the questions cite (f26-DEENT-DPAW-mc.pdf) in COURSE.lectures under exam 1 with the
  * first lecture id from L91 up that the course does not use, and the module on at the
@@ -112,7 +118,7 @@ const qText = `/* structure-atlas ci: two questions of DEENT (src/q4_L03b.js S3-
    test's fixture, ids prefixed ${PRE}; topic, professor and skill as features/structure-atlas/ci/oncourse.js names them */
 TOPICS.push({id:'sac', name:'Structure atlas (module check)', prof:${lit(prof)}, cite:${JSON.stringify(DECK)},
   subs:[{id:'a', name:'Structures', cite:${JSON.stringify(DECK + ', slides 7, 43-44')}}]});
-QUESTIONS.push(
+QUESTIONS.unshift(
 ${qs.join('\n')}
 );
 `;
