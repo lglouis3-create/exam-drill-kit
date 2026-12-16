@@ -42,7 +42,9 @@
     "review/port-queue.md item 41"
    ],
    "notes": "second step done 2026-12-16: a kit module with the tools beside it (course strings moved to atlas_data.json); the merge waits for Louis because the module keeps two settings in the browser (<ns>:atlas:ref, <ns>:atlas:shade)",
-   "prs": [],
+   "prs": [
+    118
+   ],
    "decision": null
   },
   {
