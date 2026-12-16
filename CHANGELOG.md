@@ -2,6 +2,9 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-16 (Atlas "e.g." label readable in dark mode)
+- `core/shell.html`: the Atlas example label (`.ateg .ateglbl`, the words "e.g.") no longer fades to 70 % opacity; it is set upright instead, so it still stands apart from the italic example after it. Faded, it read at 4.24 : 1 in dark mode on Medicinal Chemistry, below the 4.5 : 1 that the theme test requires, and the theme job on that course failed on main from 2026-12-16 (run 49848475033). Light mode reads better too. The template course has no Atlas examples, so its jobs never showed it.
+
 ## 2026-12-16 (theme: ready to switch on; design check fix 7)
 - Louis chose to turn on dark mode on 2026-12-16 ("Turn on dark mode", in the design-check thread), after the choice told him that a picked Dark can flash light for a moment on reload (known limit T1, which still needs the core change B5 of #30). The module comes out of draft with T1 as a documented known limit.
 - `features/theme/current/theme.css`: dark values for main's design-check changes: the keyboard focus outline (#86AEEC, 6.5 to 8.4 : 1 on the dark backgrounds; the core's #1F4E99 is about 2 : 1 there), the chosen-not-graded exam letter (`.opt.exsel .k`, white on the dark accent was 2.26 : 1, now 8.38 : 1), the top edge of the sticky Next bar, and a 44 px, 16 px header picker on phones.
