@@ -156,6 +156,7 @@ is off says so on its card and offers the next question.
 | `compare-tab` | v1 | BDK `05c36c3` | a Compare tab: 2 to 5 drugs side by side, each item marked shared or different, Only differences; a Compare button in drug-list-tab's detail row; nothing stored |
 | `equation-drill` | v2 | Basic-Pharmacokinetics `ac2eb73` | an Equations tab: every equation with its symbols and conditions, typed or built from pieces; needs `formulas-in-text` |
 | `wrong-number-diagnosis` | v1 | Basic-Pharmacokinetics `ac2eb73` | what a wrong typed number says about the slip behind it, beside the miss chips; converts PK's saved `missKind` |
+| `structure-atlas` | v2 | DEENT `955e7ba` | the Atlas tab as DEENT built it on the core's Atlas: priority badges, deck page and exam, citations in Sources, Compare structures, Deeper understanding; Show reference-only and Hide key features, kept under `<ns>:atlas:ref` and `<ns>:atlas:shade` once pressed; folders by deck and exam; a structure inside a guide; "See it on the structure" after an answer. Course data from its own tools (below) |
 | `exam-groups` | v2 | DEENT `955e7ba` (`examfold_ui.js`) | Guides, Tell apart and Reference as one folder per exam, then one folder per professor holding each section as a closed row under its heading, two folders to a row when the exam's folder is at least 900 px wide, with an exam switch; each section's exam and professor from the course's `EXAM_GROUPS`, `lectures` and `professors`; stores the exam picked (with the active exam it was picked under) and the folders the reader opened or closed (`<ns>:readExam`, `<ns>:readExamOpen`) on the device; DEENT's Diagrams and Topics folders not ported |
 | `theme` | v1 | Basic-Pharmacokinetics `ac2eb73` | dark colours, and the student's choice of Match device, Light or Dark (header and Settings), kept per device under `<ns>:theme`, not in the progress |
 
@@ -166,3 +167,11 @@ checkout (read-only); like `ci/bdk_facts.js` beside compare-tab's, it is not cop
 script that wrote the module's code from Basic-Pharmacokinetics' files; each of its
 replacements must match exactly once, so run on other files it stops instead of writing a
 different module. It is not copied into a course.
+
+structure-atlas's `current/` also holds three course-side tools, copied into the course with the
+module and run there by hand (never by the build): `verify_pubchem.py` checks each structure's
+SMILES against PubChem and ChEMBL and writes the result into the course's `atlas_data.json`;
+`gen_atlas.py` writes `atlas.js` from it (RDKit drawings, and `FGQ`, the unlabelled, unshaded
+drawing a question shows before its answer); `gen_exfig.py` writes `exfig.js`, the "See it on
+the structure" figures. Each file's opening comment gives its data format; `FEATURES.md`
+structure-atlas gives the order to run them in.
