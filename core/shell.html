@@ -599,28 +599,42 @@ header :focus-visible,nav :focus-visible,#swbar :focus-visible{outline-color:#6F
   body:has(#backbtn) #v-quiz .qcard>.qfoot,body:has(#xback) #v-quiz .qcard>.qfoot{position:static;box-shadow:none}
 }
 /* ---------- design polish (2026-12-18, Louis's yes): what the Impeccable and emil-design-eng skills
-   recommend for a study tool; each rule says which ---------- */
-/* 1. Phone header on one row: the title shortens beside the theme picker and Switch (DEENT's fix) */
-@media (max-width:640px){
+   recommend for a study tool ---------- */
+/* 1. Phone header on one row: the title shortens beside the profile, theme picker and Switch,
+   and a long profile name shortens too, so Switch stays on screen (DEENT's fix, at the 620 px of the
+   core's other phone rules) */
+@media (max-width:620px){
   header{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
   header h1{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  header .who{flex:0 0 auto;margin-left:0}
+  header .who{flex:0 1 auto;min-width:0;margin-left:0}
+  header #whoName{min-width:0;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
-/* 2. Drawn arrows instead of text characters (craft floor: no Unicode glyphs as icons) */
-.topic>summary::before,.hs-card>summary::before,.refnav-wrap summary::before{
-  content:"";flex:none;display:inline-block;width:12px;height:12px;align-self:center;background:currentColor;
+/* 2. Drawn arrows instead of text characters (Impeccable craft floor: no Unicode glyphs as icons).
+   The More tab's arrow span is empty (views.js) and drawn here, so no text sits on the drawn shape. */
+.topic>summary::before,.hs-card>summary::before,.refnav-wrap summary::before,#navmore .nm-car{
+  content:"";flex:none;display:inline-block;width:12px;height:12px;vertical-align:middle;background:currentColor;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.topic>summary::before,.hs-card>summary::before{align-self:center}
+.refnav-wrap summary::before{margin-right:8px}
 .hs-card[open]>summary::before,.refnav-wrap[open] summary::before{content:"";transform:rotate(90deg)}
-#navmore .nm-car{font-size:0;display:inline-block;width:10px;height:10px;background:currentColor;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(90deg)}
-/* 3. Boxes with a coloured stripe down one side become fully outlined, tinted boxes (craft floor) */
-.news,.hs-card{border-left:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));
-  border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--accent-bg)}
-.sata{border-left:0;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:6px;background:var(--accent-bg)}
-.cite{border-left:0;border:1px solid var(--line);border-radius:7px}
-.missq{border-left:1px solid color-mix(in srgb,var(--bad) 35%,var(--line));border-color:color-mix(in srgb,var(--bad) 35%,var(--line));border-radius:var(--r)}
+#navmore .nm-car{width:10px;height:10px;transform:rotate(90deg)}
+@media (forced-colors:active){
+  .topic>summary::before,.hs-card>summary::before,.refnav-wrap summary::before,#navmore .nm-car{background:CanvasText;forced-color-adjust:none}
+}
+/* 3. Boxes with a coloured stripe down one side become fully outlined, tinted boxes (Impeccable craft
+   floor). Plain borders first; the tinted border colours only where the browser has color-mix()
+   (Safari 16.2+), so an older iPhone keeps a normal outline. */
+.news,.hs-card{border:1px solid var(--line);background:var(--accent-bg)}
+p.sata{border:1px solid var(--line);border-radius:6px;background:var(--accent-bg)}
+.cite{border:1px solid var(--line);border-radius:7px}
+.missq{border:1px solid var(--line);border-radius:var(--r)}
 .atnote{border-left:0;padding:8px 12px;background:var(--accent-bg);border-radius:8px}
+@supports (color:color-mix(in srgb,red 50%,blue)){
+  .news,.hs-card{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+  p.sata{border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+  .missq{border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+}
 /* 4. A small press response on buttons (emil-design-eng: scale .97, quick ease-out, off for reduced motion) */
 @media (prefers-reduced-motion:no-preference){
   button,.btn,.chip,.startbtn,.opt{transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,border-color 160ms ease,color 160ms ease}

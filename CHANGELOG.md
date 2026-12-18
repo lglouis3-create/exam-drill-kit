@@ -4,9 +4,9 @@ Dated kit changes, newest first.
 
 ## 2026-12-18 (design polish from the Impeccable and emil-design-eng skills)
 - Louis said yes on 2026-12-18 ("Yes add it") after a Medicinal Chemistry preview of four changes the two design skills recommend. `core/shell.html`, one new block at the end of the styles:
-  - Phone header on one row (under 640 px the course title shortens beside the theme picker and Switch), as DEENT did on 2026-12-16.
-  - Drawn arrows (one SVG chevron as a CSS mask) in place of the ▸ and ▾ text characters on topic rows, the Home Screen card, the reference list and the More tab.
-  - Boxes that had a coloured stripe down one side (What's new, the Home Screen card, select-all notes, citations, missed questions, Atlas notes) become fully outlined boxes with a light tint.
+  - Phone header on one row (under 620 px the course title and a long profile name shorten beside the theme picker and Switch), as DEENT did on 2026-12-16.
+  - Drawn arrows (one SVG chevron as a CSS mask) in place of the ▸ and ▾ text characters on topic rows, the Home Screen card, the reference list and the More tab. The More tab's arrow span is now empty in `core/views.js` and drawn in CSS, so the theme test no longer reads a text character against the drawn shape; in forced-colours mode the arrows use the system text colour.
+  - Boxes that had a coloured stripe down one side (What's new, the Home Screen card, select-all notes, citations, missed questions, Atlas notes) become fully outlined boxes with a light tint. The tinted border colours use `color-mix()` only inside `@supports`, so browsers older than Safari 16.2 keep a plain outline.
   - Buttons, chips and answer options shrink to 97 % while pressed (160 ms ease-out), only when the reader's device does not ask for reduced motion.
 - No question, saved progress or setting changes.
 

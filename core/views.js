@@ -304,7 +304,7 @@ function navArrange(){
       more = document.createElement('button'); more.type = 'button'; more.id = 'navmore';
       more.setAttribute('aria-expanded', 'false');
       more.setAttribute('aria-controls', 'navmenu'); more.setAttribute('aria-selected', 'false');
-      more.innerHTML = '<span class="nm-n">More</span><span class="nm-cur" hidden></span><span class="nm-car" aria-hidden="true">\u25BE</span>';
+      more.innerHTML = '<span class="nm-n">More</span><span class="nm-cur" hidden></span><span class="nm-car" aria-hidden="true"></span>';
       menu = document.createElement('div'); menu.id = 'navmenu'; menu.setAttribute('aria-label', 'More tabs');
       n.appendChild(more); n.appendChild(menu);
       more.onclick = e => { e.stopPropagation(); menu.classList.contains('open') ? navMenuClose(true) : navMenuOpen(); };
