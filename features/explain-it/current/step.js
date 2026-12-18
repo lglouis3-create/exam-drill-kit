@@ -6,9 +6,10 @@
    question; ans: the model answer, which explains the why; pts: the parts of the
    answer to tick, each [text, where]; note: optional, a conflict between sources to
    show beside the answer. Each section once. All text is plain text: the module escapes
-   it, so markup or an entity such as &mdash; would show as written, and is refused. */
-const errs = [], ID = /^[A-Za-z0-9_-]+$/, MARK = /<|&[#A-Za-z0-9]+;/, str = v => typeof v === 'string' && v.trim().length > 0;
-const plain = (v, at) => { if(typeof v === 'string' && MARK.test(v)) errs.push(`${at}: plain text only (no markup or entities): "${v.slice(0, 40)}"`); };
+   it, so a tag or an entity such as &mdash; would show as written, and is refused
+   (a bare < as in "CrCl < 30" is fine). */
+const errs = [], ID = /^[A-Za-z0-9_-]+$/, MARK = /<[A-Za-z!\/?]|&[#A-Za-z0-9]+;/, str = v => typeof v === 'string' && v.trim().length > 0;
+const plain = (v, at) => { if(typeof v === 'string' && MARK.test(v)) errs.push(`${at}: plain text only (no tags or entities such as &mdash;): "${v.slice(0, 40)}"`); };
 if(typeof EXPLAIN_IT === 'undefined') throw new Error('explain-it needs EXPLAIN_IT, in a data file listed in course.js `files`');
 if(!Array.isArray(EXPLAIN_IT) || !EXPLAIN_IT.length) throw new Error('explain-it: EXPLAIN_IT must be a list with at least one section');
 const seen = new Set(); let cards = 0;

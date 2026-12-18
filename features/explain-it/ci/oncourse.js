@@ -23,13 +23,13 @@ if(!fs.existsSync(path.join(src, 'features', NAME, 'module.json'))) fail('the mo
 const text = fs.readFileSync(course, 'utf8');
 if(text.includes(TAG)) fail(`course.js already switches ${NAME} on (this script runs once per course)`);
 if(fs.existsSync(path.join(src, FILE))) fail(`${FILE} already exists in ${src}`);
-if(/\bEXPLAIN_IT\b/.test(fs.readdirSync(src).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n'))) fail('the course already declares EXPLAIN_IT');
+if(/\b(const|let|var)\s+EXPLAIN_IT\b/.test(fs.readdirSync(src).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n'))) fail('the course already declares EXPLAIN_IT');
 const line = fs.readFileSync(path.join(kit, 'features', NAME, 'current', 'test.js'), 'utf8').split('\n').find(l => l.startsWith('const FIX = '));
 if(!line) fail('current/test.js has no `const FIX = ` line');
 const FIX = vm.runInNewContext(line + '\n;FIX', {});
 let guide;
 try { guide = fs.readFileSync(path.join(src, 'guide.js'), 'utf8'); } catch(e){ fail('the course has no guide.js: ' + e.message); }
-const m = /<section\b[^>]*\bid="([A-Za-z0-9_-]+)"/.exec(guide);
+const m = /<section\b[^>]*\sid="([A-Za-z0-9_-]+)"/.exec(guide);
 if(!m) fail('the course\'s guide.js has no <section id="..."> to put the step in');
 const entry = Object.assign({}, FIX, {section: m[1]});
 try { fs.writeFileSync(path.join(src, FILE), `/* Medicinal-chemistry's CYP3A4 entry (explain-it test fixture), pointed at ${m[1]}, written by explain-it ci/oncourse.js */\nconst EXPLAIN_IT = [${JSON.stringify(entry)}];\n`); }

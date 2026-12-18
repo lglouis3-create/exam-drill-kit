@@ -20,7 +20,8 @@
    that only lists facts "feels like it's just giving a fact").
    Nothing is stored: the state of a card is in the page (data-mode,
    data-rating, the boxes) and goes when the Guides tab is drawn again. A copy
-   the browser refuses selects the text and says to press and hold it.
+   the browser refuses, or that gets no answer within 1.5 s, selects the text and
+   says to press and hold it.
    ========================================================================== */
 const XI = EXPLAIN_IT;
 const XI_BY = Object.fromEntries(XI.map(e => [e.section, e]));
@@ -66,7 +67,7 @@ function xiBlock(e){
 <details><summary>See what the button copies</summary><pre class="xi-text" data-xi-text="voice"></pre></details></div>` : '';
   const claude = chrome || voice ? `<h5 class="xi-sec">Talk it through with Claude</h5>${chrome}${voice}` : '';
   return `<div class="xi" data-xi-block="${xe(e.section)}">
-<h4 class="xi-h3">Explain it: ${xe(e.title)}</h4>
+<h4 class="xi-title">Explain it: ${xe(e.title)}</h4>
 <p class="xi-sub">Answer each question out loud or in your head, then tap Reveal. Don't know it yet? Tap Learn it first.</p>
 ${part(ex, 'Explain it cards', 'One question at a time.')}${part(co, 'Connect two ideas', 'Two facts from this section. Say how they link.')}
 <p class="xi-tally" aria-live="polite"></p>
@@ -136,7 +137,7 @@ function xiCopy(btn, text, pre){
   };
   let done = false;
   const once = f => () => { if(done) return; done = true; f(); };
-  const ok = once(() => say('Copied.')), no = once(fallback);
+  const ok = () => { if(done) say('Copied.'); else once(() => say('Copied.'))(); }, no = once(fallback);
   try {
     if(!navigator.clipboard || !navigator.clipboard.writeText) return no();
     setTimeout(no, 1500);   // a copy that never settles falls back too

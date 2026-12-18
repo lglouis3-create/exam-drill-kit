@@ -1,6 +1,6 @@
 /* explain-it: the step's cards, in the core's colours (the theme module's dark values apply) */
 .xi{margin:22px 0 6px;padding:16px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-.xi .xi-h3{margin:0 0 4px;font-size:19px;color:var(--text)}
+.xi .xi-title{margin:0 0 4px;font-size:19px;color:var(--text)}
 .xi .xi-sec{margin:18px 0 4px;font-size:16px;color:var(--accent)}
 .xi-sub{margin:0 0 10px;color:var(--text-dim);font-size:14.5px}
 .xi-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
