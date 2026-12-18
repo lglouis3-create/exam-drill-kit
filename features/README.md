@@ -162,6 +162,7 @@ is off says so on its card and offers the next question.
 
 `ci/deent_fixture.js` beside exam-groups' `current/` writes the fixture line of its test from a DEENT
 checkout (read-only); like `ci/bdk_facts.js` beside compare-tab's, it is not copied into a course.
+| `plan-the-problem` | v1 | Basic-Pharmacokinetics `ac2eb73` | a set-up drill on the Equations tab: pick the line that solves a stem, no arithmetic, and plan the whole problem; needs `formulas-in-text` and `equation-drill` |
 
 `port_from_pk.py` beside a module's `current/` (equation-drill, wrong-number-diagnosis) is the
 script that wrote the module's code from Basic-Pharmacokinetics' files; each of its
