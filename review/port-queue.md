@@ -21,8 +21,6 @@ item's status to `done`.
 | 3 | terms-variables (Terms tab and variables quiz) | `views.js` 1029-1260, 1072-1147 | listed (glossary entry omits PK) | pending |
 | 4 | concept-statuses | `views.js` 2506-2725 | FEATURES.md line 36 wrongly says the core has them | pending |
 | 5 | theme (light and dark) | `views.js` 6323-6383 | none | done (merged 2026-12-16, #20, merge 56bc260; Louis's yes 2026-12-16). Still left, as before: module colours, `views.js` 6334-6383, Tier 3; PK dark rules for classes the core lacks, each with the module that brings the class (the WebKit run passed on 2026-12-16); known limit T1 waits on core change B5 (#30) |
-| 6 | paper-picker (choose a practice paper, paper history) | `shell.html` 1099-1217; `views.js` 3083-3170 | none | pending |
-| 5 | theme (light and dark) | `views.js` 6323-6383 | none | pending |
 | 6 | paper-picker (choose a practice paper, paper history) | `shell.html` 1099-1217; `views.js` 3083-3170 | added | partial (left: the Progress view's list of practice papers; the line saying when the bank holds fewer select-all items than the exam asks; Topics, Weak spots and the weighted pass following the chosen exam, and papers of another length or clock, which need several exams on one site in the core) |
 | 7 | quiz-prep-cards | `views.js` 466-546 | none | pending |
 | 8 | module-pages (Concepts, Calculations by type, Worksheets) | `views.js` 722-854 | none | pending |
@@ -94,11 +92,6 @@ the merge waits for Louis's yes (porter policy). Order: small and widely useful 
 | 39 | glossary v4-deent (Glossary tab, Words in this question, My words; merge with item 18) | `src/glossary_ui.js`, `src/gloss_ui.js`; test `glossary_test.js` | — | pending (My words is new storage) |
 | 40 | one-page-layouts (Quiz and exam paper all on one page; merge with item 21) | `src/topic_list_ui.js`, `src/exam_all_ui.js`; tests `topic_list_test.js`, `exam_all_test.js` | — | pending (stores a setting: the layout) |
 | 41 | structure-atlas v2-deent (RDKit drawings, priority badges, structure in a guide) | `src/atlas_ui.js`, `src/gen_atlas.py`, `src/mol_ui.js`, `src/exfig_ui.js`; `coordinator/improvements.json` `rdkit-atlas-generator` | — | ported as `features/structure-atlas/` v2 (2026-12-16, kit pull request #118, from DEENT `955e7ba`, with `gen_exfig.py` and `verify_pubchem.py`; based on and needing #120, the `ux_test.js` count check); the merge waits for Louis's yes (stores a setting: `<ns>:atlas:ref`, `<ns>:atlas:shade`); switching DEENT onto it first needs `cmp: []` or a new priority on 10 DEENT questions (`FEATURES.md` structure-atlas) |
-| 37 | exam-groups v2-deent (reading tabs in exam, then professor, folders) | `src/examfold_ui.js`; tests `examfold_test.js`, `examswitch_test.js` | — | pending (stores a setting: the exam and folders open) |
-| 38 | narration on the kit core (guide walkthroughs, Hear the why, narrated figures) | `src/walk_ui.js`, `src/why_ui.js`, `src/dianarr_ui.js`; tests `walk_test.js`, `dianarr_test.js` | — | pending (stores a setting: the player's place) |
-| 39 | glossary v4-deent (Glossary tab, Words in this question, My words; merge with item 18) | `src/glossary_ui.js`, `src/gloss_ui.js`; test `glossary_test.js` | — | pending (My words is new storage) |
-| 40 | one-page-layouts (Quiz and exam paper all on one page; merge with item 21) | `src/topic_list_ui.js`, `src/exam_all_ui.js`; tests `topic_list_test.js`, `exam_all_test.js` | — | pending (stores a setting: the layout) |
-| 41 | structure-atlas v2-deent (RDKit drawings, priority badges, structure in a guide) | `src/atlas_ui.js`, `src/gen_atlas.py`, `src/mol_ui.js`, `src/exfig_ui.js`; `coordinator/improvements.json` `rdkit-atlas-generator` | — | pending (stores a setting: the Atlas study controls) |
 | 42 | case-dropdowns, display only (graded version: core-change list) | `src/dd_ui.js` | — | pending |
 | 43 | handout-pages (the professor's handout as the topic page) | `src/handout_ui.js`; test `handout_test.js` | — | pending |
 | 44 | lecture-video (recorded slides on the topic hub and in Guides) | `src/video_ui.js`, `src/video_data.js` | — | pending (after the site-size item in the core-change list) |
