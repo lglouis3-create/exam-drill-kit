@@ -290,6 +290,18 @@ Used by: BDK (v1)
 Known issues: none recorded.
 Test: `tests/data.js` (BDK); scheduler-specific assertions not checked.
 
+## explain-it
+Does: an Explain it step at the end of a guide section. Explain it cards ask one question each; the student answers out loud or in their head, taps Reveal, reads a model answer that explains the why, ticks the parts their answer had and rates it Forgot, Partly or Knew. Learn it first shows the answer and its parts, then hides them and asks again. Connect two ideas cards ask how two facts of the section link. Two buttons copy a starter line for Claude in Chrome (which reads the guide page and quizzes the student on it) and a prompt for the course's Claude project, built from the cards rated Forgot or Partly or not yet rated and the parts not ticked, for a spoken teach-back checked against the slides and transcripts. Stores nothing: ticks and ratings last until the Guides tab is drawn again.
+Use when: the course has guide sections by objective and the exams ask the student to explain a mechanism or link two facts, not only to recognise an answer.
+Do not use when: the course has no guide sections, or no model answers have been written from its sources.
+Enable: course.js → features['explain-it'] = { version: 'v1', project: 'Med Chem', chrome: true, voice: true }, with EXPLAIN_IT in a data file listed in course.js `files`: [{section: '<guide section id>', title, where, cards: [{kind: 'explain' | 'connect', q, ans, pts: [[text, where], ...], note?}]}]. All text is plain: no tags or entities such as &mdash; (a bare < is fine).
+Versions:
+  v1  2026-12-18  new in the kit, from Louis's teach-back preview (claude.ai artifact, 2026-12-16 to 2026-12-18); Reveal and Forgot / Partly / Knew as in DEENT's drug-list recall mode (`0281922`, via drug-list-tab v2)   best for: guide objectives with mechanisms and drug interactions   weaker at: not evaluated   current/
+Evidence: Louis asked for a step that makes the student explain the material, not only recognise it (2026-12-16, from a video's prompt "Ask me to teach this material to you. If my explanation is vague, incomplete, or wrong, keep asking questions until I can explain it clearly."). He picked Explain it cards and Connect two ideas and kept both Claude buttons (2026-12-18), after a first version with a typed box was "time consuming" and unclear about what to explain, and after cards that listed facts "feel like it's just giving a fact" (2026-12-16). No learning-science source was read for this entry.
+Used by: MC (v1, preview only: the CYP3A4 cards of Lecture 13 Objective 2).
+Known issues: the student grades their own spoken answer; only the Claude buttons give questioning. Claude in Chrome needs Chrome on a computer and checks against the guide page, not the slides. Copying needs the browser's clipboard; where it is refused, or gets no answer within 1.5 s, the text is selected for press and hold. The step goes in the Guides tab only (X.reading while Guides is drawn), not in print or other reading tabs. Placed at the end of a guide section until a topic page (topic-hub) is in the kit.
+Test: `features/explain-it/current/test.js` (the course's sections are sections of its guide; a card with no answer stops the build; in the browser on the CYP3A4 fixture: placement, Reveal, ratings and tally, Learn it first and Hide, Hide and try again, the voice prompt's contents, the copy message, 44 px buttons, no block on Tell apart or Reference, nothing stored, chrome and voice off).
+
 ---
 
 ## Comparison and confusables

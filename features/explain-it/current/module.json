@@ -1,0 +1,15 @@
+{
+ "name": "explain-it",
+ "version": "v1",
+ "does": "An Explain it step at the end of a guide section: question cards the student answers out loud or in their head, then Reveal shows a model answer that explains the why, with the parts to tick and Forgot / Partly / Knew; Learn it first shows the answer, then hides it and asks again; Connect two ideas cards ask how two facts link; two buttons copy a starter for Claude in Chrome and a prompt, built from the cards rated Forgot or Partly, for the course's Claude project. Reads EXPLAIN_IT from a data file listed in course.js `files`. Nothing is stored: ticks and ratings last until the Guides tab is drawn again.",
+ "source": "new in the kit (2026-12-18), from Louis's teach-back preview (claude.ai artifact XaMzCrX1CL5cjNToPvyXaS, versions of 2026-12-16 to 2026-12-18): Reveal and Forgot / Partly / Knew follow DEENT's drug-list recall mode (src/druglist_ui.js at 0281922, via drug-list-tab v2)",
+ "js": ["explain-it.js"],
+ "css": ["explain-it.css"],
+ "step": "step.js",
+ "options": {
+  "project": {"default": "", "about": "the name of the course's Claude project as the voice button's line names it (for example \"Med Chem\"); empty: \"this course's Claude project\""},
+  "chrome": {"default": true, "about": "show the Claude in Chrome button and its starter line"},
+  "voice": {"default": true, "about": "show the button that copies a prompt for the course's Claude project"}
+ },
+ "test": "test.js"
+}
