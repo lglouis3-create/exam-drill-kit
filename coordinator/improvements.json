@@ -552,6 +552,49 @@
    ],
    "decision": null,
    "notes": "course-built ahead of the kit (Basic-Pharmacokinetics- src/layout.js, src/layout_test.py, src/views.js; commits 970d39a to 4fc78e3, then the fixes 47c8016 and 3721cdf); kind core-change because DEENT's versions of these pieces are queued as core changes; the central kit session's migration of this course keeps it or replaces it with the kit's start-screen and reading-layout versions once those are built; related: start-screen, reading-layout-deent, deent-information-load"
+  },
+  {
+   "kind": "course-specific",
+   "severity": "normal",
+   "technicalRisk": "not assessed: the code was not read by this run (commit messages only)",
+   "existsInKit": "no matching entry in FEATURES.md, review/port-queue.md or this registry (searched 'navigation', 'phone header', 'one-row', 'nav-restructure', 2026-12-17)",
+   "status": "discovered",
+   "prs": [],
+   "relatedQueueItems": [],
+   "decision": "none yet; not queued: reusability and the feature's storage (BDK's navigation may change how screens and saved places are kept) are not assessed, so it is for a follow-up review",
+   "notes": "found by the 2026-12-17 weekly coordinator run from commit messages; Louis approved each release in its own course session",
+   "id": "bdk-today-practice-drugs-progress-navigation",
+   "title": "BDK: new Today / Practice / Drugs / Progress navigation, with Practice split into steps",
+   "sourceRepo": "lglouis3-create/BDK",
+   "sourceCommit": "b6d3ecb",
+   "studentBenefit": "not measured; the commit messages describe a restructured navigation published as v27",
+   "evidence": "BDK main b6d3ecb 2026-12-16 'Publish the new navigation: v27, remove /preview-nav/'; 723918c 'Merge nav-restructure: Today / Practice / Drugs / Progress navigation (approved by Louis 2026-12-16)'; e7c5024 'Accessibility: 12px minimum text, 3:1 control borders, Back button colour'",
+   "candidateCourses": [
+    "apc3-outpatient",
+    "pharmacokinetics",
+    "intro-pharmacology"
+   ]
+  },
+  {
+   "kind": "course-specific",
+   "severity": "normal",
+   "technicalRisk": "not assessed: the code was not read by this run (commit messages only)",
+   "existsInKit": "no matching entry in FEATURES.md, review/port-queue.md or this registry (searched 'navigation', 'phone header', 'one-row', 'nav-restructure', 2026-12-17)",
+   "status": "discovered",
+   "prs": [],
+   "relatedQueueItems": [],
+   "decision": "none yet; not queued: reusability and the feature's storage (BDK's navigation may change how screens and saved places are kept) are not assessed, so it is for a follow-up review",
+   "notes": "found by the 2026-12-17 weekly coordinator run from commit messages; Louis approved each release in its own course session",
+   "id": "deent-one-row-phone-header",
+   "title": "DEENT: one-row phone header",
+   "sourceRepo": "lglouis3-create/DEENT",
+   "sourceCommit": "5c95d1e",
+   "studentBenefit": "not measured; the commit message describes a one-row header on phones",
+   "evidence": "DEENT main 5c95d1e 2026-12-16 'Release: one-row phone header (Louis: \"yes, publish the one-row phone header\", 2026-12-16)'",
+   "candidateCourses": [
+    "medicinal-chemistry",
+    "apc3-outpatient"
+   ]
   }
  ]
 }
