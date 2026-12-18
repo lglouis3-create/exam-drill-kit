@@ -136,7 +136,7 @@ function sheetChecks(A, E, mathHTML){
       return cases.filter(([id, t, want]) => A.eqCorrect(A.EQ_BY_ID[pre + id], t) !== want).map(c => c.join(' ')); }, [CASES, 'eqt-']);
     check(!wrong.length, `${CASES.length} accept/refuse cases behave`, wrong.join('; '));
 
-    await page.click('#nav button[data-v="eq"]');
+    await L.tab(page, 'eq');
     const tab = await ev(() => { const A = FX.api('equation-drill');
       return {text: document.getElementById('v-eq').textContent, chosen: A.eqChosen().length, must: A.EQ_MUST.length,
               boxes: document.querySelectorAll('#v-eq input[data-eq]').length, n: EQUATIONS.length,
