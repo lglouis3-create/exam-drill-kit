@@ -67,7 +67,7 @@ const WANT = [['2.49', 'algebra'], ['721600', 'unit'], ['0.7216', 'unit'], ['42.
     const b = await page.evaluate(() => ({last: DB.answers[DB.answers.length - 1], text: document.getElementById('v-quiz').textContent}));
     check(b.last.miss === 'setup' && b.last.missSuggest === 'algebra', 'the pick is kept as miss, beside missSuggest', b.last);
     check(/Logged as a Setup miss\. The number itself pointed to algebra\./.test(b.text), 'a pick that differs is followed by what the number pointed to');
-    await page.click('#nav button[data-v="gaps"]');
+    await L.tab(page, 'gaps');
     check(await page.evaluate(() => /Calculation misses, by kind/.test(document.getElementById('v-gaps').textContent)), 'Weak spots counts the pick');
 
     // a progress saved by Basic-Pharmacokinetics' drill: missKind, no miss
