@@ -31,17 +31,20 @@
    "studentBenefit": "drug-sized structures at one scale, checked against reference databases, so a wrong structure does not reach the student",
    "evidence": "evaluated 2026-11-06 by a separate reviewer agent from the DEENT and Medicinal-chemistry builds served locally in Chromium at 390 and 1280 px (github.io was not reachable from the session; dark mode not judged: the core has no dark theme); no learning-outcome evidence; DEENT src/verification: 69 exact, 2 exact-pubchem, 5 stereo-unspecified, 4 tautomer, 11 teaching-structure, 0 mismatches; three slide drawing errors caught",
    "technicalRisk": "medium: RDKit needed at build time; the check needs PubChem and EBI (cached); course strings hard-coded in gen_atlas.py",
-   "existsInKit": "none: the core renders atlas data but has no generator",
+   "existsInKit": "in a pull request, not merged: features/structure-atlas/ v2 (kit pull request #118, a draft, branch claude/structure-atlas-v2-2026-12-16): gen_atlas.py, gen_exfig.py and verify_pubchem.py as course-side tools beside the module, with the decks, defaults and course name in the course data",
    "candidateCourses": [
     "deent",
     "medicinal-chemistry"
    ],
-   "status": "evaluating",
+   "status": "awaiting-approval",
    "relatedQueueItems": [
-    "FEATURES.md structure-atlas v1"
+    "FEATURES.md structure-atlas v1",
+    "review/port-queue.md item 41"
    ],
-   "notes": "second step: a kit tool, with course strings moved to course.js",
-   "prs": [],
+   "notes": "second step done 2026-12-16: a kit module with the tools beside it (course strings moved to atlas_data.json); the merge waits for Louis because the module keeps two settings in the browser (<ns>:atlas:ref, <ns>:atlas:shade)",
+   "prs": [
+    118
+   ],
    "decision": null
   },
   {
@@ -52,16 +55,20 @@
    "kind": "core-change",
    "studentBenefit": "review focused on examinable structures; recall without the shading cue",
    "evidence": "evaluated 2026-11-06 by a separate reviewer agent from the DEENT and Medicinal-chemistry builds served locally in Chromium at 390 and 1280 px (github.io was not reachable from the session; dark mode not judged: the core has no dark theme); no learning-outcome evidence; 80 of 91 tiles shown by default, 11 behind 'Show reference-only'",
-   "technicalRisk": "medium as built: a MutationObserver patch matching tiles by DOM order, with its own storage prefix outside ns",
-   "existsInKit": "partial: search, Hide names, Reveal all in core renderAtlas",
+   "technicalRisk": "medium as built: a MutationObserver patch matching tiles by DOM order, with its own storage prefix outside ns; as ported in #118: the module adds its parts from the core's rendered hook, still matching tiles to items by their order (it adds nothing when the counts differ), and keeps its two settings under the course's namespace (<ns>:atlas:ref, <ns>:atlas:shade), written only when pressed",
+   "existsInKit": "in a pull request, not merged: features/structure-atlas/ v2 (kit pull request #118, a draft, branch claude/structure-atlas-v2-2026-12-16) adds priority badges, Show reference-only (reference-only tiles hidden by default, option referenceHidden), Hide key features, the deck page and exam line and a Sources box as a module on the core's Atlas, not as renderAtlas options; on main the core's renderAtlas has search, Hide names and Reveal all only",
    "candidateCourses": [
     "deent",
     "medicinal-chemistry"
    ],
-   "status": "evaluating",
-   "notes": "to become renderAtlas options, not the observer add-on",
-   "prs": [],
-   "relatedQueueItems": [],
+   "status": "awaiting-approval",
+   "notes": "ported 2026-12-16 as a module (#118), not as renderAtlas options as this note first planned; whether to move it into the core is open. The merge waits for Louis because the module keeps two settings in the browser",
+   "prs": [
+    118
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md item 41"
+   ],
    "decision": null
   },
   {
@@ -92,15 +99,19 @@
    "studentBenefit": "questions use only examinable, verified structures",
    "evidence": "evaluated 2026-11-06 by a separate reviewer agent from the DEENT and Medicinal-chemistry builds served locally in Chromium at 390 and 1280 px (github.io was not reachable from the session; dark mode not judged: the core has no dark theme); no learning-outcome evidence; atlas_data.json priority reasons with transcript times; atlas_check.js rule 4",
    "technicalRisk": "low",
-   "existsInKit": "none",
+   "existsInKit": "in a pull request, not merged: structure-atlas v2's build step (kit pull request #118, features/structure-atlas/current/step.js) refuses a question that shows (fg) or compares (cmp) a reference-only or unverified structure, or whose options the core would draw side by side with one among them, and a scored question (not lowYield) that shows or compares a structure not on the assigned pages; no SKILL.md rule and no general core check yet",
    "candidateCourses": [
     "deent",
     "medicinal-chemistry"
    ],
    "status": "evaluating",
-   "notes": "a SKILL.md rule plus a general core check",
-   "prs": [],
-   "relatedQueueItems": [],
+   "notes": "the check half is ported in #118 (for courses that switch the module on); the SKILL.md rule and a core check for courses without the module are not done. Run on DEENT 955e7ba, the step refuses 10 of its questions whose options would be drawn side by side with a reference-only structure (FEATURES.md structure-atlas)",
+   "prs": [
+    118
+   ],
+   "relatedQueueItems": [
+    "review/port-queue.md item 41"
+   ],
    "decision": null
   },
   {
@@ -520,6 +531,70 @@
    ],
    "decision": "Louis, 2026-12-10: report what needs optimizing; any change waits for his yes",
    "notes": "recorded by the DEENT retro of 2026-12-10"
+  },
+  {
+   "id": "pk-layout-more-menu",
+   "title": "Tab bar with a More menu, folded detail and cleaned source lines (built in Basic-Pharmacokinetics-)",
+   "sourceRepo": "lglouis3-create/Basic-Pharmacokinetics-",
+   "sourceCommit": "4fc78e3",
+   "kind": "core-change",
+   "studentBenefit": "five tabs in the bar and the other eight under More, each with a line saying what it holds; exam details, tab help and the textbook list folded until opened; source lines name the module's slides, the slide and the lecture day instead of file names, transcript codes and question ids; long Guides, Reference and Tell apart paragraphs one sentence to a bullet point, with a Lines setting",
+   "evidence": "built 2026-12-10 on Louis's request to carry DEENT's structure and presentation over to the PK drill; layout_test.py in Chromium at 390 and 1280 px (strip fits at 375, 360 and 320 px; strip buttons at least 44 by 44 px at 390, 375, 360 and 320 px; no file name or transcript code left on any tab with every fold open); WebKit and the Safari app NOT RUN; no learning-outcome evidence",
+   "technicalRisk": "low: src/layout.js is appended after views.js and wraps show(); the source-line cleaner rewrites text nodes on screen only and skips notes, inputs and code; it adds one stored setting (NS + ':proseLayout')",
+   "existsInKit": "no: catalogued and queued, not built: FEATURES.md start-screen (DEENT's shorter tab strip with More, DEENT start_ui.js) and reading-layout-deent (one sentence to a line or bullet points, DEENT prose_ui.js; source captions without transcript codes, figsrc_ui.js; no working notes shown to students, clean_ui.js), both in review/port-queue.md's core changes from DEENT's retro; deent-information-load (discovered, not evaluated)",
+   "candidateCourses": [
+    "pharmacokinetics"
+   ],
+   "status": "discovered",
+   "prs": [],
+   "relatedQueueItems": [
+    "review/port-queue.md, core changes from DEENT's retro (2026-12-10): Start screen with a shorter tab strip; Reading layout"
+   ],
+   "decision": null,
+   "notes": "course-built ahead of the kit (Basic-Pharmacokinetics- src/layout.js, src/layout_test.py, src/views.js; commits 970d39a to 4fc78e3, then the fixes 47c8016 and 3721cdf); kind core-change because DEENT's versions of these pieces are queued as core changes; the central kit session's migration of this course keeps it or replaces it with the kit's start-screen and reading-layout versions once those are built; related: start-screen, reading-layout-deent, deent-information-load"
+  },
+  {
+   "kind": "course-specific",
+   "severity": "normal",
+   "technicalRisk": "not assessed: the code was not read by this run (commit messages only)",
+   "existsInKit": "no matching entry in FEATURES.md, review/port-queue.md or this registry (searched 'navigation', 'phone header', 'one-row', 'nav-restructure', 2026-12-17)",
+   "status": "discovered",
+   "prs": [],
+   "relatedQueueItems": [],
+   "decision": "none yet; not queued: reusability and the feature's storage (BDK's navigation may change how screens and saved places are kept) are not assessed, so it is for a follow-up review",
+   "notes": "found by the 2026-12-17 weekly coordinator run from commit messages; Louis approved each release in its own course session",
+   "id": "bdk-today-practice-drugs-progress-navigation",
+   "title": "BDK: new Today / Practice / Drugs / Progress navigation, with Practice split into steps",
+   "sourceRepo": "lglouis3-create/BDK",
+   "sourceCommit": "b6d3ecb",
+   "studentBenefit": "not measured; the commit messages describe a restructured navigation published as v27",
+   "evidence": "BDK main b6d3ecb 2026-12-16 'Publish the new navigation: v27, remove /preview-nav/'; 723918c 'Merge nav-restructure: Today / Practice / Drugs / Progress navigation (approved by Louis 2026-12-16)'; e7c5024 'Accessibility: 12px minimum text, 3:1 control borders, Back button colour'",
+   "candidateCourses": [
+    "apc3-outpatient",
+    "pharmacokinetics",
+    "intro-pharmacology"
+   ]
+  },
+  {
+   "kind": "course-specific",
+   "severity": "normal",
+   "technicalRisk": "not assessed: the code was not read by this run (commit messages only)",
+   "existsInKit": "no matching entry in FEATURES.md, review/port-queue.md or this registry (searched 'navigation', 'phone header', 'one-row', 'nav-restructure', 2026-12-17)",
+   "status": "discovered",
+   "prs": [],
+   "relatedQueueItems": [],
+   "decision": "none yet; not queued: reusability and the feature's storage (BDK's navigation may change how screens and saved places are kept) are not assessed, so it is for a follow-up review",
+   "notes": "found by the 2026-12-17 weekly coordinator run from commit messages; Louis approved each release in its own course session",
+   "id": "deent-one-row-phone-header",
+   "title": "DEENT: one-row phone header",
+   "sourceRepo": "lglouis3-create/DEENT",
+   "sourceCommit": "5c95d1e",
+   "studentBenefit": "not measured; the commit message describes a one-row header on phones",
+   "evidence": "DEENT main 5c95d1e 2026-12-16 'Release: one-row phone header (Louis: \"yes, publish the one-row phone header\", 2026-12-16)'",
+   "candidateCourses": [
+    "medicinal-chemistry",
+    "apc3-outpatient"
+   ]
   }
  ]
 }
