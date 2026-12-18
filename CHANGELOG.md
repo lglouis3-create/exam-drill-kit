@@ -9,6 +9,7 @@ Dated kit changes, newest first.
   - Boxes that had a coloured stripe down one side (What's new, the Home Screen card, select-all notes, citations, missed questions, Atlas notes) become fully outlined boxes with a light tint. The tinted border colours use `color-mix()` only inside `@supports`, so browsers older than Safari 16.2 keep a plain outline.
   - Buttons, chips and answer options shrink to 97 % while pressed (160 ms ease-out), only when the reader's device does not ask for reduced motion.
 - No question, saved progress or setting changes.
+- Third review: with the theme module on, the header's right-hand controls (name, theme menu, Switch) are about 300px wide and cannot shrink, so at 320px a long name pushed Switch past the edge. Now the name shortens to 5em at 430px and below, and below 380px the course title takes its own row again (as before this change).
 
 ## 2026-12-16 (structure-atlas v2: a board's button says it is open as soon as it opens)
 - `features/structure-atlas/current/structure-atlas.js`: a board's button set `aria-expanded` only on the board's `toggle` event, which comes a task after the board opens. In the WebKit run with every module on, a board opened by a jump was read in between (open, `aria-expanded="false"`). The button now also follows the board's `open` attribute as soon as it changes.

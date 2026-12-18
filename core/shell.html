@@ -609,6 +609,11 @@ header :focus-visible,nav :focus-visible,#swbar :focus-visible{outline-color:#6F
   header .who{flex:0 0 auto;margin-left:0}
   header #whoName{min-width:0;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+/* narrow phones: a long profile name shortens sooner, and below 380px (and at 320px,
+   the zoom/reflow width) the course title takes its own row again, as before, so the
+   controls never push past the edge */
+@media (max-width:430px){header #whoName{max-width:5em}}
+@media (max-width:379px){header{flex-wrap:wrap} header h1{flex:1 1 100%}}
 /* 2. Drawn arrows instead of text characters (Impeccable craft floor: no Unicode glyphs as icons).
    The More tab's arrow span is empty (views.js) and drawn here, so no text sits on the drawn shape. */
 .topic>summary::before,.hs-card>summary::before,.refnav-wrap summary::before,#navmore .nm-car{
