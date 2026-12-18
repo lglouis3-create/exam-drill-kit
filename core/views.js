@@ -475,7 +475,7 @@ function chipCount(g, v){
 /* The exam numbers that course.js `lectures` names, in order, counting only
    lectures that have questions (the Exam row of the filter bar). */
 function examNumbers(){
-  const used = new Set(QUESTIONS.map(q => (lecOf(q) || {}).exam).filter(e => e != null));
+  const used = new Set(QUESTIONS.map(q => (lecOf(q) || {}).exam).filter(e => e != null).map(String));
   return [...used].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
 }
 /* The exam line on Topics when the Exam filter picks one exam: what course.js
@@ -486,9 +486,11 @@ function pickedExamInfo(n){
   let e = (COURSE.examInfo || {})[n] || {};
   if(e.exam) e = Object.assign({}, (COURSE.exams || []).find(x => x.id === e.exam) || {}, e);
   const qs = QUESTIONS.filter(q => String((lecOf(q) || {}).exam) === String(n));
-  const facts = [e.questions ? `${e.questions} questions` : '', e.minutes ? `${e.minutes} minutes` : '', e.date ? esc(e.date) : ''].filter(Boolean);
+  const facts = [e.questions ? `${esc(String(e.questions))} questions` : '', e.minutes ? `${esc(String(e.minutes))} minutes` : '', e.date ? esc(e.date) : ''].filter(Boolean);
   return `<b>${esc(e.name || 'Exam ' + n)}</b>${facts.length ? ': ' + facts.join(', ') : ''}.
-  ${e.blurb ? esc(e.blurb) + '. ' : ''}Question bank for this exam: ${qs.length} across ${conceptsIn(qs).length} concepts.`;
+  ${e.blurb ? esc(e.blurb) + '. ' : ''}Question bank for this exam: ${qs.length} across ${conceptsIn(qs).length} concepts.${
+    // the countdown stays when the picked exam is the course's active exam
+    e.exam && e.exam === COURSE.activeExam && examCountdown() ? ' <b>' + esc(examCountdown()) + '</b>' : ''}`;
 }
 /* Why the current filters select nothing, in words, for the notice on Topics. */
 function emptyReason(){
@@ -502,8 +504,8 @@ function filterBar(){
     const n = v === 'all' ? QUESTIONS.length : chipCount(g, v);
     const yet = !n && g === 'prof' && !QUESTIONS.some(q => q.prof === v);
     const why = !n ? (yet ? 'no questions yet' : 'no questions with the other filters') : '';
-    return `<button class="chip${n ? '' : ' none'}" data-f="${g}" data-v="${v}" aria-pressed="${FILTER[g]===v}"${
-      why ? ` title="${why}"` : ''}>${why ? `<span>${l}</span> <small>(${yet ? why : 'none with the other filters'})</small>` : l}</button>`;
+    return `<button class="chip${n ? '' : ' none'}" data-f="${g}" data-v="${esc(v)}" aria-pressed="${FILTER[g]===v}"${
+      why ? ` title="${why}"` : ''}>${why ? `<span>${esc(l)}</span> <small>(${yet ? why : 'none with the other filters'})</small>` : esc(l)}</button>`;
   };
   // an Exam row only where the course's lectures are tested on more than one exam
   // (course.js `lectures[].exam`): a question belongs to the exam of its lecture
@@ -1561,7 +1563,7 @@ function startQuiz(topicId, subId){
   const s = t && t.subs.find(x=>x.id===subId);
   // the whole bank with no filter on is the one broad adaptive session; a topic, a
   // subtopic or a filtered "Everything" is a set the student chose (targetedSet)
-  const broad = !topicId && !subId && FILTER.prof === 'all' && FILTER.tier === 'all' && FILTER.tag === 'all';
+  const broad = !topicId && !subId && FILTER.exam === 'all' && FILTER.prof === 'all' && FILTER.tier === 'all' && FILTER.tag === 'all';
   Q = {pool, label: s ? `${t.name} — ${s.name}` : (t ? t.name : 'Everything'), broad,
        current:null, answered:0, lastId:null, examMode:false, picked:null, revealed:false};
   nextQuestion();

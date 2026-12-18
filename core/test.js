@@ -30,7 +30,7 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 // DIA, DIAGRAMS and READ_LINKS are optional: a course without drawn figures or
 // read links may leave them out (views.js reads them the same way).
-code += "\nglobalThis.__X={QUESTIONS,TOPICS,IMAGES,COURSE,EXAM,VIEWS,DIA_LIST,ATLAS:typeof ATLAS!=='undefined'?ATLAS:{boards:[]},GUIDE_HTML:typeof GUIDE_HTML!=='undefined'?GUIDE_HTML:'',TELL_HTML:typeof TELL_HTML!=='undefined'?TELL_HTML:'',REFERENCE_HTML:typeof REFERENCE_HTML!=='undefined'?REFERENCE_HTML:'',DIA:typeof DIA!=='undefined'?DIA:{},DIAGRAMS:typeof DIAGRAMS!=='undefined'?DIAGRAMS:[],READ_LINKS:typeof READ_LINKS!=='undefined'?READ_LINKS:{},BUILD,record,pickNext,st,score,drawN,drawMixed,drawPaper,drawBlueprint,bpCat,EXAM_SATA,askProfile,markGuessed,markShaky,isMulti,gradeMulti,correctSet,gradeNumeric,blankNorm,gradeBlank,NUMERIC:typeof NUMERIC!=='undefined'?NUMERIC:null,lecOf,skillOf,linksFor,sessionLog,solidEntry,getDB:()=>DB,FILTER,matchesFilter,examNumbers,pickedExamInfo};\n";
+code += "\nglobalThis.__X={QUESTIONS,TOPICS,IMAGES,COURSE,EXAM,VIEWS,DIA_LIST,ATLAS:typeof ATLAS!=='undefined'?ATLAS:{boards:[]},GUIDE_HTML:typeof GUIDE_HTML!=='undefined'?GUIDE_HTML:'',TELL_HTML:typeof TELL_HTML!=='undefined'?TELL_HTML:'',REFERENCE_HTML:typeof REFERENCE_HTML!=='undefined'?REFERENCE_HTML:'',DIA:typeof DIA!=='undefined'?DIA:{},DIAGRAMS:typeof DIAGRAMS!=='undefined'?DIAGRAMS:[],READ_LINKS:typeof READ_LINKS!=='undefined'?READ_LINKS:{},BUILD,record,pickNext,st,score,drawN,drawMixed,drawPaper,drawBlueprint,bpCat,EXAM_SATA,askProfile,markGuessed,markShaky,isMulti,gradeMulti,correctSet,gradeNumeric,blankNorm,gradeBlank,NUMERIC:typeof NUMERIC!=='undefined'?NUMERIC:null,lecOf,skillOf,linksFor,sessionLog,solidEntry,getDB:()=>DB,FILTER,matchesFilter,examNumbers,pickedExamInfo,startQuiz,Qref:()=>Q};\n";
 try { vm.runInContext(code, sandbox); }
 catch (e) { console.error('FAIL: script threw at load — ' + e.message + '\n' + e.stack); process.exit(1); }
 
@@ -496,10 +496,15 @@ console.log('\n=== 10. Exam filter ===');
     const ex = C.exams[0];
     C.examInfo = {[nums[0]]: {exam: ex.id}};
     const via = plain(X.pickedExamInfo(nums[0]));
-    ok(via.includes(`${ex.questions} questions`) && (!ex.minutes || via.includes(`${ex.minutes} minutes`)),
+    ok((!ex.questions || via.includes(`${ex.questions} questions`)) && (!ex.minutes || via.includes(`${ex.minutes} minutes`)),
        `an examInfo entry that names exam "${ex.id}" takes that exam's count and minutes`);
   }
   C.examInfo = saved;
+  // a picked exam is a set the student chose: "Everything" with an exam picked is not the broad session
+  F.exam = String(nums[0]); X.startQuiz(null, null);
+  ok(X.Qref().broad === false, `"Everything" with Exam ${nums[0]} picked is a chosen set, not the broad adaptive session`);
+  F.exam = 'all'; X.startQuiz(null, null);
+  ok(X.Qref().broad === true, '"Everything" with every filter on All is the broad adaptive session');
 })();
 
 console.log(`\n${fails ? 'FAILURES: '+fails : 'All checks passed'}${warns ? '  (warnings: '+warns+')' : ''}\n`);
