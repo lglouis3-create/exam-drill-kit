@@ -22,6 +22,8 @@ drug-list-tab,field-colours
 # compare-tab with the two modules it works with: drug-list-tab's Compare button and
 # field-colours on its row headings (in this order: drug-list-tab first, as above).
 drug-list-tab,field-colours,compare-tab
-# reading-layout with the other modules that change the reading tabs before they are drawn (exam-groups'
-# folders, explain-it's step at the end of a guide section), 2026-12-18.
-exam-groups,explain-it,reading-layout
+# reading-layout with the other modules that change the reading tabs before they are drawn (X.reading:
+# exam-groups' folders, explain-it's step at the end of a guide section, formulas-in-text's formulas,
+# structure-atlas's structures inside a reading tab), 2026-12-18. structure-atlas's ci/oncourse.js brings its
+# own fixture data (it replaces the course's empty atlas.js stub) and keeps any module already on.
+exam-groups,explain-it,formulas-in-text,structure-atlas,reading-layout

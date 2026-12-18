@@ -21,8 +21,13 @@
  *     list item is split into its sentences (4 points, a quotation kept in one), one with a
  *     single sentence and a closing aside is not, a <dd> of two sentences shows its label
  *     in bold; "(T)" is a grey 12 px tag reading "said in lecture" and no "(T)" is left
- *     outside headings; a column heading's "(T)" reads the same on its tiles; abbreviations
- *     and decimals do not end a sentence; a split paragraph is a list for screen readers
+ *     outside headings; a column heading's "(T)" reads the same on its tiles; the "What he
+ *     said" tile, with straight-quoted passages, is split only outside the quotation marks;
+ *     abbreviations (i.e. included), decimals and an ellipsis do not end a sentence, nor a
+ *     stop or "?" inside straight quotation marks (an odd number of them is not read as
+ *     quotations); a paragraph's first point has no connecting mark; "(T)" in a figure
+ *     token's caption is left as written; the empty cells of the seven-column table are
+ *     off screen but not display:none; a split paragraph is a list for screen readers
  *     and a card table keeps table roles; the space above a section heading;
  *   - at 1024 px: the tiles of a card stand side by side, and so do the comparison's; the
  *     four-column table is a table;
@@ -163,7 +168,9 @@ const PARTS = {guide: '#rl-fix-g', tell: '#rl-fix-t', ref: '#rl-fix-r'};
       probe.style.color = 'var(--text-dim)'; sec.appendChild(probe); const dim = getComputedStyle(probe).color; probe.remove();
       const raw = [...document.querySelectorAll('#v-guide, #v-tell, #v-ref')].map(v => { const c = v.cloneNode(true);
         c.querySelectorAll('h1,h2,h3,h4,h5,h6,summary,.xi,pre,code,kbd,button,textarea,figcaption,svg').forEach(x => x.remove()); return (c.textContent.match(/\(T\)/g) || []).length; });
-      return {li0: pts(lis[0]), li0attr: lis[0].getAttribute('data-rl-pts'), quote: quote && quote.textContent, li1: pts(lis[1]), li1cls: lis[1].className,
+      const said = [...sec.querySelectorAll('table')[1].querySelectorAll('tr')].slice(1).map(r => r.cells[2]);
+      const saidPts = said.map(c => [...c.querySelectorAll(':scope > .rl-s')].map(x => x.textContent));
+      return {saidPts, li0: pts(lis[0]), li0attr: lis[0].getAttribute('data-rl-pts'), quote: quote && quote.textContent, li1: pts(lis[1]), li1cls: lis[1].className,
         dd0: pts(dds[0]), lb: (dds[0].querySelector('.rl-lb') || {}).textContent, dd1: pts(dds[1]),
         tags: sec.querySelectorAll('.rl-t').length, tagText: tag && tag.textContent, tagSeen: tag && [...tag.querySelectorAll('.rl-vh')].every(x => x.getBoundingClientRect().width <= 1), tagSize: tag && getComputedStyle(tag).fontSize,
         tagColour: tag && getComputedStyle(tag).color, dim, raw};
@@ -174,27 +181,51 @@ const PARTS = {guide: '#rl-fix-g', tell: '#rl-fix-t', ref: '#rl-fix-r'};
     check(p.dd0 === 2 && p.lb === 'Mechanism-based (slide 63):' && p.dd1 === 0, 'a long <dd> of two sentences is 2 points with its label in bold; a short one is left as it is', p);
     check(p.tags === 8 && p.tagText === '(said in lecture)' && p.tagSeen && p.tagSize === '12px' && p.tagColour === p.dim,
       '"(T)" is a 12 px tag in the dim text colour reading "said in lecture" (its text for a screen reader and a copy: "(said in lecture)")', p);
+    check(p.saidPts[0].length === 3 && p.saidPts[0][0].endsWith('Please remember that." ') && p.saidPts[0][1].startsWith('Effect column:') && p.saidPts[0][2].startsWith('3A4')
+      && p.saidPts[1].length === 0,
+      'a tile with straight-quoted passages is split only between sentences outside the quotation marks ("What he said": 3 points; the tile of one sentence with two quotations is left whole)', p.saidPts);
     check(p.raw.every(n => n === 0), 'no "(T)" is left outside headings in the three tabs', p.raw);
 
     const ab = await page.evaluate(() => {
       const A = FX.api('reading-layout'), d = document.createElement('div');
-      d.innerHTML = A.layout('<p>Dr. Lee and Prof. Kim gave 2.5 mg of drug A, e.g. Tylenol, vs. Advil in Fig. 3 of the U.S. FDA label, with E. Coli as the control, for CYP2D6. The level then rose in every patient who took it. It fell again in each patient after the dose was stopped for a day.</p>');
+      const pts = html => { d.innerHTML = A.layout(html); const e = d.firstElementChild; return {n: e.getAttribute('data-rl-pts'), pts: [...e.querySelectorAll(':scope > .rl-s')].map(x => x.textContent), cls: [...e.querySelectorAll(':scope > .rl-s')].map(x => x.className), html: d.innerHTML}; };
+      d.innerHTML = A.layout('<p>Dr. Lee and Prof. Kim gave 2.5 mg of drug A, e.g. Tylenol, vs. Advil in Fig. 3 of the U.S. FDA label, i.e. CYP2D6 first, with E. Coli as the control, for CYP2D6. The level then rose in every patient who took it. It fell again in each patient after the dose was stopped for a day.</p>');
       const q = d.querySelector('p');
+      const r = {n: q.getAttribute('data-rl-pts'), first: q.querySelector('.rl-s').textContent, role: q.getAttribute('role'),
+        items: [...q.children].every(c => c.getAttribute('role') === 'listitem')};
       d.innerHTML = A.layout('<p>One. Two.</p>');
-      return {n: q.getAttribute('data-rl-pts'), first: q.querySelector('.rl-s').textContent, role: q.getAttribute('role'),
-        items: [...q.children].every(c => c.getAttribute('role') === 'listitem'), short: d.innerHTML};
+      r.short = d.innerHTML;
+      // straight quotation marks, an even number of them: a stop or a "?" inside does not split
+      r.straight = pts('<p>So he said "Stop at the number. Is that a family? Yes. Add the letter." and then he went on to the subfamily, which the slide prints in its own colour. The next sentence is outside the quotation and starts a point.</p>');
+      // an odd number of straight marks (an inch mark): they are not read as quotations
+      r.odd = pts('<p>The 5" screen of the phone shows one card per row, with each tile under its own column heading and the slide at the foot. The next sentence starts a point of its own here. And a third one closes it.</p>');
+      // an ellipsis, three stops or the one character, before a capital: no split
+      r.ell = pts('<p>He listed the families of the enzymes ... CYP1, CYP2, CYP3 and the rest ... Then he moved on to the subfamilies of each one, and he said \u2026 Nothing else matters here for the exam. The last sentence is the only other point.</p>');
+      // "(T)" inside a figure token's caption, with a <sub> in it, is left as written; outside it, it is a tag
+      d.innerHTML = A.layout('<p>{{fig:rl_test|Slide 2 caption (T) with H<sub>2</sub>O (T)}} and (T) outside.</p>');
+      r.fig = d.innerHTML;
+      return r;
     });
     check(ab.n === '3' && ab.first.endsWith('for CYP2D6. ') && ab.role === 'list' && ab.items,
       'Dr., Prof., e.g., vs., Fig., i.e., an initial and a decimal do not end a sentence; a split paragraph is a list of its points for screen readers', ab);
     check(ab.short === '<p>One. Two.</p>', 'a short paragraph is left exactly as written', ab.short);
+    check(ab.straight.n === '2' && ab.straight.pts[0].endsWith('in its own colour. ') && !/rl-(so|but|eg)/.test(ab.straight.cls[0]),
+      'a straight-quoted passage with stops and a "?" inside stays in one point; a paragraph\'s first point ("So ...") has no connecting mark', ab.straight);
+    check(ab.odd.n === '3', 'an odd number of straight marks (an inch mark) is not read as a quotation', ab.odd);
+    check(ab.ell.n === '2' && ab.ell.pts[0].endsWith('for the exam. '), 'an ellipsis ("... Then", "\u2026 Nothing") does not end a sentence', ab.ell);
+    check(ab.fig.includes('{{fig:rl_test|Slide 2 caption (T) with H<sub>2</sub>O (T)}}') && (ab.fig.match(/class="rl-t"/g) || []).length === 1,
+      '"(T)" inside a figure token\'s caption is left as written (the core turns the token into a figure); outside it, it is the tag', ab.fig);
 
     const sp = await page.evaluate(() => { show('ref'); const h = document.getElementById('rl-fix-rh');
       if(!h) return null; const a = typeof FX !== 'undefined' && FX.api && FX.api('exam-groups'); if(a && a.reveal) a.reveal(h);
-      const c = getComputedStyle(h), t = document.querySelectorAll('#rl-fix-r table')[1];
-      return {inSummary: !!h.closest('summary'), top: c.marginTop, rule: c.borderTopWidth,
+      const c = getComputedStyle(h), t = document.querySelectorAll('#rl-fix-r table')[1], t7 = document.querySelectorAll('#rl-fix-r table')[0];
+      const dash = t7 && [...t7.querySelectorAll('.rl-dash')].map(x => ({disp: getComputedStyle(x).display, w: x.getBoundingClientRect().width, h: x.getBoundingClientRect().height}));
+      return {dash, t7: t7 && t7.className, inSummary: !!h.closest('summary'), top: c.marginTop, rule: c.borderTopWidth,
         cmp: t && {cls: t.className, names: t.querySelectorAll('.rl-name').length, labels: [...t.querySelectorAll('tbody td')].map(x => x.getAttribute('data-rl-label'))}}; });
     if(sp) check(sp.cmp && /rl-cards/.test(sp.cmp.cls) && !sp.cmp.names && JSON.stringify(sp.cmp.labels) === '["Common inducers","Common inhibitors"]',
       'a two-column table whose first column is content, not row names, is two labelled tiles with no heading', sp.cmp);
+    if(sp) check(/rl-phone/.test(sp.t7) && sp.dash.length === 7 && sp.dash.every(x => x.disp !== 'none' && x.w <= 1 && x.h <= 1),
+      'on a phone the empty cells of the seven-column check-mark table are off screen but still in the table (not display:none), so each later cell keeps its column header for a screen reader', sp.dash);
     if(!sp) L.skip('the space above a Reference section heading', 'the course has no Reference tab');
     else if(sp.inSummary) L.skip('the space above a Reference section heading', 'exam-groups draws the heading as a row\'s header');
     else check(sp.top === '40px' && sp.rule === '2px', 'a section heading in Reference has 40 px and a rule above it', sp);

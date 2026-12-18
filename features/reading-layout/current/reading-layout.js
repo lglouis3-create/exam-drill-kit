@@ -30,7 +30,10 @@
         a column whose heading says trap, mix-up or mistake is tinted;
       - otherwise, when it has 4 or more columns, it is drawn as cards on a
         phone only (700 px and narrower; .rl-phone) and as a table elsewhere.
-      A cell that holds only a dash, or nothing, is left out of a card. The table's rows,
+      A cell that holds only a dash, or nothing, is left out of a card (off
+      screen, still in the table, so the cells after it keep their column
+      headers for a screen reader). A column heading's subscript or
+      superscript digits keep their place in the tile's label (-NH\u2082). The table's rows,
       cells, ids and order are its own; the table keeps its table semantics for
       screen readers (role="table", "row", "columnheader", "rowheader", "cell"),
       the header row stays in the page for them but is hidden on screen, and
@@ -45,19 +48,27 @@
       full stop stays at the end of its sentence; inline elements (bold, links,
       subscripts) move with the sentence they sit in. A full stop after an
       abbreviation (Dr., vs., e.g., i.e., a single letter) does not end a
-      sentence, and one inside a number (2.5) is not followed by a space, so
-      neither splits. A point that opens with a short label ("Watch the
-      wording: ...") shows the label in bold; a point that continues the one
-      before ("So ...") hangs on an arrow, one that sets against it ("But ...")
-      on a two-way arrow, an example on "e.g.". A split <p> is a list for
-      screen readers (role="list", its points role="listitem").
+      sentence, nor does the last stop of an ellipsis ("... Then", "\u2026 Then"),
+      and one inside a number (2.5) is not followed by a space, so none of
+      them splits. A stop, "?" or "!" inside a quotation does not split
+      either: inside curly marks always, inside straight marks (") when the
+      element holds an even number of them (an odd number means one is an
+      inch mark or a stray, so straight marks are not read as quotations
+      there). A point that opens with a short label ("Watch the
+      wording: ...") shows the label in bold; a point after the first that
+      continues the one before ("So ...") hangs on an arrow, one that sets
+      against it ("But ...") on a two-way arrow, an example on "e.g.". A split
+      <p> is a list for screen readers (role="list", its points
+      role="listitem").
    3. "(T)" (option `tags`): the course's mark for a fact heard only in the
       lecture recording is shown as a small grey tag reading `tLabel` (default
       "said in lecture"); its text for a screen reader and a copy is
       "(said in lecture)". The mark stays: auto-captions garble drug names, so
       a transcript fact stays marked (Louis's rule); only its look changes.
       Headings and summaries keep "(T)" as written (they feed the core's jump
-      list and exam-groups' row headers).
+      list and exam-groups' row headers), and so does a figure token's caption
+      ({{fig:key|... (T)}}, which the core turns into a figure after the
+      modules).
    4. Space between sections (option `spacing`, in the stylesheet): a heading
       of the three tabs that starts a section and is not the first element of
       its container gets space and a rule above it. The core's objective
@@ -70,7 +81,9 @@
    The tab's own HTML is returned unchanged, character for character, when the
    module changes nothing in it. Each element is handled once: a handled table
    carries .rl-cards or .rl-phone, a split element data-rl-pts, a tag .rl-t, so
-   the same HTML handled twice is the same.
+   the same HTML handled twice is the same. The result for the last three HTMLs
+   handled is kept in memory for the page (not stored), so drawing a tab again
+   (a tab switch, a jump, Back) does not parse it again.
 
    Nothing is stored: no localStorage, no sessionStorage, no cookie. DEENT's
    Lines / Bullet points switch is not ported, because it stores the choice
@@ -93,17 +106,31 @@ const RL_DASH = /^[\u2014\u2013-]$/;
 const RL_END = /([.!?])(["\u201D')\]]?)(\s+)(?=[A-Z0-9\u201C"(\[])/g;
 const RL_ABBR = /(?:^|[^A-Za-z.])(?:Dr|Mr|Ms|Mrs|Prof|vs|St|No|Fig|Figs|approx|cf|al|ca|Eq|Ref|Vol|pp)$/;
 const RL_INITIAL = /(?:^|[^A-Za-z])[A-Za-z]$/;      // "e.g.", "i.e.", "U.S.", "B. burgdorferi"
-// `depth`: the curly quotation marks opened and not yet closed before this text (a stop inside a quotation is not a
-// sentence end, so a quoted passage stays in one point); a parenthesis that closes a sentence's aside, "(DME = ...).",
-// stays with the sentence before it
-const rlDepth = (t, d) => { for(const ch of t){ if(ch === '\u201C') d++; else if(ch === '\u201D' && d > 0) d--; } return d; };
-function rlCuts(text, depth){
+// The quotation state before a piece of text: `c`, the curly quotation marks opened and not yet closed; `s`, whether a
+// straight mark (") is open; `q`, whether straight marks count at all, which is when the element holds an even number of
+// them (an odd number means one is an inch mark or a stray, so none of them is read as a quotation). A stop inside a
+// quotation is not a sentence end, so a quoted passage stays in one point. A parenthesis that closes a sentence's aside,
+// "(DME = ...).", stays with the sentence before it.
+const rlQuotes = t => (String(t).match(/"/g) || []).length;
+const rlState = (q, c) => ({c: c || 0, s: false, q: !!q});
+const rlIn = st => st.c > 0 || (st.q && st.s);
+function rlDepth(t, st){
+  let c = st.c, s = st.s;
+  for(const ch of t){ if(ch === '\u201C') c++; else if(ch === '\u201D' && c > 0) c--; else if(ch === '"' && st.q) s = !s; }
+  return {c, s, q: st.q};
+}
+// where the sentences after the first start in `text`; `st` is the quotation state before it (a number: the curly marks
+// open, with straight marks counted when `text` holds an even number of them)
+function rlCuts(text, st){
+  if(!st || typeof st !== 'object'){ const n = rlQuotes(text); st = rlState(n > 0 && n % 2 === 0, typeof st === 'number' ? st : 0); }
   const out = [];
   const re = new RegExp(RL_END.source, 'g');
-  let m, d = depth || 0, last = 0;
+  let m, d = st, last = 0;
   while((m = re.exec(text))){
     d = rlDepth(text.slice(last, m.index + m[1].length + m[2].length), d); last = m.index + m[1].length + m[2].length;
-    if(d > 0) continue;
+    if(rlIn(d)) continue;
+    // the last stop of an ellipsis ("the 3 families ... 1, 2, 3") is not a sentence end
+    if(m[1] === '.' && m.index > 0 && /[.\u2026]/.test(text[m.index - 1])) continue;
     const before = text.slice(Math.max(0, m.index - 8), m.index);
     if(m[1] === '.' && (RL_ABBR.test(before) || RL_INITIAL.test(before))) continue;
     const at = m.index + m[1].length + m[2].length + m[3].length, rest = text.slice(at);
@@ -128,8 +155,8 @@ function rlLead(g){
   const f = g.firstChild;
   if(!f || f.nodeType !== 3) return;
   const m = RL_LEAD.exec(f.nodeValue); if(!m) return;
-  const opens = (m[2].match(/[\u201C"(\[]/g) || []).length, closes = (m[2].match(/[\u201D")\]]/g) || []).length;
-  if(opens !== closes) return;   // a colon inside a quotation or a bracket is no label
+  const opens = (m[2].match(/[\u201C(\[]/g) || []).length, closes = (m[2].match(/[\u201D)\]]/g) || []).length;
+  if(opens !== closes || rlQuotes(m[2]) % 2) return;   // a colon inside a quotation or a bracket is no label
   const doc = g.ownerDocument, b = doc.createElement('b');
   b.className = 'rl-lb'; b.textContent = m[2] + ':';
   const rest = f.nodeValue.slice(m[0].length - m[3].length);
@@ -148,14 +175,15 @@ function rlSplit(el){
   if(text.length <= RL_MIN || text.indexOf('{{fig:') >= 0) return false;
   if(el.querySelector(RL_BLOCK) || el.closest(RL_KEEP) || el.closest('table:not(.rl-cards)') || rlHasComment(el)) return false;
   // at least two sentences, found inside the text nodes (a stop at the end of a node is not one)
-  let n = 0, d = 0;
+  const nq = rlQuotes(text), q0 = rlState(nq > 0 && nq % 2 === 0);
+  let n = 0, d = q0;
   el.childNodes.forEach(c => { const t = c.nodeType === 3 ? c.nodeValue : (c.textContent || ''); if(c.nodeType === 3) n += rlCuts(t, d).length; d = rlDepth(t, d); });
   if(n < 1) return false;
   const doc = el.ownerDocument, groups = [];
   let cur = null;
   const start = () => { cur = doc.createElement('span'); cur.className = 'rl-s'; groups.push(cur); };
   start();
-  d = 0;
+  d = q0;
   [...el.childNodes].forEach(c => {
     if(c.nodeType !== 3){ d = rlDepth(c.textContent || '', d); cur.appendChild(c); return; }
     const t = c.nodeValue, at = rlCuts(t, d);
@@ -166,7 +194,7 @@ function rlSplit(el){
     c.remove();
   });
   const list = el.tagName === 'P';
-  groups.forEach(g => { rlLead(g); rlLink(g); if(list) g.setAttribute('role', 'listitem'); el.appendChild(g); });
+  groups.forEach((g, i) => { rlLead(g); if(i) rlLink(g); if(list) g.setAttribute('role', 'listitem'); el.appendChild(g); });
   el.classList.add('rl-pts');
   el.setAttribute('data-rl-pts', String(groups.length));
   if(list) el.setAttribute('role', 'list');
@@ -175,6 +203,19 @@ function rlSplit(el){
 
 /* ---------- tables ---------- */
 const rlText = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+// a column heading as the text of its tiles' label: a subscript or superscript of digits and signs keeps its place in
+// Unicode (-NH<sub>2</sub> reads "-NH\u2082", not "-NH2"); any other is read as plain text
+const RL_SUB = {'0': '\u2080', '1': '\u2081', '2': '\u2082', '3': '\u2083', '4': '\u2084', '5': '\u2085', '6': '\u2086', '7': '\u2087', '8': '\u2088', '9': '\u2089', '+': '\u208A', '-': '\u208B', '\u2212': '\u208B'};
+const RL_SUP = {'0': '\u2070', '1': '\u00B9', '2': '\u00B2', '3': '\u00B3', '4': '\u2074', '5': '\u2075', '6': '\u2076', '7': '\u2077', '8': '\u2078', '9': '\u2079', '+': '\u207A', '-': '\u207B', '\u2212': '\u207B'};
+function rlLabelText(cell){
+  if(!cell.querySelector('sub, sup')) return rlText(cell);
+  const c = cell.cloneNode(true);
+  c.querySelectorAll('sub, sup').forEach(e => {
+    const map = e.tagName === 'SUB' ? RL_SUB : RL_SUP, t = (e.textContent || '').trim();
+    if(t && [...t].every(ch => map[ch])) e.textContent = [...t].map(ch => map[ch]).join('');
+  });
+  return rlText(c);
+}
 function rlTable(t){
   if(t.classList.contains('rl-cards') || t.classList.contains('rl-phone')) return false;
   if(t.closest(RL_KEEP) || (t.parentElement && t.parentElement.closest('table')) || t.querySelector('table')) return false;
@@ -184,7 +225,7 @@ function rlTable(t){
   const head = t.tHead ? t.tHead.rows[0] : (rows.length && [...rows[0].cells].every(c => c.tagName === 'TH') ? rows[0] : null);
   if(!head) return false;
   // a column heading's "(T)" reads as the tag does, since the label above a tile is drawn by the stylesheet as text
-  const labels = [...head.cells].map(c => { const l = c.getAttribute('data-short') || rlText(c); return OPT.tags === false ? l : l.split('(T)').join('(' + RL_LABEL + ')'); });
+  const labels = [...head.cells].map(c => { const l = c.getAttribute('data-short') || rlLabelText(c); return OPT.tags === false ? l : l.split('(T)').join('(' + RL_LABEL + ')'); });
   const body = rows.filter(r => r !== head);
   if(labels.length < 2 || !body.length || body.some(r => r.cells.length !== labels.length)) return false;
   const wordy = body.some(r => [...r.cells].some(c => rlText(c).length > RL_WORDY));
@@ -227,26 +268,62 @@ function rlTag(doc){
   s.appendChild(o); s.appendChild(doc.createTextNode(RL_LABEL)); s.appendChild(c);
   return s;
 }
+// the parts of a text node outside figure tokens ({{fig:key|caption}}, which the core turns into a figure after the
+// modules: a tag inside a caption would break the token); `inFig` says whether a token opened in an earlier text node
+// (a caption with a <sub> in it spans several nodes) is still open
+function rlOutside(t, inFig){
+  const parts = [];
+  let i = 0;
+  while(i < t.length){
+    if(inFig){ const e = t.indexOf('}}', i); if(e < 0) return {parts, inFig: true}; i = e + 2; inFig = false; continue; }
+    const o = t.indexOf('{{fig:', i);
+    if(o < 0){ parts.push([i, t.length]); break; }
+    if(o > i) parts.push([i, o]);
+    i = o + 6; inFig = true;
+  }
+  return {parts, inFig};
+}
 function rlTags(root){
   const doc = root.ownerDocument || root, w = doc.createTreeWalker(root, 4 /* text */, null), hits = [];
-  let n;
+  let n, inFig = false;
   while((n = w.nextNode())){
-    if(n.nodeValue.indexOf('(T)') < 0) continue;
+    const v = n.nodeValue;
+    if(v.indexOf('(T)') < 0 && v.indexOf('{{') < 0 && !inFig) continue;
+    const o = rlOutside(v, inFig);
+    inFig = o.inFig;
+    if(v.indexOf('(T)') < 0) continue;
     const p = n.parentElement;
     if(p && (p.closest(RL_KEEP) || p.closest('.rl-t'))) continue;
-    hits.push(n);
+    if(o.parts.some(([a, b]) => v.slice(a, b).indexOf('(T)') >= 0)) hits.push([n, o.parts]);
   }
-  hits.forEach(t => {
-    const parts = t.nodeValue.split('(T)'), frag = doc.createDocumentFragment();
-    parts.forEach((x, i) => { if(i) frag.appendChild(rlTag(doc)); if(x) frag.appendChild(doc.createTextNode(x)); });
+  hits.forEach(([t, parts]) => {
+    const v = t.nodeValue, frag = doc.createDocumentFragment();
+    let at = 0;
+    const text = x => { if(x) frag.appendChild(doc.createTextNode(x)); };
+    parts.forEach(([a, b]) => {
+      text(v.slice(at, a));                      // a token, as written
+      v.slice(a, b).split('(T)').forEach((x, i) => { if(i) frag.appendChild(rlTag(doc)); text(x); });
+      at = b;
+    });
+    text(v.slice(at));
     t.parentNode.replaceChild(frag, t);
   });
   return hits.length;
 }
 
 /* ---------- the whole tab ---------- */
+// the last few tabs handled, by their HTML: the core draws a tab again on each switch, jump and Back, and the same HTML
+// gives the same result (the options are fixed for the page), so it is not parsed again
+const RL_CACHE = new Map(), RL_KEEPN = 3;
 function rlLayout(html){
   const src = String(html);
+  if(RL_CACHE.has(src)){ const out = RL_CACHE.get(src); RL_CACHE.delete(src); RL_CACHE.set(src, out); return out; }
+  const out = rlLayoutNow(src);
+  RL_CACHE.set(src, out);
+  if(RL_CACHE.size > RL_KEEPN) RL_CACHE.delete(RL_CACHE.keys().next().value);
+  return out;
+}
+function rlLayoutNow(src){
   if(typeof document === 'undefined' || typeof document.createElement !== 'function') return src;
   const tpl = document.createElement('template');
   if(!tpl.content) return src;
