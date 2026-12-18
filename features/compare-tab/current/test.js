@@ -148,7 +148,7 @@ async function compareView(browser, file, width){
   const coreCmp = await page.evaluate(() => { const d = document.createElement('div'); d.className = 'cmp'; d.innerHTML = '<h5>x</h5>'; document.body.appendChild(d);
     const cs = getComputedStyle(d), r = [cs.marginBottom, cs.fontSize, cs.borderCollapse]; d.remove(); return r; });
   check(coreCmp[0] === '14px' && coreCmp[2] === 'separate', 'a core .cmp strip keeps the core\'s margin (14px) and is not restyled as the compare table' + tag, coreCmp);
-  await nav.click();
+  await L.tab(page, DEFAULTS.tab);
   let st = await state(page);
   check(st.page === 0 && await page.$eval(`${P} [data-pickpage="0"]`, b => b.classList.contains('on')) && !(await page.$(`${P} [data-side]`)) && !(await page.$(`${P} [data-one]`)),
         'opens on the first table, nothing selected, no table and no note' + tag, st);
@@ -227,7 +227,7 @@ async function compareView(browser, file, width){
   // the choices last for the visit
   await page.check(`${P} [data-onlydiff]`);
   await page.evaluate(() => show('topics'));
-  await page.click(`#nav button[data-v="${DEFAULTS.tab}"]`);
+  await L.tab(page, DEFAULTS.tab);
   st = await state(page);
   check(st.page === FIX.tables.findIndex(t => t.id === 25) && st.sel.length === 2 && st.onlyDiff && await page.$eval(`${P} [data-onlydiff]`, c => c.checked), 'the table, the drugs and Only differences last for the visit' + tag, st);
   await pickTable(page, 3); await page.click(`${P} [data-compare]`);
@@ -303,7 +303,7 @@ async function compareView(browser, file, width){
       else for(const w of [390, 820]){
         const tag = ` (${w} px)`;
         const {ctx, page, errors} = await L.openPage(browser, s2.page, {viewport: {width: w, height: 900}});
-        await page.click('#nav button[data-v="drugs"]');
+        await L.tab(page, 'drugs');
         const open = async (term, r) => { await page.fill('#v-drugs [data-q]', term); await page.click(`#v-drugs tr[data-ref="${r}"] td:nth-child(2)`);
           return page.$eval(`#v-drugs tr[data-ref="${r}"] + tr.detail`, d => { const b = d.querySelector('[data-ct-compare]'); return b ? [b.textContent, b.dataset.ctCompare] : null; }); };
         const ben = await open('benazepril', ref(5, 0));
@@ -340,7 +340,7 @@ async function compareView(browser, file, width){
       if(s3.code !== 0) check(false, 'the scratch copy with field-colours builds', s3.out.split('\n').pop());
       else {
         const {ctx, page, errors} = await L.openPage(browser, s3.page);
-        await page.click(`#nav button[data-v="${DEFAULTS.tab}"]`);
+        await L.tab(page, DEFAULTS.tab);
         await page.click(`${P} [data-pickpage="${FIX.tables.findIndex(t => t.id === 25)}"]`);
         await page.click(`${P} [data-toggle="${ref(25, 4)}"]`); await page.click(`${P} [data-toggle="${ref(25, 5)}"]`);
         const fields = JSON.parse(fs.readFileSync(path.join(FC_DIR, 'module.json'), 'utf8')).options.fields.default;

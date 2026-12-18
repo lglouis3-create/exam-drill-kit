@@ -132,14 +132,14 @@ const badWords = page => page.evaluate(src => {
         for(let i = 0; i < 6; i++){ await page.evaluate(ANSWER, i % 3 === 0); await page.waitForTimeout(150); }
         const views = await page.evaluate(() => [...document.querySelectorAll('#nav button[data-v]')].map(b => b.dataset.v));
         for(const v of views){
-          await page.click(`#nav button[data-v="${v}"]`);
+          await L.tab(page, v);
           await page.waitForTimeout(200);
           await look(`the ${v} tab`);
         }
         check(views.length >= 4, `every tab in the nav was opened (${views.join(', ')})`);
 
         // Topics
-        await page.click('#nav button[data-v="topics"]');
+        await L.tab(page, 'topics');
         const topics = await page.evaluate(() => ({sub: (document.querySelector('#v-topics p.sub') || {}).innerText || '',
           weighted: !!document.getElementById('sweepWeighted'), tiers: EXAM.pools.some(p => p.filter && p.filter.tier),
           chips: [...document.querySelectorAll('#v-topics .chip[data-f="tier"]')].map(b => b.textContent)}));
@@ -151,7 +151,7 @@ const badWords = page => page.evaluate(src => {
         }
 
         // Exam: the Start button if there is one, then beginExam itself
-        await page.click('#nav button[data-v="exam"]');
+        await L.tab(page, 'exam');
         const exam = await page.evaluate(() => {
           const out = {start: !!document.getElementById('startExam'), intro: document.getElementById('v-exam').innerText,
                        button: (document.getElementById('startExam') || {}).textContent || ''};
@@ -224,7 +224,7 @@ const badWords = page => page.evaluate(src => {
           check(first.i === place, `the paper is on question ${place + 1}`, first.i);
           await page.reload();
           await page.waitForFunction(() => typeof NS === 'string' && document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
-          await page.click('#nav button[data-v="exam"]');
+          await L.tab(page, 'exam');
           await page.waitForTimeout(1200);
           const resumed = () => page.evaluate(() => ({running: !!(EX && EX.running), done: !!(EX && EX.done), ids: EX ? EX.qs.map(q => q.id) : [],
             pick: EX ? JSON.stringify(EX.picks[0]) : '', i: EX ? EX.i : -1, ends: EX ? EX.ends : undefined, started: EX && EX.started,
@@ -243,7 +243,7 @@ const badWords = page => page.evaluate(src => {
           await page.reload();
           await page.waitForFunction(() => typeof NS === 'string' && document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
           check(await page.evaluate(() => EXAM.minutes === 10 && typeof EXAM_UNSET === 'undefined'), 'the reloaded page has the 10-minute limit and no nullexam.js');
-          await page.click('#nav button[data-v="exam"]');
+          await L.tab(page, 'exam');
           await page.waitForTimeout(2500);
           const kept = await resumed();
           same(kept, 'after the course gains a time limit the paper in progress comes back with its answer, its place and its start time');
@@ -263,7 +263,7 @@ const badWords = page => page.evaluate(src => {
           await look('the untimed result page');
           await page.reload();
           await page.waitForFunction(() => typeof NS === 'string' && document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
-          await page.click('#nav button[data-v="exam"]');
+          await L.tab(page, 'exam');
           await page.waitForTimeout(300);
           const after = await page.evaluate(() => ({running: !!(EX && EX.running), start: !!document.getElementById('startExam')}));
           check(!after.running && after.start, 'a reload after submitting starts no paper and offers a new one (the result is not kept after a reload, as with a timed paper)');
@@ -280,7 +280,7 @@ const badWords = page => page.evaluate(src => {
         }
 
         // Weak spots
-        await page.click('#nav button[data-v="gaps"]');
+        await L.tab(page, 'gaps');
         await page.waitForTimeout(200);
         const gaps = await page.evaluate(() => ({text: document.getElementById('v-gaps').innerText, unsetFile: typeof EXAM_UNSET !== 'undefined',
           pools: [...document.querySelectorAll('#v-gaps .nextcard .nexthead span')].map(s => s.textContent)}));
