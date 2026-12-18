@@ -2,6 +2,13 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-18 (Exam filter on Topics, and the exam line follows it; Louis's yes on 2026-12-18)
+- Louis asked on 2026-12-18 for Medicinal Chemistry to filter by the exams taken in the course. `core/views.js`: the filter bar on Topics gains an Exam row (All, Exam 1, Exam 2, …) when the course's lectures (course.js `lectures[].exam`) name more than one exam; a question belongs to the exam of its lecture, and the row works with the Professor, Weighting and Question type rows like they work with each other (topic list, Start practice, the passes). Clear filters clears it too. Courses whose lectures name one exam show no Exam row, as before. Nothing is stored.
+- `core/test.js` section 10 checks that each exam chip selects only questions of that exam and that All leaves out nothing.
+- Louis asked on 2026-12-18 that the exam line at the top of Topics follow the picked exam. `core/views.js` `pickedExamInfo`: with one exam picked, the line shows that exam's name, question count, minutes, date and note from the course's optional `examInfo` (course.js, keyed by exam number; an entry `{exam:'<id>'}` takes those details from that entry of `exams`), then that exam's share of the question bank. A detail `examInfo` does not give is left out, never filled in from another exam. With All picked, or in a course with no Exam row, the line is as before.
+- `core/test.js` section 10 also checks the line for each exam with and without `examInfo`, and an entry that names an exam of `exams`.
+- Review fixes: "Everything" with an exam picked is a set the student chose, not the broad adaptive session (so a retried question stays in that exam); exam numbers are compared as text, so `1` and `'1'` make one chip; the line's numbers and every filter chip's value and label go through `esc()`; the countdown stays on the line when the picked exam's `examInfo` entry names the active exam. `template/course.js` documents `examInfo`. Test 10 checks the broad/chosen split.
+
 ## 2026-12-18 (design polish from the Impeccable and emil-design-eng skills)
 - Louis said yes on 2026-12-18 ("Yes add it") after a Medicinal Chemistry preview of four changes the two design skills recommend. `core/shell.html`, one new block at the end of the styles:
   - Phone header on one row (under 620 px the course title and a long profile name shorten beside the theme picker and Switch), as DEENT did on 2026-12-16.
