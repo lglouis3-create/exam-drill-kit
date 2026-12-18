@@ -18,7 +18,7 @@ item's status to `done`.
 |---|---|---|---|---|
 | 1 | plan-the-problem (set-up drill) | `views.js` 4754-5120 | listed | pending |
 | 2 | worksheets-ink (write-on worksheets and ink) | `views.js` 5122-5434, 6040-6322 | listed | pending |
-| 3 | terms-variables (Terms tab and variables quiz) | `views.js` 1029-1260, 1072-1147 | listed (glossary entry omits PK) | pending |
+| 3 | terms-variables (Terms tab and variables quiz) | `views.js` 1029-1260, 1072-1147 | listed (PK added to the glossary entry; new entry terms-variables) | partial (left: Weak spots listing these answers and a reload returning to the question, both need a core change; weak-spot marks, term figures and quotes on the cards) |
 | 4 | concept-statuses | `views.js` 2506-2725 | FEATURES.md line 36 wrongly says the core has them | pending |
 | 5 | theme (light and dark) | `views.js` 6323-6383 | none | done (merged 2026-12-16, #20, merge 56bc260; Louis's yes 2026-12-16). Still left, as before: module colours, `views.js` 6334-6383, Tier 3; PK dark rules for classes the core lacks, each with the module that brings the class (the WebKit run passed on 2026-12-16); known limit T1 waits on core change B5 (#30) |
 | 6 | paper-picker (choose a practice paper, paper history) | `shell.html` 1099-1217; `views.js` 3083-3170 | none | pending |
