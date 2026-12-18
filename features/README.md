@@ -162,6 +162,7 @@ is off says so on its card and offers the next question.
 
 `ci/deent_fixture.js` beside exam-groups' `current/` writes the fixture line of its test from a DEENT
 checkout (read-only); like `ci/bdk_facts.js` beside compare-tab's, it is not copied into a course.
+| `worksheets-ink` | v1 | Basic-Pharmacokinetics `ac2eb73` | a Worksheets tab of the course's source documents, each worksheet written on with a pen, a finger or a mouse, and Scratch paper beside a calculation; the writing is kept in the profile's progress |
 
 `port_from_pk.py` beside a module's `current/` (equation-drill, wrong-number-diagnosis) is the
 script that wrote the module's code from Basic-Pharmacokinetics' files; each of its
