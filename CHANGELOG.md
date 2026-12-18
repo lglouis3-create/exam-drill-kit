@@ -2,6 +2,10 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-18 (Exam filter on Topics, waiting for Louis's yes)
+- Louis asked on 2026-12-18 for Medicinal Chemistry to filter by the exams taken in the course. `core/views.js`: the filter bar on Topics gains an Exam row (All, Exam 1, Exam 2, …) when the course's lectures (course.js `lectures[].exam`) name more than one exam; a question belongs to the exam of its lecture, and the row works with the Professor, Weighting and Question type rows like they work with each other (topic list, Start practice, the passes). Clear filters clears it too. Courses whose lectures name one exam show no Exam row, as before. Nothing is stored.
+- `core/test.js` section 10 checks that each exam chip selects only questions of that exam and that All leaves out nothing.
+
 ## 2026-12-16 (structure-atlas v2: a board's button says it is open as soon as it opens)
 - `features/structure-atlas/current/structure-atlas.js`: a board's button set `aria-expanded` only on the board's `toggle` event, which comes a task after the board opens. In the WebKit run with every module on, a board opened by a jump was read in between (open, `aria-expanded="false"`). The button now also follows the board's `open` attribute as soon as it changes.
 

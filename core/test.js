@@ -30,7 +30,7 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 // DIA, DIAGRAMS and READ_LINKS are optional: a course without drawn figures or
 // read links may leave them out (views.js reads them the same way).
-code += "\nglobalThis.__X={QUESTIONS,TOPICS,IMAGES,COURSE,EXAM,VIEWS,DIA_LIST,ATLAS:typeof ATLAS!=='undefined'?ATLAS:{boards:[]},GUIDE_HTML:typeof GUIDE_HTML!=='undefined'?GUIDE_HTML:'',TELL_HTML:typeof TELL_HTML!=='undefined'?TELL_HTML:'',REFERENCE_HTML:typeof REFERENCE_HTML!=='undefined'?REFERENCE_HTML:'',DIA:typeof DIA!=='undefined'?DIA:{},DIAGRAMS:typeof DIAGRAMS!=='undefined'?DIAGRAMS:[],READ_LINKS:typeof READ_LINKS!=='undefined'?READ_LINKS:{},BUILD,record,pickNext,st,score,drawN,drawMixed,drawPaper,drawBlueprint,bpCat,EXAM_SATA,askProfile,markGuessed,markShaky,isMulti,gradeMulti,correctSet,gradeNumeric,blankNorm,gradeBlank,NUMERIC:typeof NUMERIC!=='undefined'?NUMERIC:null,lecOf,skillOf,linksFor,sessionLog,solidEntry,getDB:()=>DB};\n";
+code += "\nglobalThis.__X={QUESTIONS,TOPICS,IMAGES,COURSE,EXAM,VIEWS,DIA_LIST,ATLAS:typeof ATLAS!=='undefined'?ATLAS:{boards:[]},GUIDE_HTML:typeof GUIDE_HTML!=='undefined'?GUIDE_HTML:'',TELL_HTML:typeof TELL_HTML!=='undefined'?TELL_HTML:'',REFERENCE_HTML:typeof REFERENCE_HTML!=='undefined'?REFERENCE_HTML:'',DIA:typeof DIA!=='undefined'?DIA:{},DIAGRAMS:typeof DIAGRAMS!=='undefined'?DIAGRAMS:[],READ_LINKS:typeof READ_LINKS!=='undefined'?READ_LINKS:{},BUILD,record,pickNext,st,score,drawN,drawMixed,drawPaper,drawBlueprint,bpCat,EXAM_SATA,askProfile,markGuessed,markShaky,isMulti,gradeMulti,correctSet,gradeNumeric,blankNorm,gradeBlank,NUMERIC:typeof NUMERIC!=='undefined'?NUMERIC:null,lecOf,skillOf,linksFor,sessionLog,solidEntry,getDB:()=>DB,FILTER,matchesFilter,examNumbers};\n";
 try { vm.runInContext(code, sandbox); }
 catch (e) { console.error('FAIL: script threw at load — ' + e.message + '\n' + e.stack); process.exit(1); }
 
@@ -462,6 +462,22 @@ console.log('\n=== 9. Figures, read links, change log, blueprint ===');
   const log = X.BUILD.changelog || [];
   if(!log.length) console.log('  skip  change log (no CHANGELOG.md at build time)');
   else ok(log.every(c => c.date && c.items.length), `${log.length} change log entr${log.length===1?'y':'ies'} embedded, each with bullets`);
+})();
+
+console.log('\n=== 10. Exam filter ===');
+(() => {
+  const ok = (c, m) => c ? console.log('  ok    ' + m) : bad(m);
+  const nums = X.examNumbers(), F = X.FILTER;
+  ok(F.exam === 'all', 'the Exam filter starts at All');
+  if (nums.length < 2) { console.log(`  skip  the Exam row (this course's lectures name ${nums.length} exam)`); return; }
+  for (const n of nums) {
+    F.exam = String(n);
+    const pick = QUESTIONS.filter(X.matchesFilter);
+    const stray = pick.filter(q => String((X.lecOf(q) || {}).exam) !== String(n));
+    ok(pick.length > 0 && !stray.length, `Exam ${n}: ${pick.length} question(s), each from a lecture of Exam ${n}`);
+  }
+  F.exam = 'all';
+  ok(QUESTIONS.filter(X.matchesFilter).length === QUESTIONS.length, 'back on All, the Exam filter leaves out nothing');
 })();
 
 console.log(`\n${fails ? 'FAILURES: '+fails : 'All checks passed'}${warns ? '  (warnings: '+warns+')' : ''}\n`);

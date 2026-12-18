@@ -170,10 +170,11 @@ function glossify(txt, seen, self){
 /* ==========================================================================
    FILTERS + VIEW ROUTING
    ========================================================================== */
-const FILTER = {prof:'all', tier:'all', tag:'all'};
+const FILTER = {exam:'all', prof:'all', tier:'all', tag:'all'};
 let VIEW = 'topics';
 
 function matchesFilter(q){
+  if(FILTER.exam !== 'all' && String((lecOf(q) || {}).exam) !== FILTER.exam) return false;
   if(FILTER.prof !== 'all' && q.prof !== FILTER.prof) return false;
   if(FILTER.tier !== 'all' && q.tier !== FILTER.tier) return false;
   if(FILTER.tag  !== 'all' && !(q.types||[]).includes(FILTER.tag)) return false;
@@ -471,6 +472,12 @@ function chipCount(g, v){
   FILTER[g] = was;
   return n;
 }
+/* The exam numbers that course.js `lectures` names, in order, counting only
+   lectures that have questions (the Exam row of the filter bar). */
+function examNumbers(){
+  const used = new Set(QUESTIONS.map(q => (lecOf(q) || {}).exam).filter(e => e != null));
+  return [...used].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
+}
 /* Why the current filters select nothing, in words, for the notice on Topics. */
 function emptyReason(){
   if(FILTER.prof !== 'all' && !QUESTIONS.some(q => q.prof === FILTER.prof))
@@ -486,7 +493,12 @@ function filterBar(){
     return `<button class="chip${n ? '' : ' none'}" data-f="${g}" data-v="${v}" aria-pressed="${FILTER[g]===v}"${
       why ? ` title="${why}"` : ''}>${why ? `<span>${l}</span> <small>(${yet ? why : 'none with the other filters'})</small>` : l}</button>`;
   };
+  // an Exam row only where the course's lectures are tested on more than one exam
+  // (course.js `lectures[].exam`): a question belongs to the exam of its lecture
+  const exams = examNumbers();
   return `<div class="filters">
+    ${exams.length > 1 ? `<div class="frow"><label>Exam</label>
+      ${chip('exam','all','All')}${exams.map(n => chip('exam', String(n), `Exam ${n}`)).join('')}</div>` : ''}
     <div class="frow"><label>Professor</label>
       ${chip('prof','all',COURSE.professors.length > 1 ? 'Both' : 'All')}${COURSE.professors.map(p => chip('prof',p,p)).join('')}</div>
     ${EXAM.pools.some(p => p.filter.tier) ? `<div class="frow"><label>Weighting</label>
@@ -1513,7 +1525,7 @@ function renderTopics(){
     FILTER[b.dataset.f] = b.dataset.v; renderTopics();
   });
   const cf = $('#clearFilters');
-  if(cf) cf.onclick = () => { FILTER.prof = FILTER.tier = FILTER.tag = 'all'; renderTopics(); };
+  if(cf) cf.onclick = () => { FILTER.exam = FILTER.prof = FILTER.tier = FILTER.tag = 'all'; renderTopics(); };
   $('#v-topics').querySelectorAll('.subrow button[data-t]').forEach(b => b.onclick = () => {
     startQuiz(b.dataset.t || null, b.dataset.s || null);
   });
