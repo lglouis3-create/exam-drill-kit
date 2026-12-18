@@ -117,7 +117,8 @@ const FX = (() => {
           b.setAttribute('data-v', id); b.textContent = t.label;
           b.onclick = () => show(id);
           const at = nav.querySelector('button[data-v="' + t.before + '"]');
-          if(at && typeof nav.insertBefore === 'function') nav.insertBefore(b, at); else nav.appendChild(b);
+          // the tab it goes before may sit in the More menu (views.js navArrange), not in the strip itself
+          if(at && at.parentNode && typeof at.parentNode.insertBefore === 'function') at.parentNode.insertBefore(b, at); else nav.appendChild(b);
         }
         if(typeof VIEW_NAME !== 'undefined' && !VIEW_NAME[id]) VIEW_NAME[id] = 'the ' + t.label.toLowerCase();
       });
@@ -144,7 +145,10 @@ const FX = (() => {
     for(const id in tabs){ const p = document.getElementById('v-' + id); if(p) p.classList.toggle('hide', !(t && id === v)); }
     if(!t) return orig.apply(this, arguments);
     VIEW = v;
-    document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+    document.querySelectorAll('#nav button[data-v]').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+    // a module tab can sit in the More menu: mark and name More, close the menu, keep the tab in sight
+    if(typeof navMoreSync === 'function') navMoreSync();
+    if(typeof navReveal === 'function') navReveal(v);
     VIEWS.forEach(k => { const p = document.getElementById('v-' + k); if(p) p.classList.add('hide'); });
     window.scrollTo(0, 0);
     const pane = document.getElementById('v-' + v);
