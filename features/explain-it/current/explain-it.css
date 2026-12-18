@@ -1,7 +1,7 @@
 /* explain-it: the step's cards, in the core's colours (the theme module's dark values apply) */
 .xi{margin:22px 0 6px;padding:16px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-.xi-h3{margin:0 0 4px;font-size:19px}
-.xi-sec{margin:18px 0 4px;font-size:16px;color:var(--accent)}
+.xi .xi-h3{margin:0 0 4px;font-size:19px;color:var(--text)}
+.xi .xi-sec{margin:18px 0 4px;font-size:16px;color:var(--accent)}
 .xi-sub{margin:0 0 10px;color:var(--text-dim);font-size:14.5px}
 .xi-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
 .xi-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0;font-size:13px;color:var(--text-dim)}
@@ -14,6 +14,7 @@
 .xi-card[data-again="1"] .xi-again{display:block}
 .xi-again{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:var(--ok-bg);color:var(--ok);font-size:14px}
 .xi-h{margin:12px 0 6px;font-size:14px;font-weight:600;color:var(--accent)}
+.xi-h:focus{outline:none}.xi-h:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .xi-ans{padding:12px 14px;border-radius:8px;background:var(--accent-bg);font-family:Georgia,"Iowan Old Style","Source Serif 4",serif;font-size:16px;line-height:1.6}
 .xi-pt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:0 0 6px;border-radius:8px;background:var(--surface);font-family:Georgia,"Iowan Old Style","Source Serif 4",serif;font-size:15.5px;cursor:pointer}
 .xi-read{cursor:default}

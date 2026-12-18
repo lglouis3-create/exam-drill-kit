@@ -22,6 +22,8 @@ if(!fs.existsSync(course)) fail(course + ' does not exist');
 if(!fs.existsSync(path.join(src, 'features', NAME, 'module.json'))) fail('the module is not copied into ' + path.join(src, 'features', NAME));
 const text = fs.readFileSync(course, 'utf8');
 if(text.includes(TAG)) fail(`course.js already switches ${NAME} on (this script runs once per course)`);
+if(fs.existsSync(path.join(src, FILE))) fail(`${FILE} already exists in ${src}`);
+if(/\bEXPLAIN_IT\b/.test(fs.readdirSync(src).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n'))) fail('the course already declares EXPLAIN_IT');
 const line = fs.readFileSync(path.join(kit, 'features', NAME, 'current', 'test.js'), 'utf8').split('\n').find(l => l.startsWith('const FIX = '));
 if(!line) fail('current/test.js has no `const FIX = ` line');
 const FIX = vm.runInNewContext(line + '\n;FIX', {});

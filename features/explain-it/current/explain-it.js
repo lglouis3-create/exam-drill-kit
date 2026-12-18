@@ -28,21 +28,21 @@ const xe = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '
 const XI_PROJECT = OPT.project ? `your ${OPT.project} Claude project` : 'this course\'s Claude project';
 const XI_COURSE = (typeof COURSE !== 'undefined' && COURSE.title) || '';
 
-function xiCard(e, c, k, n){
+function xiCard(e, c, k){
   const kind = c.kind === 'connect' ? 'Connect' : 'Question';
   const of = e.cards.filter(x => x.kind === c.kind), at = of.indexOf(c) + 1;
   const pts = c.pts.map((p, j) => `<label class="xi-pt"><input type="checkbox" data-xi-tick="${j}"><span>${xe(p[0])} <i>${xe(p[1])}</i></span></label>`).join('');
   const read = c.pts.map(p => `<div class="xi-pt xi-read"><span>${xe(p[0])} <i>${xe(p[1])}</i></span></div>`).join('');
   return `<div class="xi-card" data-xi-card="${k}" data-mode="ask">
-<div class="xi-top"><span>${kind} ${at} of ${of.length}</span><b class="xi-badge" aria-live="polite"></b></div>
+<div class="xi-top"><span>${kind} ${at} of ${of.length}</span><b class="xi-badge"></b></div>
 <p class="xi-q">${xe(c.q)}</p>
 <div class="xi-ask"><p class="xi-again">The answer is hidden again. Say it from memory now.</p>
 <div class="xi-btns"><button type="button" class="xi-main" data-xi="reveal">Reveal</button><button type="button" data-xi="learn">Learn it first</button></div></div>
-<div class="xi-learn"><p class="xi-h">Read this answer once</p><div class="xi-ans">${xe(c.ans)}</div><p class="xi-h">The parts to remember</p>${read}
+<div class="xi-learn"><p class="xi-h" tabindex="-1">Read this answer once</p><div class="xi-ans">${xe(c.ans)}</div><p class="xi-h" tabindex="-1">The parts to remember</p>${read}
 <div class="xi-btns"><button type="button" class="xi-main" data-xi="hide">Hide them and ask me again</button></div></div>
-<div class="xi-shown"><p class="xi-h">A full answer</p><div class="xi-ans">${xe(c.ans)}</div><p class="xi-h">Tick each part your answer had</p>${pts}
+<div class="xi-shown"><p class="xi-h" tabindex="-1">A full answer</p><div class="xi-ans">${xe(c.ans)}</div><p class="xi-h" tabindex="-1">Tick each part your answer had</p>${pts}
 ${c.note ? `<p class="xi-note">${xe(c.note)}</p>` : ''}
-<p class="xi-h">How did it go?</p>
+<p class="xi-h" tabindex="-1">How did it go?</p>
 <div class="xi-rate"><button type="button" data-xi-rate="Forgot" aria-pressed="false">Forgot</button><button type="button" data-xi-rate="Partly" aria-pressed="false">Partly</button><button type="button" data-xi-rate="Knew" aria-pressed="false">Knew</button></div>
 <div class="xi-btns"><button type="button" class="xi-link" data-xi="again">Hide and try again</button></div></div>
 </div>`;
@@ -55,8 +55,7 @@ function xiChrome(e){
 function xiBlock(e){
   const ex = e.cards.map((c, k) => [c, k]).filter(([c]) => c.kind === 'explain');
   const co = e.cards.map((c, k) => [c, k]).filter(([c]) => c.kind === 'connect');
-  const n = e.cards.length;
-  const part = (list, h, line) => list.length ? `<h4 class="xi-sec">${h}</h4><p class="xi-sub">${line}</p>` + list.map(([c, k]) => xiCard(e, c, k, n)).join('') : '';
+  const part = (list, h, line) => list.length ? `<h5 class="xi-sec">${h}</h5><p class="xi-sub">${line}</p>` + list.map(([c, k]) => xiCard(e, c, k)).join('') : '';
   const chrome = OPT.chrome ? `<div class="xi-claude"><p class="xi-top"><span>On a computer, in Chrome</span></p><p class="xi-ct">Claude in Chrome walkthrough</p>
 <p class="xi-sub">Keep this page open in Chrome and open Claude in the side panel. Paste this line there: Claude reads the page, walks you through ${xe(e.title)} and has you explain it back.</p>
 <div class="xi-btns"><button type="button" class="xi-main" data-xi="copy-chrome">Copy starter for Claude in Chrome</button><span class="xi-copied" aria-live="polite"></span></div>
@@ -65,9 +64,9 @@ function xiBlock(e){
 <p class="xi-sub">This copies a prompt built from the cards you rated Forgot or Partly, or have not rated, and the parts you did not tick. Paste it into ${xe(XI_PROJECT)} and answer out loud with voice mode; there Claude checks you against the slides and transcripts.</p>
 <div class="xi-btns"><button type="button" class="xi-main" data-xi="copy-voice">Copy prompt for ${xe(XI_PROJECT)}</button><span class="xi-copied" aria-live="polite"></span></div>
 <details><summary>See what the button copies</summary><pre class="xi-text" data-xi-text="voice"></pre></details></div>` : '';
-  const claude = chrome || voice ? `<h4 class="xi-sec">Talk it through with Claude</h4>${chrome}${voice}` : '';
+  const claude = chrome || voice ? `<h5 class="xi-sec">Talk it through with Claude</h5>${chrome}${voice}` : '';
   return `<div class="xi" data-xi-block="${xe(e.section)}">
-<h3 class="xi-h3">Explain it: ${xe(e.title)}</h3>
+<h4 class="xi-h3">Explain it: ${xe(e.title)}</h4>
 <p class="xi-sub">Answer each question out loud or in your head, then tap Reveal. Don't know it yet? Tap Learn it first.</p>
 ${part(ex, 'Explain it cards', 'One question at a time.')}${part(co, 'Connect two ideas', 'Two facts from this section. Say how they link.')}
 <p class="xi-tally" aria-live="polite"></p>
@@ -79,7 +78,7 @@ ${claude}</div>`;
 function xiInsert(html){
   let out = String(html);
   for(const e of XI){
-    const m = new RegExp(`<section\\b[^>]*\\bid="${e.section}"[^>]*>`).exec(out);
+    const m = new RegExp(`<section\\b[^>]*\\sid="${e.section}"[^>]*>`).exec(out);
     if(!m) continue;
     const end = out.indexOf('</section>', m.index + m[0].length);
     if(end < 0) continue;
@@ -125,7 +124,7 @@ function xiReset(card, mode, again){
   card.querySelectorAll('[data-xi-tick]').forEach(b => { b.checked = false; b.closest('.xi-pt').classList.remove('xi-on'); });
   card.querySelectorAll('[data-xi-rate]').forEach(b => b.setAttribute('aria-pressed', 'false'));
   const badge = card.querySelector('.xi-badge');
-  if(badge) badge.textContent = again ? 'Learned once' : '';
+  if(badge){ badge.textContent = again ? 'Learned once' : ''; delete badge.dataset.r; }
 }
 
 function xiCopy(btn, text, pre){
@@ -135,10 +134,14 @@ function xiCopy(btn, text, pre){
       try { const r = document.createRange(); r.selectNodeContents(pre); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch(e){} }
     say('Copy was blocked. The text below is selected: press and hold it to copy.');
   };
+  let done = false;
+  const once = f => () => { if(done) return; done = true; f(); };
+  const ok = once(() => say('Copied.')), no = once(fallback);
   try {
-    if(!navigator.clipboard || !navigator.clipboard.writeText) return fallback();
-    navigator.clipboard.writeText(text).then(() => say('Copied.'), fallback);
-  } catch(e){ fallback(); }
+    if(!navigator.clipboard || !navigator.clipboard.writeText) return no();
+    setTimeout(no, 1500);   // a copy that never settles falls back too
+    navigator.clipboard.writeText(text).then(ok, no);
+  } catch(e){ no(); }
 }
 
 function xiClick(ev){
@@ -160,7 +163,9 @@ function xiClick(ev){
   else if(act === 'copy-chrome'){ const e = XI_BY[block.dataset.xiBlock]; xiCopy(b, xiChrome(e), block.querySelector('[data-xi-text="chrome"]')); }
   else if(act === 'copy-voice'){ xiUpdate(block); xiCopy(b, xiPrompt(block), block.querySelector('[data-xi-text="voice"]')); }
   else return;
-  if(card && (act === 'reveal' || act === 'learn')){ const f = card.querySelector(act === 'reveal' ? '.xi-shown .xi-h' : '.xi-learn .xi-h'); if(f && f.scrollIntoView) try { f.scrollIntoView({block: 'nearest'}); } catch(e){} }
+  /* the pressed button is hidden by the change, so the focus moves to what replaced it */
+  if(card && (act === 'reveal' || act === 'learn')){ const f = card.querySelector(act === 'reveal' ? '.xi-shown .xi-h' : '.xi-learn .xi-h'); if(f) try { f.focus({preventScroll: true}); f.scrollIntoView({block: 'nearest'}); } catch(e){} }
+  if(card && (act === 'hide' || act === 'again')){ const f = card.querySelector('[data-xi="reveal"]'); if(f) try { f.focus({preventScroll: true}); } catch(e){} }
   xiUpdate(block);
 }
 
