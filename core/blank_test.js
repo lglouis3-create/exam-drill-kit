@@ -390,7 +390,7 @@ const testJs = src => child.spawnSync('node', ['test.js'], {cwd: src, encoding: 
 
       // ---- a fixed paper: typed, kept through a reload, graded, recorded, shown ----
       await page.evaluate(() => { EXAM.blanks = 3; });
-      await page.click('#nav button[data-v="exam"]');
+      await L.tab(page, 'exam');
       check(await page.evaluate(() => /fill-in-the-blank/.test((document.getElementById('exTypedNote') || {}).textContent || '')), 'the exam page says the paper draws fill-in-the-blank items');
       await page.evaluate(() => { drawPaper = () => [byId('bt-vdr'), byId('bt-cal'), byId('bt-ma1')]; });
       await page.click('#startExam');
@@ -424,7 +424,7 @@ const testJs = src => child.spawnSync('node', ['test.js'], {cwd: src, encoding: 
 
     // ---- a paper whose saved pick is far over the cap (a value set by script, or an old save) ----
     { const {ctx, page, errors} = await L.openPage(browser, on.page);
-      await page.click('#nav button[data-v="exam"]');
+      await L.tab(page, 'exam');
       await page.evaluate(() => { drawPaper = () => [byId('bt-sal')]; });
       await page.click('#startExam');
       await page.evaluate(() => { EX.picks[0] = 'y'.repeat(3 * 1024 * 1024); finishExam(false); });
