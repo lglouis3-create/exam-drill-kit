@@ -322,6 +322,17 @@ const quizOn = (page, ids) => page.evaluate(ids => {
   return !!Q.current;
 }, [].concat(ids));
 
+/* Open a tab the way a student does: a tab in the More menu (views.js navArrange) is
+   reached by opening More first. Works for a tab in the strip too. */
+async function tab(page, v){
+  const where = await page.evaluate(v => {
+    const b = document.querySelector(`#nav button[data-v="${v}"]`), m = document.getElementById('navmenu');
+    return {inMenu: !!(b && b.closest && b.closest('#navmenu')), open: !!(m && m.classList.contains('open'))};
+  }, v);
+  if(where.inMenu && !where.open) await page.click('#navmore');
+  await page.click(`#nav button[data-v="${v}"]`);
+}
+
 module.exports = {browserType, BROWSER, BROWSER_NAME, PAGE, check, skip, notRun, notRunCase, finish, playwright, launch, openFile, serve, engine, scratchRepo,
-                  scratchBuild, scratchAdd, featureOn, openPage, quizOn, pageUrl, openFromDisk, OPEN_CTX,
+                  scratchBuild, scratchAdd, featureOn, openPage, quizOn, pageUrl, openFromDisk, OPEN_CTX, tab,
                   counts: () => ({fails, passes, skipped: skipped.length, notRun: notRunCases.length})};

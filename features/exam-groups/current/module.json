@@ -1,0 +1,17 @@
+{
+ "name": "exam-groups",
+ "version": "v2",
+ "does": "Guides, Tell apart and Reference drawn as one folder per exam, the exam being studied open, and inside each exam one folder per professor (a section for several professors in an \"Across professors\" folder, first); inside a professor's folder each section is a closed row whose header is its heading (an \"Across professors\" row names its professors), and the professors' folders stand two to a row when the exam's folder is at least 900 px wide (a container query: on a kit page, at most 860 px wide, only where a course widens the page); with the switch (on by default) a row of buttons, one per exam with its date, shows one exam at a time, the others hidden until find-in-page reaches them (in a browser that supports hidden=\"until-found\"; elsewhere they are reached with the switch). Which exam and professor each section belongs to comes from the course's EXAM_GROUPS (a data file listed in course.js `files`: section id -> lecture id(s) from course.js `lectures`, or {exam, prof}; every professor in course.js `professors`) with course.js `lectures`, `exams`, `professors` and `activeExam`. Jumps, the jump list, in-page links, Back and printing reach a section inside a closed folder or row; the place after a reload is the core's own and can be a line inside a folder or row that is closed. Stores on this device, under the course's namespace: <ns>:readExam (the exam picked with the switch, per tab, with the active exam it was picked under; not used once course.js `activeExam` changes) and <ns>:readExamOpen (the exam and professor folders the reader opened or closed by their header); rows are not stored; nothing in the progress.",
+ "source": "DEENT src/examfold_ui.js (first commit b7fb866, 2026-11-14), with its tests src/examfold_test.js and src/examswitch_test.js, at DEENT 955e7ba (branch claude/jolly-bell-k7ur5m, the state after main a9158c3)",
+ "js": ["exam-groups.js"],
+ "css": ["exam-groups.css"],
+ "step": "step.js",
+ "options": {
+  "tabs": {"default": ["guide", "tell", "ref"], "about": "the reading tabs drawn in exam folders: \"guide\" (Guides), \"tell\" (Tell apart), \"ref\" (Reference)"},
+  "start": {"default": {"guide": "section, h3", "tell": "section, h3", "ref": "section, h3"}, "about": "per tab, a CSS selector for the top-level elements that start a section (a section runs to the next one); a tab not named keeps \"section, h3\" (DEENT's Guides start at its deck headings: {\"guide\": \"h2.gdeck\"})"},
+  "switch": {"default": true, "about": "a row of buttons, one per exam, that shows one exam's folder at a time (DEENT, 2026-12-05); false: every exam folder has its own header and opens and closes on its own. A tab with one exam has no switch"},
+  "byProfessor": {"default": true, "about": "one folder per professor inside each exam's folder; false: the exam's sections directly in its folder"},
+  "profNames": {"default": {}, "about": "the name a professor's folder shows, by the name course.js `professors` and `lectures` spell (for example {\"Smith\": \"Dr. Smith\"}); a professor not named shows as spelled"}
+ },
+ "test": "test.js"
+}
