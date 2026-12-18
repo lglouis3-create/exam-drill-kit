@@ -138,7 +138,7 @@ const PARTS = {guide: '#rl-fix-g', tell: '#rl-fix-t', ref: '#rl-fix-r'};
       const cs = e => getComputedStyle(e);
       return {cls: ts.map(t => t.className), headH: head.getBoundingClientRect().height, rowDisp: cs(body[0]).display,
         labels: body.every(tr => [...tr.cells].slice(1).every((c, i) => c.getAttribute('data-rl-label') === heads[i + 1])),
-        before: cs(r.cells[1], '::before').content, name: cs(r.cells[0]).fontWeight, src: r.cells[r.cells.length - 1].classList.contains('rl-src'),
+        before: getComputedStyle(r.cells[1], '::before').content, name: cs(r.cells[0]).fontWeight, src: r.cells[r.cells.length - 1].classList.contains('rl-src'),
         stacked: tiles.every((t, i) => !i || t.top >= tiles[i - 1].bottom - 1), inside: tiles.every(t => t.left >= 0 && t.right <= innerWidth + 1),
         roles: card.getAttribute('role') === 'table' && body.every(tr => tr.getAttribute('role') === 'row') && [...head.cells].every(c => c.getAttribute('role') === 'columnheader'),
         whs: [...ts[1].querySelectorAll('[data-rl-label]')].map(c => c.getAttribute('data-rl-label')).filter((x, i, a) => a.indexOf(x) === i),
@@ -218,15 +218,21 @@ const PARTS = {guide: '#rl-fix-g', tell: '#rl-fix-t', ref: '#rl-fix-r'};
     }
     const twice = await page.evaluate(() => { const A = FX.api('reading-layout'), one = A.layout(GUIDE_HTML); return one === A.layout(one); });
     check(twice, 'the Guides HTML handled twice is the same as handled once');
+    // a jump as a "Read" or "Explain more" button makes it (a data-jump button: exam-groups opens the folders on its way)
     const j = await page.evaluate(async () => {
       show('topics');
-      jump('guide', 'rl-row-2d6');
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.dataset.jump = 'guide:rl-row-2d6'; btn.textContent = 'Read';
+      document.getElementById('v-topics').appendChild(btn);
+      btn.click();
       const top = () => Math.round(document.getElementById('rl-row-2d6').getBoundingClientRect().top);
+      await new Promise(r => setTimeout(r, 150));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const a = top(); await new Promise(r => setTimeout(r, 600)); const b = top();
-      return {a, b, h: innerHeight};
+      btn.remove();
+      return {a, b, h: innerHeight, view: VIEW};
     });
-    check(j.a >= 0 && j.a < j.h && Math.abs(j.a - j.b) <= 2, 'a jump to a card\'s row lands on it, and it does not move after the tab is drawn', j);
+    check(j.view === 'guide' && j.a >= 0 && j.a < j.h && Math.abs(j.a - j.b) <= 2, 'a jump to a card\'s row lands on it, and it does not move after the tab is drawn', j);
     await page.evaluate(() => { const b = document.getElementById('backbtn'); if(b) b.click(); });
     const writes = await page.evaluate(() => window.__writes);
     check(!writes.length, 'nothing is written to storage while the tabs are drawn and used', writes);
