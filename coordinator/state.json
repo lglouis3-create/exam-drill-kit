@@ -7,6 +7,7 @@
     "pharmacokinetics":    {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null},
     "intro-pharmacology":  {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null},
     "bdk":                 {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null},
-    "apc3-outpatient":     {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null}
+    "apc3-outpatient":     {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null},
+    "renal":               {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null}
   }
 }
