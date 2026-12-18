@@ -162,6 +162,7 @@ is off says so on its card and offers the next question.
 
 `ci/deent_fixture.js` beside exam-groups' `current/` writes the fixture line of its test from a DEENT
 checkout (read-only); like `ci/bdk_facts.js` beside compare-tab's, it is not copied into a course.
+| `short-answer-graphs` | v1 | Intro-Pharmacology `929cd62` | a Short answer page (write, show the model answer, tick the key points) and a Graphs page (drill one figure's questions; a wrong pick names the reading question skipped) |
 
 `port_from_pk.py` beside a module's `current/` (equation-drill, wrong-number-diagnosis) is the
 script that wrote the module's code from Basic-Pharmacokinetics' files; each of its
