@@ -790,7 +790,7 @@ function sourceCounts(){
   // Three faults live only here: a page that scrolls sideways on a phone,
   // a value that renders as "undefined" or "NaN" in one view only, and a
   // colour that is only defined for one theme.
-  const tabs = await page.evaluate(() => [...document.querySelectorAll('#nav button')].map(b => b.dataset.v));
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('#nav button[data-v]')].map(b => b.dataset.v));
   for(const [w, label] of [[375, 'phone'], [1100, 'desktop']]){
     for(const scheme of ['light', 'dark']){
       const p2 = await browser.newPage({viewport: {width: w, height: 820}, colorScheme: scheme, serviceWorkers: 'block'});
