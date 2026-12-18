@@ -478,6 +478,18 @@ function examNumbers(){
   const used = new Set(QUESTIONS.map(q => (lecOf(q) || {}).exam).filter(e => e != null));
   return [...used].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
 }
+/* The exam line on Topics when the Exam filter picks one exam: what course.js
+   `examInfo[n]` says about that exam ({name, date, questions, minutes, blurb}, each
+   optional, or {exam:'<id>'} naming an entry of `exams`), then that exam's share of
+   the bank. A detail the course does not give is left out, never guessed. */
+function pickedExamInfo(n){
+  let e = (COURSE.examInfo || {})[n] || {};
+  if(e.exam) e = Object.assign({}, (COURSE.exams || []).find(x => x.id === e.exam) || {}, e);
+  const qs = QUESTIONS.filter(q => String((lecOf(q) || {}).exam) === String(n));
+  const facts = [e.questions ? `${e.questions} questions` : '', e.minutes ? `${e.minutes} minutes` : '', e.date ? esc(e.date) : ''].filter(Boolean);
+  return `<b>${esc(e.name || 'Exam ' + n)}</b>${facts.length ? ': ' + facts.join(', ') : ''}.
+  ${e.blurb ? esc(e.blurb) + '. ' : ''}Question bank for this exam: ${qs.length} across ${conceptsIn(qs).length} concepts.`;
+}
 /* Why the current filters select nothing, in words, for the notice on Topics. */
 function emptyReason(){
   if(FILTER.prof !== 'all' && !QUESTIONS.some(q => q.prof === FILTER.prof))
@@ -1432,11 +1444,12 @@ function renderTopics(){
   const counts = {};
   QUESTIONS.forEach(q => counts[q.prof] = (counts[q.prof]||0)+1);
 
+  const picked = FILTER.exam !== 'all' ? pickedExamInfo(FILTER.exam) : null;
   let h = `<h2>Pick a topic</h2>
-  <p class="sub">${esc(EXAM.name)}: ${EXAM.questions} questions, ${EXAM.minutes} minutes${EXAM.date ? ', ' + esc(EXAM.date) : ''}.
+  ${picked ? `<p class="sub" id="examInfo" data-exam="${esc(FILTER.exam)}">${picked}</p>` : `<p class="sub" id="examInfo">${esc(EXAM.name)}: ${EXAM.questions} questions, ${EXAM.minutes} minutes${EXAM.date ? ', ' + esc(EXAM.date) : ''}.
   ${EXAM.blurb ? esc(EXAM.blurb) + '. ' : ''}Question bank: ${QUESTIONS.length} across ${conceptsIn(QUESTIONS).length} concepts${
     requiredQs().length < QUESTIONS.length ? `, ${QUESTIONS.length - requiredQs().length} of them in optional topics outside ${esc(EXAM.name)}` : ''}.
-  ${examCountdown() ? '<b>' + esc(examCountdown()) + '</b>' : ''}</p>
+  ${examCountdown() ? '<b>' + esc(examCountdown()) + '</b>' : ''}</p>`}
   ${startHere(poolFor(null, null).length)}
   <p class="stamp">Built ${esc(BUILD.stamp || '')}${(BUILD.changelog||[]).length ? ' · <a href="#" id="whatsnew">all changes</a>' : ''}</p>
   ${newsCard()}`;
