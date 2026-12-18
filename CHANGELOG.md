@@ -2,6 +2,11 @@
 
 Dated kit changes, newest first.
 
+## 2026-12-18 (explain-it v1: an Explain it step for guide sections)
+- `features/explain-it/` (new): module v1. At the end of a guide section named in the course's `EXPLAIN_IT`, an Explain it step: question cards answered out loud or in the student's head, Reveal (a model answer that explains the why, its parts to tick, Forgot / Partly / Knew), Learn it first (the answer, then hidden and asked again), Connect two ideas cards, a tally of the ratings, and two buttons that copy a starter line for Claude in Chrome and a prompt for the course's Claude project built from the cards not rated Knew. Off unless a course names it in `features`; stores nothing; touches no core file and no other module.
+- The build step refuses an entry or card with a missing field, a section named twice, a tag or entity in a text field (the text is plain and escaped), or options of the wrong kind. `ci/oncourse.js` puts the test's fixture (Medicinal-chemistry's CYP3A4 cards) on the course's first guide section.
+- `FEATURES.md` explain-it, `features/README.md`.
+
 ## 2026-12-16 (structure-atlas v2: a board's button says it is open as soon as it opens)
 - `features/structure-atlas/current/structure-atlas.js`: a board's button set `aria-expanded` only on the board's `toggle` event, which comes a task after the board opens. In the WebKit run with every module on, a board opened by a jump was read in between (open, `aria-expanded="false"`). The button now also follows the board's `open` attribute as soon as it changes.
 
