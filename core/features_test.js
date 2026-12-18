@@ -185,14 +185,18 @@ const ALL = {'fx-probe': {version: 'v1', word: 'zz-word'}, 'fx-probe-throws': {v
           st.api + ' / ' + st.apiOff);
 
     // the tab
-    await page.click('#nav button[data-v="probe"]');
+    await L.tab(page, 'probe');
     const tab = await page.evaluate(() => ({text: (document.getElementById('probeTab') || {}).textContent, view: VIEW,
       hidden: document.getElementById('v-topics').classList.contains('hide'), color: getComputedStyle(document.getElementById('probeTab')).color,
       sel: document.querySelector('#nav button[data-v="probe"]').getAttribute('aria-selected')}));
     check(tab.text === 'probe tab zz-word 1', 'the tab draws its pane with the options and the build step\'s output', tab.text);
     check(tab.view === 'probe' && tab.hidden && tab.sel === 'true', 'the tab is the view on screen, the others hidden');
     check(tab.color === 'rgb(1, 2, 3)', 'the module\'s CSS is in the page', tab.color);
-    await page.click('#nav button[data-v="topics"]');
+    // a module tab under More (design check 12/16): More is marked and names it, and the menu is closed
+    const mm = await page.evaluate(() => { const more = document.getElementById('navmore'), b = document.querySelector('#navmenu button[data-v="probe"]');
+      return b ? {sel: more.getAttribute('aria-selected'), name: more.querySelector('.nm-cur').textContent, open: document.getElementById('navmenu').classList.contains('open')} : null; });
+    check(!!mm && mm.sel === 'true' && mm.name === 'Probe' && !mm.open, 'a module tab under More marks More and names it, and the menu is closed', JSON.stringify(mm));
+    await L.tab(page, 'topics');
     check(await page.evaluate(() => document.getElementById('v-probe').classList.contains('hide') && VIEW === 'topics'),
           'a core tab hides the module\'s pane again');
 
@@ -258,11 +262,11 @@ const ALL = {'fx-probe': {version: 'v1', word: 'zz-word'}, 'fx-probe-throws': {v
     check(thrown.flag === false && thrown.calls === 1, `a sample draw that throws leaves the flag off, and the next paper runs the hook once`, thrown);
 
     // a reading tab's HTML
-    await page.click('#nav button[data-v="ref"]');
+    await L.tab(page, 'ref');
     check(await page.evaluate(() => !!document.querySelector('#v-ref #probeRead')), 'the reading hook changes a reading tab\'s HTML before it is drawn');
 
     // Settings
-    await page.click('#nav button[data-v="settings"]');
+    await L.tab(page, 'settings');
     const set = await page.evaluate(() => { const b = document.querySelector('#v-settings [data-feature="fx-probe"] #probeSet');
       if(b) b.click(); return {title: (document.querySelector('#v-settings [data-feature="fx-probe"] h3') || {}).textContent, clicked: !!window.__probe.setting}; });
     check(set.title === 'Probe settings' && set.clicked, 'the Settings section is drawn at the end of Settings and wired', set);
@@ -283,17 +287,17 @@ const ALL = {'fx-probe': {version: 'v1', word: 'zz-word'}, 'fx-probe-throws': {v
     check(imp.miss === 'round' && imp.conv === 2, 'and on a progress read in by Import (upgradeDB)', imp);
 
     // a tab that throws when drawn
-    await page.click('#nav button[data-v="badtab"]');
+    await L.tab(page, 'badtab');
     await page.waitForTimeout(200);
     const bad = await page.evaluate(() => ({view: VIEW, tab: !!document.querySelector('#nav button[data-v="badtab"]'),
       err: FX.errors.filter(e => e.module === 'fx-probe-badtab').map(e => e.where), on: FX.modules().find(m => m.name === 'fx-probe-badtab').on,
       before: window.__badRendered || 0, topics: !document.getElementById('v-topics').classList.contains('hide')}));
     check(bad.view === 'topics' && bad.topics && !bad.tab && bad.on === false && bad.err.includes('tab badtab'),
           'a module whose tab throws is switched off: its tab goes and the page shows Topics', bad);
-    await page.click('#nav button[data-v="quiz"]');
+    await L.tab(page, 'quiz');
     const after = await page.evaluate(() => window.__badRendered || 0);
     check(after === bad.before, 'its other hooks stop too', `${bad.before} then ${after}`);
-    await page.click('#nav button[data-v="probe"]');
+    await L.tab(page, 'probe');
     check(await page.evaluate(() => (document.getElementById('probeTab') || {}).textContent === 'probe tab zz-word 1'),
           'the other modules keep working');
     // a paper hook that returns another length is refused: the drawn paper is kept and the module is

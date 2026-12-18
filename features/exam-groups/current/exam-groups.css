@@ -1,0 +1,97 @@
+/* exam-groups v2: the exam folders, the professor folders and the section rows of the reading tabs (DEENT examfold_ui.js, .rfold, .rxsw, .pcard, .prow) */
+.egx{margin:16px 0 0}
+.egx>summary{display:block;list-style:none;cursor:pointer;border-radius:var(--r,10px)}
+.egx>summary::-webkit-details-marker{display:none}
+.egx>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.egx .egbtn{display:flex;align-items:center;gap:12px;min-height:44px;box-sizing:border-box;text-align:left;
+  background:var(--paper);color:var(--text);border:2px solid var(--line);border-radius:var(--r,10px);padding:10px 14px}
+.egx>summary:hover .egbtn{border-color:var(--accent)}
+.egx .egtxt{flex:1;min-width:0}
+.egx .egname{display:block;font-size:17px;font-weight:700;line-height:1.3}
+.egx .egmeta{display:block;font-size:13px;color:var(--text-dim);margin-top:2px;overflow-wrap:anywhere}
+.egx .egchev{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);font-weight:500}
+.egx .egchev::before{content:'Open'}
+.egx[open]>summary .egchev::before{content:'Close'}
+.egx .egchev i{font-style:normal;display:inline-block;font-size:18px;line-height:1;transition:transform .15s}
+.egx[open]>summary .egchev i{transform:rotate(90deg)}
+.egx[open]>summary .egbtn{border-color:var(--accent);background:var(--accent-bg)}
+.egx .egbody{padding:2px 0 0;min-width:0}
+/* with the switch, the switch is the exam's control: the folder's own header is not shown */
+.egx.egxsw{margin:4px 0 0}
+.egx.egxsw>summary{display:none}
+.egx.egxsw>.egbody{padding:0}
+.egsw{display:grid;grid-template-columns:repeat(var(--egn,4),minmax(0,1fr));gap:8px;margin:14px 0 10px;max-width:46rem}
+.egsw button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;min-width:0;box-sizing:border-box;padding:6px 4px;
+  font:inherit;color:var(--text);background:var(--paper);border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.egsw button b{font-size:16px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.egsw button small{font-size:12.5px;color:var(--text-dim);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.egsw button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;color:light-dark(#fff,#0B1118)}
+.egsw button[aria-pressed=true] small{color:inherit}
+.egsw button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* a professor's folder */
+.egp{margin:14px 0;min-width:0;border:1px solid var(--line);border-left:6px solid var(--egpc,var(--line));border-radius:12px;background:var(--paper)}
+/* the professors' colours, in course.js `professors` order (exam-groups.js egCls): eight distinct, then again */
+.egp-sik{--egpc:var(--sik)}.egp-yen{--egpc:var(--yen)}.egp-p3{--egpc:#2f6b3a}.egp-p4{--egpc:#8a2d3b}
+.egp-p5{--egpc:#1f6f78}.egp-p6{--egpc:#9a4a14}.egp-p7{--egpc:#5c5a1e}.egp-p8{--egpc:#a3246b}
+/* the dark colours: light-dark() picks the second value when the page's color-scheme is dark, which only the
+   theme module sets (Match device on a dark device, or Dark picked); each is at least 7 : 1 on the dark paper.
+   A browser without light-dark() keeps the light colours above. */
+@supports (color:light-dark(#000,#fff)){
+.egp-p3{--egpc:light-dark(#2f6b3a,#5DC58C)}.egp-p4{--egpc:light-dark(#8a2d3b,#F2A0A8)}.egp-p5{--egpc:light-dark(#1f6f78,#5CC8D2)}
+.egp-p6{--egpc:light-dark(#9a4a14,#E7AE55)}.egp-p7{--egpc:light-dark(#5c5a1e,#CFCB6A)}.egp-p8{--egpc:light-dark(#a3246b,#F09AC4)}}
+.egp.egpx{border-left-style:double;--egpc:var(--text-dim)}
+.egp>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;min-height:44px;box-sizing:border-box;padding:10px 14px;border-radius:11px}
+.egp>summary::-webkit-details-marker{display:none}
+.egp>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.egp>summary>.egpchev{flex:none;color:var(--accent);font-size:13.5px;font-weight:500;white-space:nowrap}
+.egp>summary>.egpchev::before{content:'Open \203a'}
+.egp[open]>summary>.egpchev::before{content:'Close'}
+.egp[open]>summary{border-radius:11px 11px 0 0}
+.egp .egptxt{flex:1;min-width:0}
+.egp .egpname{display:block;font-size:17px;font-weight:700;line-height:1.25;color:var(--egpc,var(--text))}
+.egp.egpx .egpname{color:var(--text)}
+.egp .egpline{display:block;font-size:13.5px;line-height:1.35;color:var(--text-dim);margin-top:2px;overflow-wrap:anywhere}
+.egp .egpcount{flex:none;max-width:9rem;font-size:13px;color:var(--text-dim);text-align:right}
+.egp>.egpbody{padding:0;min-width:0}
+/* a section drawn as written (it has no heading to be its row's header) keeps the folder's inner margin */
+.egp>.egpbody>:not(details.egr){margin-left:14px;margin-right:14px}
+/* a section's row (DEENT .prow): its heading is the header, the section opens under it */
+.egr{margin:0;border-top:1px solid var(--line);min-width:0}
+.egr:last-child{border-radius:0 0 11px 11px}
+.egr>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;list-style:none;cursor:pointer;
+  min-height:44px;box-sizing:border-box;padding:10px 14px}
+.egr>summary::-webkit-details-marker{display:none}
+.egr>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.egr>summary>:is(h1,h2,h3,h4,h5,h6){grid-column:1;margin:0!important;padding:0!important;border:0!important;font-size:16.5px;line-height:1.35;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.egr>summary>.egrtags{grid-column:1;display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.egr>summary>.egrchev{grid-column:2;grid-row:1/span 2;color:var(--accent);font-size:13.5px;font-weight:500;white-space:nowrap}
+.egr>summary>.egrchev::before{content:'Open \203a'}
+.egr[open]>summary>.egrchev::before{content:'Close'}
+.egr[open]>summary{background:var(--accent-bg);border-bottom:1px solid var(--line)}
+.egr>:not(summary){margin-left:14px;margin-right:14px}
+.egr>summary+*{margin-top:12px}
+.egr>:last-child:not(summary){margin-bottom:16px}
+.egr>section{border-bottom:0;padding-bottom:0}
+.egtag{display:inline-block;font-size:12px;line-height:1.3;font-weight:600;color:var(--egpc,var(--text));border:1px solid var(--egpc,var(--line));border-radius:999px;padding:1px 8px;background:var(--paper)}
+/* the "Jump to a section" list: each exam's name before its sections */
+.refnav .egnavx{flex:0 0 100%;display:block;font-size:12.5px;line-height:1.3;margin:8px 0 0}
+.refnav .egnavx:first-child{margin-top:0}
+.refnav .egnavx b{display:inline-block;font-weight:700;color:var(--text);background:var(--accent-bg);border-radius:6px;padding:3px 8px}
+.refnav .egoff{display:none!important}
+/* an exam whose paper draws on earlier exams */
+.egcross{margin:16px 0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;max-width:46rem}
+.egcross p{margin:0}
+.egcross button{min-height:44px;margin:4px 4px 0 0;padding:4px 12px;font:inherit;font-weight:600;color:var(--accent);background:var(--paper);border:1px solid var(--accent);border-radius:999px;cursor:pointer}
+/* a wide exam folder: the professors' folders two to a row (DEENT: from 1100 px of screen). It follows the folder's own width
+   (a container query), since the kit's page is at most --maxw (860 px) wide on any screen: two columns of about 400 px would
+   be too narrow, so two columns need a folder at least 900 px wide (a course that widens the page). The Across professors
+   folder, the note on earlier exams, a folder with a section open and a folder alone take the whole width. Where container
+   queries or :has() are missing, the folders stay in one column */
+.egx{container:egx / inline-size}
+@container egx (min-width:900px){
+  .egx>.egbody:has(>details.egp){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
+  .egx>.egbody>.egpx,.egx>.egbody>.egcross,.egx>.egbody>details.egp:has(details.egr[open]),.egx>.egbody>details.egp:only-of-type{grid-column:1/-1}
+}
+@media (prefers-reduced-motion: reduce){.egx .egchev i{transition:none}}
+/* printing: every folder is opened (exam-groups.js); with the switch the exam folders' own headers are printed, as exam headings */
+@media print{.egsw,.egcross{display:none}.egx.egxsw>summary{display:block}.egx>summary .egchev,.egp>summary>.egpchev,.egr>summary>.egrchev{display:none}}

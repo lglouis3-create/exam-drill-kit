@@ -87,7 +87,7 @@ async function lightView(browser, file, width, dark, baseline){
   const {ctx, page, errors} = await L.openPage(browser, file, Object.assign({viewport: {width, height: 900}}, dark ? {colorScheme: 'dark'} : {}), consoleTrap);
   const cerr = []; page.on('console', m => { if(m.type() === 'error') cerr.push(m.text()); });
   const before = await snapshotState(page);
-  await page.click('#nav button[data-v="drugs"]');
+  await L.tab(page, 'drugs');
   await page.click('#v-drugs [data-listgroup="-1"]').catch(() => {});
   const hs = await headings(page, 'drugs');
   const want = Object.fromEntries(BDK_FIELDS.map(([f, l]) => [f, rgbStr(l)]));
@@ -177,7 +177,7 @@ const sideways = page => page.evaluate(() => document.documentElement.scrollWidt
       if(s0.code !== 0) check(false, 'the scratch copy without field-colours builds', s0.out.split('\n').pop());
       else {
         const {ctx, page} = await L.openPage(browser, s0.page, {viewport: {width: 390, height: 900}}, consoleTrap);
-        await page.click('#nav button[data-v="drugs"]');
+        await L.tab(page, 'drugs');
         baseline = [...new Set((await page.evaluate(() => window.__writes)).map(w => w.join(' ')))].sort();
         await ctx.close();
       }
@@ -219,7 +219,7 @@ const sideways = page => page.evaluate(() => document.documentElement.scrollWidt
       if(s2.code !== 0) check(false, 'the scratch copy with other options builds', s2.out.split('\n').pop());
       else {
         const {ctx, page, errors} = await L.openPage(browser, s2.page, {viewport: {width: 390, height: 900}}, consoleTrap);
-        await page.click('#nav button[data-v="drugs"]');
+        await L.tab(page, 'drugs');
         const hs = await headings(page, 'drugs');
         check(hs.filter(h => h.field === 'generic').length === FIX.tables.length && hs.filter(h => h.field === 'generic').every(h => h.color === rgbStr(o[0][1])) && hs.filter(h => h.field === 'category' || h.field === 'indication').every(h => h.color !== rgbStr(BDK_FIELDS[0][1]) && h.color !== rgbStr(BDK_FIELDS[1][1])),
               `options change the fields and colours: Generic takes ${o[0][1]}, Pharmacologic category and Common indications take none`, hs.slice(0, 5));
@@ -237,7 +237,7 @@ const sideways = page => page.evaluate(() => document.documentElement.scrollWidt
         else for(const [how, scheme, attr] of [['Dark picked', 'light', 'dark'], ['Match device on a dark device', 'dark', null], ['Light picked on a dark device', 'dark', 'light']]){
           const {ctx, page, errors} = await L.openPage(browser, s3.page, {viewport: {width: 390, height: 900}, colorScheme: scheme}, consoleTrap);
           await page.evaluate(a => { if(a) document.documentElement.setAttribute('data-theme', a); else document.documentElement.removeAttribute('data-theme'); }, attr);
-          await page.click('#nav button[data-v="drugs"]');
+          await L.tab(page, 'drugs');
           const hs = await headings(page, 'drugs');
           const darkOn = attr !== 'light';
           for(const [f, light, dark] of BDK_FIELDS){
