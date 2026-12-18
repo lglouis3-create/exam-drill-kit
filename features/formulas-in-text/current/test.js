@@ -155,7 +155,7 @@ const qfile = (qs, num) => '/* questions copied from Basic-Pharmacokinetics (ac2
     await L.quizOn(page, 'fxf-match');
     const optsText = await page.evaluate(() => [...document.querySelectorAll('#v-quiz select option')].map(o => o.textContent));
     check(optsText.includes('t1/2 = (0.693)/(k)') && !optsText.some(t => t.includes('{{')), 'a matching dropdown shows a ratio as (a)/(b)', optsText.join(' | '));
-    await page.click('#nav button[data-v="ref"]');
+    await L.tab(page, 'ref');
     const ref = await page.evaluate(() => { const p = document.getElementById('fxRefProbe'); return p ? p.innerHTML : null; });
     if(ref === null) L.skip('a fraction in a reading tab', 'this course\'s reference.js does not start the way the test expects');
     else check(ref === 'C = <span class="frac"><span class="fn">C<sub>0</sub></span><span class="fd">2</span></span>',

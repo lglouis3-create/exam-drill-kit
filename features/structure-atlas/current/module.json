@@ -1,0 +1,15 @@
+{
+ "name": "structure-atlas",
+ "version": "v2",
+ "does": "The Atlas tab as DEENT built it, on the core's Atlas, from the course's atlas.js written by gen_atlas.py (structures drawn with RDKit from SMILES checked against PubChem and ChEMBL by verify_pubchem.py): each tile with a priority badge (Core, Reference only, Needs verification), its deck page and exam, its text headed by its priority with the citations moved to Sources, Also in the lecture, Compare structures where a slide draws it otherwise, Deeper understanding and Sources; Show reference-only and Hide key features, each kept in this browser under <ns>:atlas:ref and <ns>:atlas:shade once the student presses it; folders by deck and exam; a structure drawn inside a reading tab (<span class=\"g2-mol\" data-fg=\"KEY\"></span>); and \"See it on the structure\", the annotated figure of exfig.js (gen_exfig.py, optional) under a question's explanation once it is answered. Course data: ATLAS (atlas.js) and optionally EXFIG_DATA (exfig.js), files listed in course.js `files`; course.js atlas: true.",
+ "source": "DEENT src/atlas_ui.js, src/mol_ui.js, src/exfig_ui.js (the module's code), src/gen_atlas.py, src/gen_exfig.py, src/verify_pubchem.py (the course-side tools beside it), at 955e7ba",
+ "js": ["structure-atlas.js"],
+ "css": ["structure-atlas.css"],
+ "step": "step.js",
+ "options": {
+  "referenceHidden": {"default": true, "about": "reference-only tiles start hidden, with \"Show reference-only (n)\" (DEENT); false: shown until the student hides them"},
+  "folders": {"default": true, "about": "the boards in one closed folder per deck and exam, the active exam's open, each board a closed entry (DEENT); false: the boards as the core lays them out"},
+  "legendNote": {"default": "", "about": "a sentence added to the legend under the search, such as which exam has no structures"}
+ },
+ "test": "test.js"
+}
