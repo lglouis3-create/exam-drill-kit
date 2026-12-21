@@ -25,12 +25,13 @@ dialog.sv-dlg.sv-fb[open]{display:block;position:fixed;top:8px;left:0;right:0;ma
 .sv-x{flex:0 0 auto}
 .sv-note{margin:8px 0 0;font-size:13.5px;color:var(--text-dim)}
 .sv-pic{margin:10px 0 0;position:relative;min-height:120px;border:1px solid var(--line);border-radius:8px;background:var(--surface);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.sv-img{display:block;max-width:100%;height:auto;max-height:calc(100dvh - 230px);margin:0 auto;object-fit:contain}
+.sv-img{display:block;max-width:100%;height:auto;max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);margin:0 auto;object-fit:contain}
 .sv-pic.sv-is-wait .sv-img,.sv-pic.sv-is-bad .sv-img{visibility:hidden;position:absolute}
 .sv-wait,.sv-err{margin:0;padding:16px;font-size:14px;color:var(--text-dim);text-align:center}
 .sv-err .btn{margin-top:8px}
 .sv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
 .sv-full{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--accent);font-size:14px}
+.sv-full[hidden]{display:none}   /* a page in omit: hidden, which display:inline-flex would otherwise override */
 .sv-ex{margin:10px 0 0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .sv-ex-h{margin:0 0 6px;font-size:15.5px;line-height:1.35;font-weight:600}
 .sv-ex-t{font-weight:600}

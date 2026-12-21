@@ -9,7 +9,7 @@
    2026-12-04). DEENT's own copy is catalogued as source-page-viewer v2-deent.
 
    Data, from a course file listed in course.js `files`:
-     SLIDE_DECKS  = {<deckId>: {label, pages, match: [strings], titles: {"<page>": title}}}
+     SLIDE_DECKS  = {<deckId>: {label, pages, match: [strings], titles: {"<page>": title}, omit: [pages]}}
      SLIDE_EXPLAIN = {"<deckId>/<page>": {title, lines: [...], said, cite}}   (optional)
    Pictures: deck/<deckId>/NN.webp beside the page (NN the page, two digits at least);
    a preview build (served at /preview/) reads them from the live site's folder (../).
@@ -25,26 +25,38 @@
       first in the line being the block's deck. A line that names no deck changes nothing
       in its block. A slide number written right after a deck's match string (in the same
       element, at most 40 characters on, with no sentence end or semicolon between: "Lecture
-      13 (MCMet.pdf), slide 30") goes to that deck instead.
+      13 (MCMet.pdf), slide 30") goes to that deck instead. A number written right after the
+      name of another lecture that is no deck stays text: a match string with more letters
+      or digits after it ("Absorption II", "Lecture 70"), or a "Lecture N" or "<file>.pdf"
+      that no match string covers ("Lecture 12", "Other.pdf"), when it ends closer to the
+      number than any deck's match string. A "Lecture N" or file name written right beside a
+      deck's match string, with only a space, a bracket, a comma, a colon or a dash between
+      ("Lecture 13 (MCMet.pdf)"), is taken as that deck's. An option's own label (the
+      bold "A. ..." before its explanation), the professor's quotation and the source flag
+      are not read for this.
    3. WHAT IS LINKED: "slide N", "Slide N", "slides N, M", "slides N–M" (any dash),
       "slides N and M". The first item becomes a control with its slide word ("slides 30–31"),
       every later item one of its own ("34"). A range opens at its first slide. A number
       outside the deck (0, or past `pages`) stays text, and so does a later list item
       followed by a unit ("slides 3, 9 days"). Never inside a button, link, figure or
-      drawing. The control is an inline span with the role of a button (so the line wraps as
-      written), reached with Tab and opened with Enter (pressed) or Space (let go); its name is its own text,
-      and its title says what it opens.
+      drawing, nor in a part that sits inside one. The control is an inline span with the role of a button (so the line wraps as
+      written), reached with Tab and opened with Enter (pressed) or Space (let go); its name is its own text
+      (a later item "3" is named "slide 3"), and its title says what it opens.
    4. THE CARD: under the source line, the picture of the first slide the source line links
-      (else the first the block links), "Slide N" and the slide's title; a tap opens it.
+      outside the professor's quotation (else in it, else the first the block links), "Slide
+      N" and the slide's title; a tap opens it. A page in the deck's `omit` list shows no
+      picture and asks for none.
    5. THE VIEWER: one modal <dialog>: deck label, "Slide N of P", the picture (fetched when
       shown; a message and Try again if it does not load), Previous and Next (off at the
       ends), "Open full size (new tab)", Close; with a SLIDE_EXPLAIN entry, "What this slide
-      teaches" with its lines, "In class: ..." and "Source: ...". Escape, Close or a tap on
+      teaches" with its lines, "In class: ..." and "Source: ...". A page in `omit`: "Slide N is
+      not shown here.", no picture asked for and no "Open full size"; Previous and Next go
+      through it as through any page. Escape, Close or a tap on
       the dimmed page closes it, and focus goes back to the control that opened it. The left
       and right arrow keys page while it is open.
 
-   Hooks: X.rendered only (no engine function is wrapped). Storage: none, and no request
-   other than the slide pictures.
+   Hooks: X.rendered only (no engine function is wrapped); a source line already done is
+   skipped on later passes. Storage: none, and no request other than the slide pictures.
    ========================================================================== */
 const SV_D = (typeof SLIDE_DECKS !== 'undefined' && SLIDE_DECKS && typeof SLIDE_DECKS === 'object') ? SLIDE_DECKS : null;
 const SV_E = (typeof SLIDE_EXPLAIN !== 'undefined' && SLIDE_EXPLAIN && typeof SLIDE_EXPLAIN === 'object') ? SLIDE_EXPLAIN : {};
@@ -63,12 +75,24 @@ const SV_RE = new RegExp('(slides?)[\\s\\xa0]+(' + SV_LIST + ')', 'gi');
 const SV_ITEM = new RegExp('(\\d{1,3})(?:\\s?' + SV_DASH + '\\s?(\\d{1,3}))?', 'g');
 const SV_STOP = /[.!?](?:\s|$)|;/;      // a sentence end or a semicolon between a deck name and its number
 
-/* each deck's match strings as one pattern: not inside a longer word, case ignored */
-const SV_MATCH = {};
+/* each deck's match strings as one pattern: not inside a longer word, case ignored; and the
+   same strings with more letters or digits after them ("Absorption II" for "Absorption I"),
+   which name another lecture */
+const SV_MATCH = {}, SV_NEAR = {};
+let SV_LONGEST = 0;
 SV_IDS.forEach(id => {
   const m = (SV_D[id].match || []).filter(s => typeof s === 'string' && s.trim());
-  if(m.length) SV_MATCH[id] = new RegExp('(?:^|[^A-Za-z0-9])(' + m.map(s => svRx(s.trim())).sort((a, b) => b.length - a.length).join('|') + ')(?![A-Za-z0-9])', 'gi');
+  if(!m.length) return;
+  m.forEach(s => { SV_LONGEST = Math.max(SV_LONGEST, s.trim().length); });
+  const alt = m.map(s => svRx(s.trim())).sort((a, b) => b.length - a.length).join('|');
+  SV_MATCH[id] = new RegExp('(?:^|[^A-Za-z0-9])(' + alt + ')(?![A-Za-z0-9])', 'gi');
+  SV_NEAR[id] = new RegExp('(?:^|[^A-Za-z0-9])((?:' + alt + ')[A-Za-z0-9]+)', 'gi');
 });
+/* a lecture or a file named the way source lines name decks: "Lecture 12", "Other.pdf" */
+const SV_GEN = /(?:^|[^A-Za-z0-9])(Lecture[\s\xa0]+\d+[A-Za-z0-9]*|[^\s()[\]{},;"']+\.pdf)(?![A-Za-z0-9])/gi;
+const SV_JOIN = /^[\s\xa0]*[([,:\u2013\u2014-]?[\s\xa0]*$/;   // what may sit between a deck's match string and its file name
+const SV_NEAR_GAP = 40;                 // how far before a number a deck's name still claims it
+const SV_WIN = SV_NEAR_GAP + SV_LONGEST + 1 + 100;   // the text looked at before a number (100: a file name beside a match string)
 
 /* the decks a source line names, in the order it first names them */
 function svDecksIn(text){
@@ -81,20 +105,41 @@ function svDecksIn(text){
   });
   return out.sort((a, b) => a.at - b.at).map(x => x.id);
 }
-/* the deck whose match string ends closest before `at` in `before`, when the number is
-   written right after it (40 characters at most, no sentence end or semicolon between) */
+/* every match of `re` in `t` as {s, e} (group 1's span) */
+function svSpans(re, t){
+  const out = [];
+  let m;
+  re.lastIndex = 0;
+  while((m = re.exec(t))){
+    const e = m.index + m[0].length;
+    out.push({s: e - m[1].length, e});
+    if(re.lastIndex === m.index) re.lastIndex++;
+  }
+  return out;
+}
+/* who claims a number written at the end of `before`: the deck whose name ends closest before
+   it (40 characters at most, no sentence end or semicolon between) -> its id; another
+   lecture's name ending closer than any deck's -> false (the number stays text); neither ->
+   null (the block's deck). Only the last SV_WIN characters are read. */
 function svNamedBefore(before){
-  let best = null, end = -1;
+  const t = before.length > SV_WIN ? before.slice(-SV_WIN) : before;
+  const real = [], near = [];
   SV_IDS.forEach(id => {
-    const re = SV_MATCH[id]; if(!re) return;
-    re.lastIndex = 0;
-    let m;
-    while((m = re.exec(before))){
-      const e = m.index + m[0].length;
-      if(e > end){ const gap = before.slice(e); if(gap.length <= 40 && !SV_STOP.test(gap)){ best = id; end = e; } }
-      if(re.lastIndex === m.index) re.lastIndex++;
-    }
+    if(!SV_MATCH[id]) return;
+    svSpans(SV_MATCH[id], t).forEach(x => real.push({s: x.s, e: x.e, id}));
+    svSpans(SV_NEAR[id], t).forEach(x => near.push({e: x.e}));
   });
+  const named = real.slice();
+  svSpans(SV_GEN, t).forEach(g => {
+    if(real.some(r => r.s < g.e && g.s < r.e)) return;              // part of a deck's match string ("Fixture Lecture 7")
+    const by = real.find(r => (r.e <= g.s && SV_JOIN.test(t.slice(r.e, g.s))) || (g.e <= r.s && SV_JOIN.test(t.slice(g.e, r.s))));
+    if(by) named.push({s: g.s, e: g.e, id: by.id});                 // "Lecture 13 (MCMet.pdf)": the deck's own file name
+    else near.push({e: g.e});
+  });
+  const ok = e => { const gap = t.slice(e); return gap.length <= SV_NEAR_GAP && !SV_STOP.test(gap); };
+  let best = null, end = -1;
+  named.forEach(r => { if(r.e > end && ok(r.e)){ best = r.id; end = r.e; } });
+  if(near.some(n => n.e > end && ok(n.e))) return false;
   return best;
 }
 const svPages = id => (SV_D[id] && SV_D[id].pages) || 0;
@@ -102,14 +147,17 @@ const svOmitted = (id, page) => !!(SV_D[id] && Array.isArray(SV_D[id].omit) && S
 const svInDeck = (id, a, b) => a >= 1 && b >= a && b <= svPages(id);
 
 /* scan(text, before, deck) -> [{s, e, deck, page, to}]: the parts of `text` that become
-   controls. before: the element's text ahead of `text`; deck: the block's deck. */
+   controls. before: the element's text ahead of `text`; deck: the block's deck. lead: the
+   first item of its "slides ..." (the one that carries the word). */
 function svScan(text, before, deck){
   const links = [];
   let m;
   SV_RE.lastIndex = 0;
   while((m = SV_RE.exec(text))){
     if(/[A-Za-z0-9]/.test(text[m.index - 1] || '')) continue;      // "subslide 3", "xslides 3"
-    const d = svNamedBefore((before || '') + text.slice(0, m.index)) || deck;
+    const nb = svNamedBefore((before || '') + text.slice(0, m.index));
+    if(nb === false) continue;                                      // right after another lecture's name
+    const d = nb || deck;
     if(!d) continue;
     const ls = m.index + m[0].length - m[2].length;
     let it, first = true;
@@ -117,7 +165,7 @@ function svScan(text, before, deck){
     while((it = SV_ITEM.exec(m[2]))){
       const a = +it[1], b = it[2] === undefined ? a : +it[2];
       const s = ls + it.index, e = s + it[0].length;
-      if(svInDeck(d, a, b)) links.push({s: first ? m.index : s, e, deck: d, page: a, to: b > a ? b : 0});
+      if(svInDeck(d, a, b)) links.push({s: first ? m.index : s, e, deck: d, page: a, to: b > a ? b : 0, lead: first});
       first = false;
     }
   }
@@ -127,6 +175,7 @@ function svScan(text, before, deck){
 /* ------------------------------------------------------------- linkifier */
 const SV_SKIP = 'button,a,svg,figure,script,style,code,input,select,textarea,label,summary,option,.sv-link,.sv-card,.cmpcell,.fgshow,[contenteditable]';
 const SV_PARTS = '.wtxt,.stepwhy,.teach,.cite';
+const SV_UNREAD = '.wtxt > b:first-child,.quote,.srcflag';   // text not read for the deck a number follows
 
 function svTitle(id, page){
   const t = SV_D[id] && SV_D[id].titles && SV_D[id].titles[String(page)];
@@ -146,6 +195,7 @@ function svLinkEl(text, l){
   const t = svTitle(l.deck, l.page);
   sp.title = 'Open ' + SV_D[l.deck].label + ', slide ' + l.page + (t ? ': ' + t : '');
   sp.textContent = text;
+  if(l.lead === false) sp.setAttribute('aria-label', (l.to ? 'slides ' : 'slide ') + text);   // "3" alone says nothing to a screen reader
   return sp;
 }
 
@@ -155,9 +205,9 @@ function svLinkify(el, deck){
   const nodes = [];
   let before = '', n;
   while((n = walk.nextNode())){
-    const skip = n.parentElement && n.parentElement.closest(SV_SKIP);
-    if(!skip || !el.contains(skip)) nodes.push({n, before});
-    before += n.data;
+    const p = n.parentElement;
+    if(!p || !p.closest(SV_SKIP)) nodes.push({n, before});           // never inside a button, link, figure ..., wherever it sits
+    if(!(p && p.closest(SV_UNREAD) && el.contains(p.closest(SV_UNREAD)))) before += n.data;
   }
   let count = 0;
   nodes.forEach(({n, before}) => {
@@ -188,7 +238,7 @@ function svCard(link){
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'sv-card';
   b.dataset.svDeck = id; b.dataset.svPage = String(page);
-  b.setAttribute('aria-label', 'Open slide ' + page + (t ? ': ' + t : '') + ', ' + SV_D[id].label);
+  b.setAttribute('aria-label', 'Slide ' + page + (t ? ' ' + t : '') + ': open it in the viewer, ' + SV_D[id].label);   // starts with the words it shows
   const om = svOmitted(id, page);
   b.innerHTML = (om ? '' : `<img loading="lazy" decoding="async" alt="" src="${svEsc(svSrc(id, page))}">`) +
     `<span class="sv-card-t"><b>Slide ${page}</b>${t ? ' ' + svEsc(t) : ''}</span>`;
@@ -197,14 +247,23 @@ function svCard(link){
   return b;
 }
 
+const SV_DONE = typeof WeakSet === 'function' ? new WeakSet() : null;   // source lines already done
 function svBlock(cite){
+  if(SV_DONE && SV_DONE.has(cite)) return;
   const scope = cite.parentElement; if(!scope) return;
+  if(SV_DONE) SV_DONE.add(cite);
+  if(cite.closest(SV_SKIP)) return;
   const decks = svDecksIn(svCiteText(cite));
   if(!decks.length) return;                                         // the source line names no deck: nothing changes
-  scope.querySelectorAll(SV_PARTS).forEach(el => { if(el.parentElement && el.parentElement.closest(SV_PARTS)) return; svLinkify(el, decks[0]); });   // a part inside another is done with it
+  scope.querySelectorAll(SV_PARTS).forEach(el => {
+    if(el.parentElement && el.parentElement.closest(SV_PARTS)) return;   // a part inside another is done with it
+    if(el.closest(SV_SKIP)) return;                                 // a part inside a button, link, label ...
+    svLinkify(el, decks[0]);
+  });
   const next = cite.nextElementSibling;
   if(next && next.classList.contains('sv-card')) return;
-  const first = cite.querySelector('.sv-link') || scope.querySelector('.sv-link');
+  const inCite = [...cite.querySelectorAll('.sv-link')];
+  const first = inCite.find(l => !l.closest('.quote')) || inCite[0] || scope.querySelector('.sv-link');
   if(first) cite.after(svCard(first));
 }
 
@@ -239,6 +298,10 @@ function svBuild(){
     e.preventDefault(); svGo(e.key === 'ArrowLeft' ? -1 : 1);
   });
   d.addEventListener('close', svClosed);
+  /* the browser's Escape closes a modal dialog itself; without one (the fallback) the key is ours */
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && d.classList.contains('sv-fb') && d.hasAttribute('open')){ e.preventDefault(); svClose(); }
+  });
   const img = d.querySelector('.sv-img');
   img.addEventListener('load', () => { if(img.getAttribute('src')) svState(''); });
   img.addEventListener('error', () => { if(img.getAttribute('src')) svState('bad'); });
@@ -278,10 +341,18 @@ function svDraw(again){
   note.hidden = !inRange;
   const img = q('.sv-img');
   img.alt = k.label + ', slide ' + n + (t ? ': ' + t : '');
-  q('.sv-full').href = svSrc(SV.deck, n);
-  if(svOmitted(SV.deck, n)){ img.removeAttribute('src'); q('.sv-full').hidden = true; svState('wait', 'Slide ' + n + ' is not shown here.'); }
-  else if((q('.sv-full').hidden = false) || (img.getAttribute('src') === src && img.complete && img.naturalWidth > 0)) svState('');
-  else { svState('wait', 'Loading slide ' + n + '\u2026'); img.src = src; }
+  const full = q('.sv-full');
+  if(svOmitted(SV.deck, n)){                                         // a page the course does not show: no picture, no link to one
+    img.removeAttribute('src');
+    full.removeAttribute('href');
+    full.hidden = true;
+    svState('wait', 'Slide ' + n + ' is not shown here.');
+  } else {
+    full.href = svSrc(SV.deck, n);
+    full.hidden = false;
+    if(img.getAttribute('src') === src && img.complete && img.naturalWidth > 0) svState('');
+    else { svState('wait', 'Loading slide ' + n + '\u2026'); img.src = src; }
+  }
   svExplain(q('.sv-ex'), SV.deck, n);
   const pv = q('[data-sv=prev]'), nx = q('[data-sv=next]'), act = document.activeElement;
   pv.disabled = n <= 1;
@@ -332,10 +403,6 @@ function svClosed(){
   const o = SV.opener; SV.opener = null;
   if(o && o.isConnected && typeof o.focus === 'function' && o.getClientRects().length){ try { o.focus({preventScroll: true}); } catch(e){ o.focus(); } }
 }
-/* the browser's Escape closes a modal dialog itself; without one (the fallback) the key is ours */
-document.addEventListener('keydown', e => {
-  if(e.key === 'Escape' && SV.dlg && SV.dlg.classList.contains('sv-fb') && SV.dlg.hasAttribute('open')){ e.preventDefault(); svClose(); }
-});
 
 /* ------------------------------------------------------------------ hooks */
 function svActivate(t){

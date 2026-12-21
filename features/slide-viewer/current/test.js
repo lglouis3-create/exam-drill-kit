@@ -7,42 +7,57 @@
  *
  * On the course's own data, when it has SLIDE_DECKS: how many questions' source lines name a
  * deck (none is reported as a skip, since nothing would be linked), and a deck whose picture
- * folder (deck/<deckId>/ beside the page) exists has a picture for every page.
+ * folder (deck/<deckId>/ beside the page) exists has a picture for every page it shows, and none
+ * for a page in its `omit` list (a page left out is not committed beside the page).
  *
  * The build refuses: an unknown key in a deck; a deck without pages; a title for a page
  * outside its deck; a tag or an entity in a title; a SLIDE_EXPLAIN entry for a page outside
- * its deck, or with an unknown key, or for a deck that does not exist; SLIDE_EXPLAIN without
- * SLIDE_DECKS. Each stops the build with a sentence naming the entry, and no page is written.
+ * its deck, or with an unknown key, or for a deck that does not exist; an `omit` page outside
+ * its deck; a match string found inside another deck's; SLIDE_EXPLAIN without SLIDE_DECKS.
+ * Each stops the build with a sentence naming the entry, and no page is written.
  *
  * On a scratch copy of the course with a fixture (two decks, four and three slides, tiny
  * WebP pictures written beside the page, with deck B's slide 3 left out to show a missing
- * picture; one SLIDE_EXPLAIN entry; three questions), in the browser the job names, at 390 px:
+ * picture and deck B's slide 1 in its `omit` list, with no picture; one SLIDE_EXPLAIN entry;
+ * four questions), in the browser the job names, at 390 px:
  *   - nothing is linked before an answer;
  *   - after the answer, in the option explanations, the concept box and the source line:
  *     "slide 2", "Slide 1", "slides 3–4" (one control, opening 3), "slides 1, 3 and 5" (1 and
  *     3, not 5: deck A has 4 slides) go to the source line's first deck; "Fixture Absorption I
- *     slide 2" goes to deck B; "Fixture Absorption II" is not deck B's match string; "Slides
- *     0 and 99" and "subslide 3" stay text; each control is a span with role=button,
- *     tabindex=0 and a title naming the deck and slide;
+ *     slide 2" goes to deck B; "Fixture Absorption II ... (slide 3)" stays text (another
+ *     lecture's name, not deck B's match string); "Slides 0 and 99" and "subslide 3" stay
+ *     text; exactly these controls and no others; each control is a span with role=button,
+ *     tabindex=0 and a title naming the deck and slide, a later list item named "slide N";
+ *   - a second pass of the hook over the same answer adds no control and no second card;
+ *   - "slide N" inside a figure, a button, code, or a part that sits inside a button or a
+ *     label stays text;
+ *   - an option's own label naming a deck does not claim the number in its explanation;
  *   - one card under the source line with the picture of the first slide the source line
- *     links, "Slide 2" and its title;
+ *     links, "Slide 2" and its title, its accessible name starting with those words;
  *   - the card opens the viewer: role=dialog, aria-modal, focus inside it, the deck label,
  *     "Slide 2 of 4" and the title, the picture loaded, lazy, with alt "<deck label>, slide
  *     2: <title>", "Open full size" in a new tab, "What this slide teaches: <title>" with its
  *     lines, "In class: ..." and "Source: ..."; Next and Previous step through the deck and
  *     are off at its ends; the arrow keys page; a range opens at its first slide with its
  *     "Cited: slides 3–4." line; Escape closes it and focus returns to the card; Enter and
- *     Space on a slide link open it, Close closes it and focus returns to the link;
+ *     Space on a slide link open it, Close closes it and focus returns to the link, and a tap
+ *     on the dimmed page around it closes it;
  *   - a missing picture: the card shows its text alone, the viewer says the picture did not
  *     load and offers Try again;
+ *   - a page in `omit`: the card has no picture and asks for none, the viewer says "Slide 1 is
+ *     not shown here." with no visible "Open full size" and no address on it, and Previous
+ *     and Next go through it; no request for its picture;
  *   - a question whose source line names no deck: nothing linked, no card;
+ *   - a preview build (build.py --preview) reads the pictures from ../deck/;
  *   - nothing scrolls sideways at 390 px (the page with the card, the open viewer);
  *   - the viewer's colours are the core's --paper and --text, in light and in dark;
  *   - while the links, the card and the viewer are used, nothing is written to
  *     localStorage or sessionStorage (the core's own place-after-reload key, <ns>:place,
  *     aside), no IndexedDB database is opened, and the only requests are slide pictures;
  *   - the parser: a later number followed by a unit ("slides 3, 9 days") is not linked, a
- *     clock time is not a slide, "slides 2–3 and 4" is two controls;
+ *     clock time is not a slide, "slides 2–3 and 4" is two controls; a number after
+ *     "Fixture Absorption II", "Lecture 12", "Other.pdf" or "Fixture Lecture 70" is not linked;
+ *     a deck's own file name beside its match string keeps the number on that deck;
  *   - no page error.
  * With the module on and no SLIDE_DECKS, the same question's explanations, concept box and
  * source line are as the copy with the module off draws them, with no control, card or viewer.
@@ -56,7 +71,7 @@ const {check} = L;
 delete process.env.DRILL_PAGE;
 
 /* the fixture: two decks, one explanation, three questions (test data, not a course's) */
-const DECKS = {"svA": {"label": "Fixture deck A: Drug metabolism", "pages": 4, "match": ["SVDeckA.pdf", "Fixture Lecture 7"], "titles": {"1": "CYP families", "2": "CYP3A4 substrates", "3": "Inhibitors and inducers", "4": "Phase II"}}, "svB": {"label": "Fixture deck B: Absorption", "pages": 3, "match": ["SVDeckB.pdf", "Fixture Absorption I"], "titles": {"2": "Passive diffusion", "3": "Carrier transport"}}};
+const DECKS = {"svA": {"label": "Fixture deck A: Drug metabolism", "pages": 4, "match": ["SVDeckA.pdf", "Fixture Lecture 7"], "titles": {"1": "CYP families", "2": "CYP3A4 substrates", "3": "Inhibitors and inducers", "4": "Phase II"}}, "svB": {"label": "Fixture deck B: Absorption", "pages": 3, "match": ["SVDeckB.pdf", "Fixture Absorption I"], "titles": {"2": "Passive diffusion", "3": "Carrier transport"}, "omit": [1]}};
 const EXPLAIN = {"svA/2": {"title": "CYP3A4 substrates", "lines": ["CYP3A4 metabolises about one third of clinical drugs.", "It is the main CYP of the small intestine."], "said": "Every drug is profiled for 3A4 and 2D6 at a minimum.", "cite": "Fixture Lecture 7 (SVDeckA.pdf), slide 2; lecture"}};
 const QS = [
   {id: 'sv-q1', stem: 'Which isoform metabolises about one third of clinical drugs?', options: [
@@ -72,8 +87,13 @@ const QS = [
    teach: 'A bare slide 1 with no deck named stays text.', cite: 'Some other lecture (Other.pdf) slide 2'},
   {id: 'sv-q3', stem: 'Which transport needs a carrier?', options: [
     {t: 'Carrier transport', correct: true, why: 'It is on slide 3; slides 1–3 cover absorption.'},
-    {t: 'Passive diffusion', correct: false, why: 'Passive diffusion needs no carrier (slide 2).'}],
-   teach: 'Carriers can be saturated (slide 3).', cite: 'Fixture Absorption I (SVDeckB.pdf) slide 3'}
+    {t: 'Passive diffusion', correct: false, why: 'Passive diffusion needs no carrier (slide 2).'},
+    {t: 'Fixture Lecture 7', correct: false, why: 'Not absorption (slide 2).'}],
+   teach: 'Carriers can be saturated (slide 3).', cite: 'Fixture Absorption I (SVDeckB.pdf) slide 3'},
+  {id: 'sv-q4', stem: 'Which slide of deck B is not shown?', options: [
+    {t: 'The first', correct: true, why: 'Slide 1 is left out of the fixture.'},
+    {t: 'The second', correct: false, why: 'Slide 2 is shown.'}],
+   cite: 'Fixture Absorption I (SVDeckB.pdf) slide 1'}
 ];
 /* tiny WebP pictures, 64 x 48, one colour each (written with Pillow) */
 const WEBP = [
@@ -90,7 +110,7 @@ const qFile = () => '/* slide-viewer test questions */\n' + QS.map(q => `QUESTIO
   sub:TOPICS[0].subs[0].id, skill:COURSE.skills[0].id, source:'slide', tags:[]}, ${JSON.stringify(Object.assign({}, q, {concept: q.id}))}));`).join('\n') + '\n';
 function pictures(src){
   const repo = path.dirname(src);
-  [['svA', [1, 2, 3, 4]], ['svB', [1, 2]]].forEach(([id, pages]) => {
+  [['svA', [1, 2, 3, 4]], ['svB', [2]]].forEach(([id, pages]) => {
     fs.mkdirSync(path.join(repo, 'deck', id), {recursive: true});
     pages.forEach((p, i) => fs.writeFileSync(path.join(repo, 'deck', id, String(p).padStart(2, '0') + '.webp'), Buffer.from(WEBP[i % WEBP.length], 'base64')));
   });
@@ -138,9 +158,13 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     for(const [id, d] of Object.entries(X.D)){
       const dir = path.join(L.PAGE.ROOT, 'deck', id);
       if(!fs.existsSync(dir)){ L.skip(`deck ${id}'s pictures`, `no folder deck/${id}/ beside the page`); continue; }
-      const miss = [];
-      for(let p = 1; p <= d.pages; p++) if(!fs.existsSync(path.join(dir, String(p).padStart(2, '0') + '.webp'))) miss.push(p);
-      check(!miss.length, `deck ${id} has a picture for each of its ${d.pages} pages`, 'missing: ' + miss.join(', '));
+      const omit = new Set(Array.isArray(d.omit) ? d.omit : []), miss = [], extra = [];
+      for(let p = 1; p <= d.pages; p++){
+        const has = fs.existsSync(path.join(dir, String(p).padStart(2, '0') + '.webp'));
+        if(omit.has(p)){ if(has) extra.push(p); } else if(!has) miss.push(p);
+      }
+      check(!miss.length, `deck ${id} has a picture for each of its ${d.pages - omit.size} pages shown` + (omit.size ? ` (${omit.size} in omit)` : ''), 'missing: ' + miss.join(', '));
+      if(omit.size) check(!extra.length, `deck ${id} has no picture for the ${omit.size === 1 ? 'page' : omit.size + ' pages'} in its omit list (a page left out is not committed beside the page)`, 'present: ' + extra.join(', '));
     }
   }
 
@@ -156,6 +180,7 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     ['an unknown key in an explanation', () => { const e = E2(); e['svA/2'].note = 'x'; return dataFile(DECKS, e); }, /SLIDE_EXPLAIN "svA\/2": unknown key "note"/],
     ['an explanation for a deck that does not exist', () => { const e = E2(); e['svZ/1'] = e['svA/2']; return dataFile(DECKS, e); }, /no deck "svZ" in SLIDE_DECKS/],
     ['an entity in an explanation line', () => { const e = E2(); e['svA/2'].lines.push('One third &mdash; of drugs'); return dataFile(DECKS, e); }, /plain text only/],
+    ['a match string found inside another deck\'s', () => { const d = D2(); d.svA.match.push('Absorption'); return dataFile(d, EXPLAIN); }, /match "Absorption" is found inside match "Fixture Absorption I" of deck "svB"/],
     ['SLIDE_EXPLAIN without SLIDE_DECKS', () => dataFile(undefined, EXPLAIN), /SLIDE_EXPLAIN is given but SLIDE_DECKS is not/]];
   for(const [what, make, re] of refusals){
     const b = build('sv-bad', {data: make(), pics: false});
@@ -189,15 +214,19 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     const links = await page.evaluate(() => [...document.querySelectorAll('#v-quiz .sv-link')].map(l => {
       const w = l.closest('.wtxt');
       return {part: w ? 'opt:' + w.querySelector('b').textContent.replace(/^[A-Z]\.\s*/, '') : l.closest('.teach') ? 'teach' : l.closest('.cite') ? 'cite' : '?',
-        t: l.textContent, at: l.dataset.svDeck + '/' + l.dataset.svPage, to: l.dataset.svTo || '', role: l.getAttribute('role'), tab: l.getAttribute('tabindex'), title: l.title, tag: l.tagName};
+        t: l.textContent, at: l.dataset.svDeck + '/' + l.dataset.svPage, to: l.dataset.svTo || '', role: l.getAttribute('role'), tab: l.getAttribute('tabindex'), title: l.title, tag: l.tagName,
+        aria: l.getAttribute('aria-label')};
     }));
     const key = l => `${l.part} | ${l.t} | ${l.at}`;
     const got = links.map(key);
     const want = ['opt:CYP3A4 | slide 2 | svA/2', 'opt:CYP3A4 | slides 3–4 | svA/3', 'opt:CYP2D6 | Slide 1 | svA/1', 'opt:CYP2D6 | slides 1 | svA/1', 'opt:CYP2D6 | 3 | svA/3',
-      'opt:Passive diffusion | slide 2 | svB/2', 'opt:UGT conjugation | slide 4 | svA/4', 'opt:UGT conjugation | slide 3 | svA/3', 'teach | slide 2 | svA/2',
+      'opt:Passive diffusion | slide 2 | svB/2', 'opt:UGT conjugation | slide 4 | svA/4', 'teach | slide 2 | svA/2',
       'cite | slide 2 | svA/2', 'cite | slide 3 | svB/3'];
-    const missing = want.filter(w => !got.includes(w));
-    check(!missing.length, `the ${want.length} slide citations are controls that open the right deck and slide`, {missing, got});
+    const missing = want.filter(w => !got.includes(w)), extra = got.filter(g => !want.includes(g));
+    check(!missing.length && !extra.length && got.length === want.length, `exactly the ${want.length} slide citations are controls, each opening the right deck and slide`, {missing, extra, got});
+    check(!got.some(g => /^opt:UGT conjugation \| slide 3/.test(g)), '"slide 3" right after "Fixture Absorption II" (another lecture, no deck) stays text', got.filter(g => /UGT/.test(g)));
+    const later = links.find(l => l.t === '3'), lead = links.find(l => l.t === 'slides 1');
+    check(!!later && later.aria === 'slide 3' && !!lead && lead.aria === null, 'a later list item ("3") is named "slide 3"; the first, which shows its slide word, keeps its own text as its name', {later, lead});
     check(!links.some(l => /^(?:5|0|99|slides 0|subslide 3|slides 99)$/.test(l.t) || /subslide/.test(l.t)), 'a number outside its deck (5, 0, 99) and "subslide 3" stay text', got);
     check(links.filter(l => l.part === 'cite').length === 2, 'the source line has its two controls, one per deck', got.filter(x => /^cite/.test(x)));
     const range = links.find(l => l.t === 'slides 3–4');
@@ -212,6 +241,32 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
         lazy: c[0] && c[0].querySelector('img').getAttribute('loading'), text: c[0] && c[0].textContent.replace(/\s+/g, ' ').trim(), label: c[0] && c[0].getAttribute('aria-label')}; });
     check(card.n === 1 && card.after && card.tag === 'BUTTON', 'one card, a button, right under the source line', card);
     check(card.src === 'deck/svA/02.webp' && card.lazy === 'lazy' && card.text === 'Slide 2 CYP3A4 substrates', 'the card shows the first slide the source line links: its picture (lazy), "Slide 2" and its title', card);
+    check(!!card.label && card.label.startsWith(card.text) && card.label.includes(DECKS.svA.label), 'the card\'s accessible name starts with the words it shows and names the deck', card);
+
+    /* a second pass of the hook over the same answer (any change in the pane runs it) */
+    const counts = () => page.evaluate(() => ({links: document.querySelectorAll('#v-quiz .sv-link').length, cards: document.querySelectorAll('#v-quiz .sv-card').length}));
+    const c0 = await counts();
+    await page.evaluate(() => { const p = document.createElement('span'); p.id = 'sv-poke'; document.getElementById('v-quiz').appendChild(p); });
+    await page.waitForTimeout(150);
+    await page.evaluate(() => document.getElementById('sv-poke').remove());
+    await page.waitForTimeout(150);
+    const c1 = await counts();
+    check(c0.links === want.length && c1.links === c0.links && c1.cards === 1, 'a second pass over the same answer adds no control and no second card', {before: c0, after: c1});
+
+    /* text inside a figure, a button, code, or a part that sits inside a button or a label */
+    await page.evaluate(() => {
+      const b = document.createElement('div'); b.id = 'sv-skipblock';
+      b.innerHTML = '<div class="teach"><figure>see slide 2</figure><button type="button">slide 3</button><code>slide 4</code><span class="ok">slide 1</span></div>' +
+        '<button type="button"><span class="stepwhy">slide 2</span></button><label><span class="stepwhy">slide 3</span></label>' +
+        '<div class="cite">Fixture Lecture 7 (SVDeckA.pdf) slide 2</div>';
+      document.getElementById('v-quiz').appendChild(b);
+    });
+    await page.waitForFunction(() => !!document.querySelector('#sv-skipblock .sv-card'), null, {timeout: 3000}).catch(() => {});
+    const sk = await page.evaluate(() => { const b = document.getElementById('sv-skipblock');
+      const r = {links: [...b.querySelectorAll('.sv-link')].map(l => (l.closest('.cite') ? 'cite:' : l.closest('.ok') ? 'span:' : '?:') + l.textContent), cards: b.querySelectorAll('.sv-card').length};
+      b.remove(); return r; });
+    check(JSON.stringify(sk.links) === '["span:slide 1","cite:slide 2"]' && sk.cards === 1,
+      '"slide N" inside a figure, a button, code, or a part inside a button or a label stays text; beside them it is linked', sk);
 
     console.log('\n=== the viewer ===');
     await page.locator('#v-quiz .sv-card').scrollIntoViewIfNeeded();
@@ -293,6 +348,13 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     await closed();
     const cl = await page.evaluate(() => ({open: document.querySelector('dialog.sv-dlg').open, t: document.activeElement && document.activeElement.textContent}));
     check(!cl.open && cl.t === 'slides 3–4', 'Close closes the viewer and focus returns to the link', cl);
+    await page.click('#v-quiz .sv-card');
+    await page.waitForSelector('dialog.sv-dlg[open]');
+    const box = await page.evaluate(() => { const r = document.querySelector('dialog.sv-dlg').getBoundingClientRect(); return {left: r.left, top: r.top, bottom: r.bottom, h: window.innerHeight}; });
+    await page.mouse.click(Math.max(1, Math.floor(box.left / 2)), Math.floor(box.h / 2));
+    await closed();
+    const bd = await page.evaluate(() => ({open: document.querySelector('dialog.sv-dlg').open, card: !!(document.activeElement && document.activeElement.classList.contains('sv-card'))}));
+    check(!bd.open && bd.card && box.left >= 2, 'a tap on the dimmed page around the viewer closes it, and focus returns to the card', Object.assign(bd, box));
 
     /* colours */
     for(const scheme of ['light', 'dark']){
@@ -313,11 +375,17 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     /* the parser, through the module's api */
     const api = await page.evaluate(() => { const a = FX.api('slide-viewer'); return {decks: a.decks,
       unit: a.scan('slides 3, 9 days', '', 'svA').map(l => l.page), clock: a.scan('slide 12:30', '', 'svA').length, two: a.scan('slides 2–3 and 4', '', 'svA').map(l => [l.page, l.to]),
-      ii: a.decksIn('Fixture Absorption II (Other.pdf) slide 2'), both: a.decksIn('Fixture Absorption I and Fixture Lecture 7')}; });
+      ii: a.decksIn('Fixture Absorption II (Other.pdf) slide 2'), both: a.decksIn('Fixture Absorption I and Fixture Lecture 7'),
+      near: ['Fixture Absorption II, slide 2', 'see Lecture 12, slide 2', 'Other.pdf slide 2', 'Fixture Lecture 70 says slide 2'].map(t => a.scan(t, '', 'svA').length),
+      own: ['Fixture Absorption I (SVDeckB.pdf) slide 2', 'Fixture Absorption I (Copy-2026.pdf), slide 2', 'Copy-2026.pdf (Fixture Absorption I), slide 2'].map(t => a.scan(t, '', 'svA').map(l => l.deck + '/' + l.page).join()),
+      far: a.scan('Other.pdf. Then slide 2', '', 'svA').map(l => l.deck + '/' + l.page).join()}; });
     check(JSON.stringify(api.unit) === '[3]' && api.clock === 0 && JSON.stringify(api.two) === '[[2,3],[4,0]]',
       'the parser: a later number followed by a unit is not a slide, nor a clock time; "slides 2–3 and 4" is two controls', api);
     check(JSON.stringify(api.decks) === '["svA","svB"]' && !api.ii.length && JSON.stringify(api.both) === '["svB","svA"]',
       'a match string is not found inside a longer one ("Fixture Absorption II"); decks come in the order the line names them', api);
+    check(JSON.stringify(api.near) === '[0,0,0,0]', 'a number right after another lecture\'s name ("Fixture Absorption II", "Lecture 12", "Other.pdf", "Fixture Lecture 70") stays text', api.near);
+    check(JSON.stringify(api.own) === '["svB/2","svB/2","svB/2"]' && api.far === 'svA/2',
+      'a file name written beside a deck\'s match string is that deck\'s; another lecture\'s name before a sentence end does not claim the number', {own: api.own, far: api.far});
 
     await wide('the page with the card');
     const writes = await page.evaluate(() => window.__writes.filter(w => !/^setItem:.*:place$|^removeItem:.*:place$/.test(w)));
@@ -341,6 +409,41 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     check(err.shown && /did not load/.test(err.text) && err.again && err.pos === 'Slide 3 of 3: Carrier transport' && err.next, 'the viewer says the picture did not load and offers Try again', err);
     await page.keyboard.press('Escape');
     await closed();
+    const lab = await page.evaluate(() => { const w = [...document.querySelectorAll('#v-quiz .wtxt')].find(x => /Fixture Lecture 7/.test(x.querySelector('b').textContent));
+      return w ? [...w.querySelectorAll('.sv-link')].map(l => l.textContent + '>' + l.dataset.svDeck + '/' + l.dataset.svPage) : null; });
+    check(JSON.stringify(lab) === '["slide 2>svB/2"]', 'an option whose own label names another deck ("Fixture Lecture 7"): its explanation\'s number stays on the source line\'s deck', lab);
+
+    console.log('\n=== a page the course does not show (omit) ===');
+    const oreq = [];
+    const onReq = r => { if(!/^data:/.test(r.url())) oreq.push(r.url()); };
+    page.on('request', onReq);
+    await L.quizOn(page, 'sv-q4');
+    await page.click('#v-quiz .opt');
+    await page.waitForSelector('#v-quiz .sv-card');
+    const oc = await page.evaluate(() => { const c = document.querySelector('#v-quiz .sv-card');
+      return {img: !!c.querySelector('img'), noimg: c.classList.contains('sv-noimg'), text: c.textContent.replace(/\s+/g, ' ').trim(), at: c.dataset.svDeck + '/' + c.dataset.svPage}; });
+    check(!oc.img && oc.noimg && oc.text === 'Slide 1' && oc.at === 'svB/1', 'the card of an omitted page has no picture: its slide number alone', oc);
+    await page.locator('#v-quiz .sv-card').scrollIntoViewIfNeeded();
+    await page.click('#v-quiz .sv-card');
+    await page.waitForSelector('dialog.sv-dlg[open]');
+    const om = () => page.evaluate(() => { const d = document.querySelector('dialog.sv-dlg'), f = d.querySelector('.sv-full'), w = d.querySelector('.sv-wait'), img = d.querySelector('.sv-img');
+      return {pos: d.querySelector('.sv-pos').textContent, wait: w.hidden ? '' : w.textContent, fullShown: getComputedStyle(f).display !== 'none' && f.getClientRects().length > 0,
+        href: f.getAttribute('href'), src: img.getAttribute('src'), prev: d.querySelector('[data-sv=prev]').disabled, next: d.querySelector('[data-sv=next]').disabled}; });
+    let o1 = await om();
+    check(o1.pos === 'Slide 1 of 3' && o1.wait === 'Slide 1 is not shown here.' && !o1.fullShown && o1.href === null && o1.src === null && o1.prev && !o1.next,
+      'the viewer on an omitted page says "Slide 1 is not shown here.", with no picture and no visible "Open full size" nor an address on it', o1);
+    await page.click('dialog.sv-dlg [data-sv=next]');
+    await page.waitForFunction(() => { const i = document.querySelector('dialog.sv-dlg .sv-img'); return i && i.complete && i.naturalWidth > 0; }, null, {timeout: 10000}).catch(() => {});
+    const o2 = await om();
+    check(o2.pos === 'Slide 2 of 3: Passive diffusion' && o2.wait === '' && o2.fullShown && o2.href === 'deck/svB/02.webp' && o2.src === 'deck/svB/02.webp',
+      'Next goes on from it to slide 2, with its picture and "Open full size"', o2);
+    await page.click('dialog.sv-dlg [data-sv=prev]');
+    o1 = await om();
+    check(o1.pos === 'Slide 1 of 3' && o1.wait === 'Slide 1 is not shown here.' && !o1.fullShown && o1.href === null, 'Previous comes back through it, the full-size link hidden again with no address', o1);
+    await page.keyboard.press('Escape');
+    await closed();
+    page.off('request', onReq);
+    check(!oreq.some(u => /\/deck\/svB\/01\.webp/.test(u)), 'no request is made for the omitted page\'s picture', oreq);
 
     await L.quizOn(page, 'sv-q2');
     await page.click('#v-quiz .opt');
@@ -349,6 +452,22 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     check(!q2.links && !q2.cards, 'a question whose source line names no deck: nothing linked, no card', q2);
     check(!errors.length, 'no page error', errors.slice(0, 3).join(' | '));
     await ctx.close();
+
+    console.log('\n=== a preview build ===');
+    const pv = require('child_process').spawnSync('python3', ['build.py', '--preview'], {cwd: s.src, encoding: 'utf8', timeout: 600000});
+    const pvPage = path.join(s.repo, 'preview', 'index.html');
+    if(pv.status !== 0 || !fs.existsSync(pvPage)) check(false, 'the preview build of the scratch copy is written', ((pv.stdout || '') + (pv.stderr || '')).trim().split('\n').pop());
+    else {
+      const o = await L.openPage(browser, pvPage);
+      await L.quizOn(o.page, 'sv-q1');
+      await o.page.click('#v-quiz .opt');
+      await o.page.waitForSelector('#v-quiz .sv-card');
+      await o.page.locator('#v-quiz .sv-card').scrollIntoViewIfNeeded();
+      await o.page.waitForFunction(() => { const i = document.querySelector('#v-quiz .sv-card img'); return i && i.complete && i.naturalWidth > 0; }, null, {timeout: 10000}).catch(() => {});
+      const r = await o.page.evaluate(() => { const i = document.querySelector('#v-quiz .sv-card img'); return {src: i && i.getAttribute('src'), loaded: !!i && i.complete && i.naturalWidth > 0, preview: BUILD.preview}; });
+      check(r.preview && r.src === '../deck/svA/02.webp' && r.loaded, 'a preview build reads the pictures from the live site\'s folder (../deck/)', r);
+      await o.ctx.close();
+    }
 
     console.log('\n=== the module on, no SLIDE_DECKS ===');
     if(none.code !== 0 || off.code !== 0) check(false, 'the copies without SLIDE_DECKS (module on, module off) build', (none.code ? none.out : off.out).split('\n').pop());

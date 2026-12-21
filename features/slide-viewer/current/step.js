@@ -3,7 +3,8 @@
      deckId: letters, digits, "_" or "-" (the folder deck/<deckId>/ beside the page holds
      its pictures, NN.webp); label: the deck's name as the viewer heads it; pages: how many
      slides (1 to 999); match: the words a question's source line uses for this deck (each
-     at least 2 characters); titles: optional, a page's title by its number; omit: optional,
+     at least 2 characters; never one found, as whole words, inside another deck's: "Absorption"
+     beside "Absorption I", since a line naming the one would name both); titles: optional, a page's title by its number; omit: optional,
      page numbers the course does not show (no picture: the card shows its text, the viewer says so).
    SLIDE_EXPLAIN = {"<deckId>/<page>": {title, lines: [...], said, cite}}   (optional)
      title: what the slide teaches, a few words; lines: the points, at least one; said:
@@ -50,6 +51,18 @@ if(hasDecks){
         if(!str(t)) errs.push(`${at}: the title of page ${p} is empty`); else plain(t, `${at}, title of page ${p}`);
       }
     }
+  }
+}
+/* a match string found as whole words inside another deck's ("Absorption" in "Absorption I"):
+   a source line that names the longer names both decks. "Lecture 1" inside "Lecture 13" is not
+   whole words, and is allowed. */
+if(hasDecks && isObj(SLIDE_DECKS)){
+  const all = [], AN = /[a-z0-9]/;
+  for(const [id, d] of Object.entries(SLIDE_DECKS)) if(isObj(d) && Array.isArray(d.match)) d.match.forEach(m => { if(typeof m === 'string' && m.trim().length >= 2) all.push({k: m.trim().toLowerCase(), m: m.trim(), id}); });
+  const inside = (a, b) => { for(let i = b.indexOf(a); i >= 0; i = b.indexOf(a, i + 1)) if(!(i > 0 && AN.test(b[i - 1])) && !(i + a.length < b.length && AN.test(b[i + a.length]))) return true; return false; };
+  for(const x of all) for(const y of all){
+    if(x.id === y.id || x.k === y.k || x.k.length >= y.k.length) continue;   // the same string twice is refused above
+    if(inside(x.k, y.k)) errs.push(`SLIDE_DECKS "${x.id}": match "${x.m}" is found inside match "${y.m}" of deck "${y.id}", so a source line naming "${y.m}" would name both decks`);
   }
 }
 if(hasEx){
