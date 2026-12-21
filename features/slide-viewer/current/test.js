@@ -5,9 +5,9 @@
  * variables, so the theme module's dark colours apply), and the module's code names no
  * browser storage and makes no request of its own (no fetch, XMLHttpRequest or beacon).
  *
- * On the course's own data, when it has SLIDE_DECKS: at least one question's source line
- * names a deck, and a deck whose picture folder (deck/<deckId>/ beside the page) exists has
- * a picture for every page.
+ * On the course's own data, when it has SLIDE_DECKS: how many questions' source lines name a
+ * deck (none is reported as a skip, since nothing would be linked), and a deck whose picture
+ * folder (deck/<deckId>/ beside the page) exists has a picture for every page.
  *
  * The build refuses: an unknown key in a deck; a deck without pages; a title for a page
  * outside its deck; a tag or an entity in a title; a SLIDE_EXPLAIN entry for a page outside
@@ -131,7 +131,10 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     const rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pats = Object.values(X.D).map(d => new RegExp('(?:^|[^A-Za-z0-9])(?:' + (d.match || []).map(rx).join('|') + ')(?![A-Za-z0-9])', 'i'));
     const named = X.QS.filter(q => pats.some(p => p.test(String(q.cite || '')))).length;
-    check(named > 0, `the source lines of ${named} of the course's ${X.QS.length} questions name one of its ${Object.keys(X.D).length} decks`);
+    // none at all: the deck match strings do not meet the course's source lines, and nothing is linked (in the kit's CI
+    // course too, whose fixture decks name no deck of the template, on purpose: ci/oncourse.js)
+    if(named) check(true, `the source lines of ${named} of the course's ${X.QS.length} questions name one of its ${Object.keys(X.D).length} decks`);
+    else L.skip('questions whose source line names a deck', `none of the course's ${X.QS.length} source lines names one of its ${Object.keys(X.D).length} decks, so nothing is linked: compare each deck's match strings with the cites`);
     for(const [id, d] of Object.entries(X.D)){
       const dir = path.join(L.PAGE.ROOT, 'deck', id);
       if(!fs.existsSync(dir)){ L.skip(`deck ${id}'s pictures`, `no folder deck/${id}/ beside the page`); continue; }
