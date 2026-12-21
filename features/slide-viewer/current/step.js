@@ -3,7 +3,8 @@
      deckId: letters, digits, "_" or "-" (the folder deck/<deckId>/ beside the page holds
      its pictures, NN.webp); label: the deck's name as the viewer heads it; pages: how many
      slides (1 to 999); match: the words a question's source line uses for this deck (each
-     at least 2 characters); titles: optional, a page's title by its number.
+     at least 2 characters); titles: optional, a page's title by its number; omit: optional,
+     page numbers the course does not show (no picture: the card shows its text, the viewer says so).
    SLIDE_EXPLAIN = {"<deckId>/<page>": {title, lines: [...], said, cite}}   (optional)
      title: what the slide teaches, a few words; lines: the points, at least one; said:
      optional, what the professor said in class; cite: optional, the source of the lines.
@@ -27,7 +28,8 @@ if(hasDecks){
     decks++;
     if(!ID.test(id)) errs.push(`${at}: a deck id is letters, digits, "_" or "-"`);
     if(!isObj(d)){ errs.push(`${at} must be an object`); continue; }
-    only(d, ['label', 'pages', 'match', 'titles'], at);
+    only(d, ['label', 'pages', 'match', 'titles', 'omit'], at);
+    if(d.omit !== undefined && (!Array.isArray(d.omit) || d.omit.some(n => !Number.isInteger(n) || n < 1 || n > (d.pages || 0)))) errs.push(`${at}: omit must list page numbers of the deck`);
     if(!str(d.label)) errs.push(`${at}: label is missing`); else plain(d.label, at);
     const okPages = Number.isInteger(d.pages) && d.pages >= 1 && d.pages <= 999;
     if(!okPages) errs.push(`${at}: pages must be a whole number from 1 to 999`); else pages += d.pages;

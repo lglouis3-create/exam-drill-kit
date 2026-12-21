@@ -98,6 +98,7 @@ function svNamedBefore(before){
   return best;
 }
 const svPages = id => (SV_D[id] && SV_D[id].pages) || 0;
+const svOmitted = (id, page) => !!(SV_D[id] && Array.isArray(SV_D[id].omit) && SV_D[id].omit.includes(page));   // a page the course does not show (no picture)
 const svInDeck = (id, a, b) => a >= 1 && b >= a && b <= svPages(id);
 
 /* scan(text, before, deck) -> [{s, e, deck, page, to}]: the parts of `text` that become
@@ -188,10 +189,11 @@ function svCard(link){
   b.type = 'button'; b.className = 'sv-card';
   b.dataset.svDeck = id; b.dataset.svPage = String(page);
   b.setAttribute('aria-label', 'Open slide ' + page + (t ? ': ' + t : '') + ', ' + SV_D[id].label);
-  b.innerHTML = `<img loading="lazy" decoding="async" alt="" src="${svEsc(svSrc(id, page))}">` +
+  const om = svOmitted(id, page);
+  b.innerHTML = (om ? '' : `<img loading="lazy" decoding="async" alt="" src="${svEsc(svSrc(id, page))}">`) +
     `<span class="sv-card-t"><b>Slide ${page}</b>${t ? ' ' + svEsc(t) : ''}</span>`;
-  const img = b.querySelector('img');
-  img.addEventListener('error', () => { b.classList.add('sv-noimg'); }, {once: true});
+  if(om) b.classList.add('sv-noimg');
+  else { const img = b.querySelector('img'); img.addEventListener('error', () => { b.classList.add('sv-noimg'); }, {once: true}); }
   return b;
 }
 
@@ -277,7 +279,8 @@ function svDraw(again){
   const img = q('.sv-img');
   img.alt = k.label + ', slide ' + n + (t ? ': ' + t : '');
   q('.sv-full').href = svSrc(SV.deck, n);
-  if(img.getAttribute('src') === src && img.complete && img.naturalWidth > 0) svState('');
+  if(svOmitted(SV.deck, n)){ img.removeAttribute('src'); q('.sv-full').hidden = true; svState('wait', 'Slide ' + n + ' is not shown here.'); }
+  else if((q('.sv-full').hidden = false) || (img.getAttribute('src') === src && img.complete && img.naturalWidth > 0)) svState('');
   else { svState('wait', 'Loading slide ' + n + '\u2026'); img.src = src; }
   svExplain(q('.sv-ex'), SV.deck, n);
   const pv = q('[data-sv=prev]'), nx = q('[data-sv=next]'), act = document.activeElement;

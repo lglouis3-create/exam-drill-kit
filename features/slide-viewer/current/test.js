@@ -150,6 +150,7 @@ check(!nets.length, 'the module\'s code makes no request of its own (only the pi
     ['an unknown key in a deck', () => { const d = D2(); d.svA.colour = 'blue'; return dataFile(d, EXPLAIN); }, /SLIDE_DECKS "svA": unknown key "colour"/],
     ['a deck without pages', () => { const d = D2(); delete d.svB.pages; return dataFile(d, EXPLAIN); }, /SLIDE_DECKS "svB": pages must be a whole number/],
     ['a title for a page outside its deck', () => { const d = D2(); d.svA.titles['9'] = 'Not here'; return dataFile(d, EXPLAIN); }, /titles "9" is not a page of the deck/],
+    ['an omitted page outside its deck', () => { const d = D2(); d.svA.omit = [9]; return dataFile(d, EXPLAIN); }, /omit must list page numbers of the deck/],
     ['a tag in a title', () => { const d = D2(); d.svA.titles['1'] = 'CYP <b>families</b>'; return dataFile(d, EXPLAIN); }, /plain text only/],
     ['an explanation for a page outside its deck', () => { const e = E2(); e['svB/7'] = e['svA/2']; return dataFile(DECKS, e); }, /SLIDE_EXPLAIN "svB\/7": page 7 is outside the deck/],
     ['an unknown key in an explanation', () => { const e = E2(); e['svA/2'].note = 'x'; return dataFile(DECKS, e); }, /SLIDE_EXPLAIN "svA\/2": unknown key "note"/],
