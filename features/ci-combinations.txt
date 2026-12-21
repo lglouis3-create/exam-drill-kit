@@ -27,3 +27,8 @@ drug-list-tab,field-colours,compare-tab
 # structure-atlas's structures inside a reading tab), 2026-12-18. structure-atlas's ci/oncourse.js brings its
 # own fixture data (it replaces the course's empty atlas.js stub) and keeps any module already on.
 exam-groups,explain-it,formulas-in-text,structure-atlas,reading-layout
+# slide-viewer with the other modules that draw inside a question's explanation once it is answered
+# (formulas-in-text's formulas in the options and the concept box, wrong-number-diagnosis beside a typed
+# number's worked steps, structure-atlas's drawings beside the options and "See it on the structure" under
+# the source line), 2026-12-21: the slide links must leave their drawings and buttons as they are.
+formulas-in-text,wrong-number-diagnosis,structure-atlas,slide-viewer
