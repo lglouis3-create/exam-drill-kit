@@ -105,3 +105,13 @@ Mid-course design changes:
 Proposals declined: none recorded.
 Exam outcomes: none recorded in the repo.
 Louis's notes: 2026-12-04: no exam after 2026-11-23, the course is over; ignore the relation to the BDK entry (same course code, PHAR 4232); BDK is all the drugs to know for any course, foundational.
+
+---
+
+## PHAR 4345 Pharmacotherapeutics IV: Renal Disorders   repo: Renal   site: none yet (Pages is not switched on; the repo's `CLAUDE.md` says there is no site until the first lecture's questions exist)   term: Spring 2027
+Material profile: fluids and electrolytes, acid-base, BPH and urinary incontinence, diuretics, AKI, renal dosing, CKD and its complications (mineral and bone disorders, anemia), dialysis and solid organ transplant; five instructors named in the syllabus; a course drug list (101 rows, 9 topics); no slide decks or transcripts in the Drive folder yet. Exams as written in the repo's `CLAUDE.md` from the syllabus: Exam 1 Mon 1/11 (60 min, 40 questions), Exam 2 Mon 1/25, Exam 3 Mon 2/1, Exam 4 Mon 2/8 (each 90 min, 60 questions), all cumulative. `src/course.js` `exams[]` still holds the template's sample Exam 1 with an empty date, so the schedule is not yet in the course file.
+Features and versions used: kit core only (`kit:{core:'e2f7003ff4f7168303c6498f1cca96e2ef4559be'}`). Louis picked fill-in and matching, calculation practice, the structure viewer (`structure-atlas` v2) and one folder per exam (`exam-groups` v2) on 2026-12-16, and the drug list tab on 2026-12-18; none is switched on in `course.js` yet, and the structure viewer and exam folders wait for a re-check against the first slides and transcripts.
+Mid-course design changes: none; no lecture ingested and no site published.
+Proposals declined: none recorded.
+Exam outcomes: none recorded in the repo.
+Louis's notes: 2026-12-24: attach it and add it to this registry ("Attach Renal", "Yes add it"); registered in `coordinator/courses.json` 2026-12-17 by the weekly coordinator run's new-course check, attached to the Kit updater session 2026-12-24 with push access. Covered by the weekly kit-update run for read-only checks; no kit session edits, migrates or publishes it, and its first publication needs his yes.
