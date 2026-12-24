@@ -363,11 +363,11 @@
       "kit": {
         "core": "e2f7003"
       },
-      "siteNote": "No site yet: the repository's CLAUDE.md (2026-12-13) says GitHub Pages is not switched on until the first lecture's questions exist. Read through a public shallow clone only (2543bcc, 2026-12-17).",
+      "siteNote": "No site yet: the repository's CLAUDE.md (2026-12-13) says GitHub Pages is not switched on until the first lecture's questions exist. Attached to the Kit updater session 2026-12-24 (shallow clone at 82e953e).",
       "newCourse": {
         "found": "2026-12-17",
-        "status": "needs Louis's decision on onboarding",
-        "what": "Registered by the weekly coordinator run's new-course check, recording only. The repository was created 2026-12-13 (its CLAUDE.md: by Claude in Louis's Chrome, public); src is the kit's template plus core at kit e2f7003 (kit.core in course.js); no lecture ingested, 0 course questions, no exam date or time set (course.js exams[] holds the template's sample Exam 1). Not attached, edited, migrated or published. For Louis: attach it to the Kit updater session, whether the weekly kit-update run covers it, which kit features fit its material once the syllabus exams are known."
+        "status": "onboarded 2026-12-24 (Louis: Attach Renal, add it)",
+        "what": "Registered by the weekly coordinator run's new-course check, recording only. The repository was created 2026-12-13 (its CLAUDE.md: by Claude in Louis's Chrome, public); src is the kit's template plus core at kit e2f7003 (kit.core in course.js); no lecture ingested, 0 course questions, no exam date or time set (course.js exams[] holds the template's sample Exam 1). At registration it was not attached; no kit session has edited, migrated or published it. Louis, 2026-12-24: attached to the Kit updater session with push access and added to COURSES.md; the Kit update run covers it read-only."
       },
       "schedule": {
         "uncertain": "no exam is recorded: course.js exams[] still holds the template's sample Exam 1 with an empty date",
