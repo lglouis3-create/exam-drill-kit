@@ -114,4 +114,4 @@ Features and versions used: kit core only (`kit:{core:'e2f7003ff4f7168303c6498f1
 Mid-course design changes: none; no lecture ingested and no site published.
 Proposals declined: none recorded.
 Exam outcomes: none recorded in the repo.
-Louis's notes: 2026-12-24: attach it and add it to this registry ("Attach Renal", "Yes add it"); registered in `coordinator/courses.json` 2026-12-17 by the weekly coordinator run's new-course check, attached to the Kit updater session 2026-12-24 with push access. Covered by the weekly kit-update run for read-only checks; no kit session edits, migrates or publishes it, and its first publication needs his yes.
+Louis's notes: 2026-12-24: attach it and add it to this registry ("Attach Renal", "Yes add it"); registered in `coordinator/courses.json` 2026-12-17 by the weekly coordinator run's new-course check, attached to the Kit updater session 2026-12-24 with push access. Covered by the Kit update run for read-only checks (preflight and assessment); no kit session edits, migrates or publishes it, and its first publication needs his yes.
