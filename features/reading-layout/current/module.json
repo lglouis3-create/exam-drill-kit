@@ -1,0 +1,17 @@
+{
+ "name": "reading-layout",
+ "version": "v1",
+ "does": "Guides, Tell apart and Reference drawn for reading: a table whose cells hold sentences becomes one card per row at every width (the first cell the card's heading, every other cell a tile under its column heading, side by side where the page is wide), and a table of four or more columns becomes cards on a phone; a paragraph, list item or table tile of more than minChars characters with two or more sentences shows each sentence as its own point; the course's \"(T)\" mark shows as a small grey tag reading tLabel (\"said in lecture\"); more space and a rule above each section heading. Reads the reading tabs' own HTML (GUIDE_HTML, TELL_HTML, REFERENCE_HTML) and changes no course data. Nothing is stored.",
+ "source": "DEENT main 0c6a19c (2026-12-18), course files src/tables_ui.js (cards; Louis 2026-11-22), src/prose_ui.js (sentences as bullet points; Louis 2026-12-04), src/clean_ui.js section 4 (\"(T)\" read as \"said in lecture\", 2026-12-05) and src/refsep_ui.js (space between sections, 2026-11-13); asked for Medicinal Chemistry by Louis on 2026-12-18",
+ "js": ["reading-layout.js"],
+ "css": ["reading-layout.css"],
+ "options": {
+  "tLabel": {"default": "said in lecture", "about": "the words of the tag that stands for the course's \"(T)\" mark (a fact heard only in the lecture recording)"},
+  "tables": {"default": true, "about": "draw tables with sentences in their cells as cards, and tables of four or more columns as cards on a phone"},
+  "points": {"default": true, "about": "show a long paragraph, list item or table tile as one point per sentence"},
+  "minChars": {"default": 180, "about": "the length, in characters, a paragraph, list item or tile must pass before its sentences become points"},
+  "tags": {"default": true, "about": "show \"(T)\" as the tLabel tag"},
+  "spacing": {"default": true, "about": "more space and a rule above each section heading of the three tabs"}
+ },
+ "test": "test.js"
+}
