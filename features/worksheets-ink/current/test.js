@@ -248,7 +248,7 @@ const countOf = (h, re) => (h.match(re) || []).length;
       check(pl.rev === pl.own && pl.ex === pl.back && JSON.stringify(pl.kinds) === JSON.stringify(['changed', 'original', 'original', 'original', '']),
             `a sheet's problems follow its numbering whatever order the items are listed in, slides keep the deck's order, and a set's name or ids say which numbers it carries ${JSON.stringify(pl.kinds)}`, pl);
       check(!tx.length, `the text on paper is Basic-Pharmacokinetics' own: carried values left out (${Object.keys(PK_TEXT.carry).length} parts), each set's shared text (${Object.keys(PK_TEXT.cut).length} sets), the options' order (${Object.keys(PK_TEXT.order).length} questions)`, tx.join('; '));
-      await page.click('#nav button[data-v="sheets"]');
+      await L.tab(page, 'sheets');
       const tab = await page.evaluate(P => ({cards: document.querySelectorAll('#v-sheets .srccard').length, docs: SOURCES.length,
         changed: document.querySelectorAll(`#v-sheets [data-ink="${P}hw-2"][data-var="changed"]`).length,
         mods: [...document.querySelectorAll('#v-sheets .srcgrp > summary b')].map(b => b.textContent),
