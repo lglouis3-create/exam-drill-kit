@@ -202,6 +202,20 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
     check(await ev(() => !FX.api('plan-the-problem').state() && !!document.querySelector('#v-eq .sucard') && !document.querySelector('#v-eq [data-suroot]')),
           'Stop returns to the Equations picker, with the card');
 
+    // "Type this line from memory": the Equations type-it drill on that one line
+    const memBefore = await ev(() => FX.api('equation-drill').eqChosen().slice());
+    await ev(() => { const A = FX.api('plan-the-problem'); A.suStart('3'); });
+    const memPick = await ev(() => { const SU = FX.api('plan-the-problem').state(), q = SU.queue[SU.i]; return SU.page[q.id].options.findIndex(o => o.id === q.setup.eq); });
+    await page.click(`#v-eq [data-suopt="${memPick}"]`);
+    const memId = await ev(() => document.querySelector('#v-eq [data-sheetdrill]') && document.querySelector('#v-eq [data-sheetdrill]').dataset.sheetdrill);
+    check(!!memId, 'an answered stem offers "Type this line from memory"', memId);
+    await page.click('#v-eq [data-sheetdrill]');
+    const mem = await ev(() => { const E = FX.api('equation-drill'), st = E.state();
+      return {su: !!FX.api('plan-the-problem').state(), eq: !!st, mode: st && st.mode, queue: st && st.queue.slice(), chosen: E.eqChosen().slice(), root: !!document.querySelector('#v-eq [data-suroot]')}; });
+    check(!mem.su && !mem.root && mem.eq && mem.mode === 'type' && mem.queue.length === 1 && mem.queue[0] === memId && mem.chosen.length === 1 && mem.chosen[0] === memId,
+          'it ends the set-up drill and starts the Equations type-it drill on that one line', mem);
+    await ev(ids => { const E = FX.api('equation-drill'); E.stop(); E.eqSetChosen(ids); }, memBefore);
+
     console.log('  -- plan the problem --');
     await ev(() => { const A = FX.api('plan-the-problem'); A.suStart('plan:3');
       const SU = A.state(); SU.queue = SU.queue.filter(q => q.id === 'plt-inf-n1'); SU.i = 0; A.render(); });

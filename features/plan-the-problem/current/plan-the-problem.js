@@ -34,10 +34,12 @@
    - the tally of lines missed is kept in the progress as DB.setup, so it is
      exported, imported and erased with the rest;
    - one stem at a time (the kit has no Answer layout setting);
+   - "Type this line from memory" is here (it starts the Equations type-it
+     drill on that one line and, as in PK, replaces the chosen set of lines);
    - left out: choosing the line from the whole sheet (it needs the sheet
      map, sheet.js), the quiz and exam scopes, "Work it yourself in the
-     quiz", "Type this line from memory", the origin tag and the button back
-     to the view the drill was started from;
+     quiz", the origin tag and the button back to the view the drill was
+     started from;
    - the professor is named as "the professor", not "she".
    ========================================================================== */
 const F = FX.api('formulas-in-text'), A = FX.api('equation-drill');
@@ -252,7 +254,8 @@ function suQuestionHTML(q, st){
       ${[e.id, ...pre].map(id => A.eqSheetHTML(EQ_BY_ID[id])).join('')}
       ${st.shown ? `<div class="suwork"><p class="verdict ok">Keyed answer ${esc(fmtNum(q.answer))} ${esc(q.units || '')}</p>${workedHTML(q)}</div>` : ''}
       <div class="btns"><button class="btn" data-sunext="1">Next</button>
-        <button class="btn ghost" data-sushow="1">${st.shown ? 'Hide the working' : 'Show the problem worked out'}</button></div></div>`;
+        <button class="btn ghost" data-sushow="1">${st.shown ? 'Hide the working' : 'Show the problem worked out'}</button>
+        <button class="btn ghost" data-sheetdrill="${esc(e.id)}">Type this line from memory</button></div></div>`;
   }
   return h + `</div>`;
 }
@@ -293,6 +296,8 @@ function suWire(el){
     const t = sel => ev.target.closest(sel);
     let b;
     if((b = t('[data-suhome]'))){ suStop(); return; }
+    /* "Type this line from memory": the Equations type-it drill on this one line (as PK does, it replaces the chosen set of lines) */
+    if((b = t('[data-sheetdrill]'))){ const id = b.dataset.sheetdrill; if(!EQ_BY_ID[id]) return; SU = null; el.onclick = null; A.stop(); A.eqSetChosen([id]); A.eqStart('type'); return; }
     if((b = t('[data-suagain]'))){ suStart((SU.mode === 'plan' ? 'plan:' : '') + SU.scope); return; }
     if(!q || !st) return;
     if((b = t('[data-suopt]'))){
