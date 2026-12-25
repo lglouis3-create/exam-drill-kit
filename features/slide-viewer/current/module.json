@@ -1,0 +1,10 @@
+{
+ "name": "slide-viewer",
+ "version": "v1",
+ "does": "After a question is answered, \"slide N\", \"slides N, M\" and \"slides N-M\" in the option explanations, the concept box and the source line become controls that open that slide of the deck the source line names (the deck's match strings; a number written right after a deck's match string goes to that deck, and one written right after another lecture's name, such as \"Absorption II\" or \"Lecture 12\", stays text), and a card under the source line shows the first linked slide's picture, number and title. The viewer: deck label, \"Slide N of P\", the picture, Previous and Next, \"Open full size\", Close (Escape returns focus to the control that opened it), and \"What this slide teaches\" with the lines, \"In class\" and the source when the slide has an entry. A page in a deck's omit list shows no picture and asks for none. Reads SLIDE_DECKS and, optionally, SLIDE_EXPLAIN from a data file listed in course.js `files`; pictures are deck/<deckId>/NN.webp beside the page. A course without SLIDE_DECKS is unchanged. Nothing is stored; the only requests are the slide pictures.",
+ "source": "DEENT main fe463ba (2026-12-18), course files src/slide_ui.js (slide links and the viewer, b7fb866 2026-11-14; Louis 2026-11-13), src/slide_peek_ui.js (the cited slide under an answer, 342dd94 2026-12-05) and src/slide_explain_ui.js (\"What this slide teaches\", ef15adf 2026-12-04), catalogued as source-page-viewer v2-deent; rewritten on the kit core's hooks with a deck chosen by match strings in place of DEENT's course-specific parser",
+ "js": ["slide-viewer.js"],
+ "css": ["slide-viewer.css"],
+ "step": "step.js",
+ "test": "test.js"
+}
