@@ -216,7 +216,7 @@ function step(terms, opt, extra){
     check(gi >= 0 && gi < si && navx.v.slice(gi + 1, si).every(v => navx.mods.includes(v)), 'the Glossary tab is in the nav, before Settings (only other modules\' tabs between them)', navx);
     const nav = navx.v;
     if(!nav.includes('glossary')){ await browser.close(); s.rm(); L.finish(NAME); }   // nothing else can be checked
-    await page.click('#nav button[data-v="glossary"]');
+    await L.tab(page, 'glossary');
     const tab = await page.evaluate(() => ({n: document.querySelectorAll('#v-glossary .gterm').length,
       heads: [...document.querySelectorAll('#gtlist h3')].map(h => h.textContent),
       cards: [...document.querySelectorAll('#v-glossary .gterm')].map(d => ({id: d.id, cite: !!d.querySelector('.cite') && d.querySelector('.cite').textContent, text: d.textContent})),
@@ -308,7 +308,7 @@ function step(terms, opt, extra){
     check(t2.gloss === 1 && !t2.ids.includes(pre + 'affinity') && t2.ids.includes(pre + 'efficacy'), 'a term the core has glossed in brackets is not a button in that question; the others are', t2);
 
     // the Guides tab: once per section
-    await page.click('#nav button[data-v="guide"]');
+    await L.tab(page, 'guide');
     const gd = await page.evaluate(p => { const sec = id => { const h = document.getElementById(id); const out = []; let n = h && h.nextElementSibling;
         while(n && n.tagName !== 'H3'){ n.querySelectorAll('.gtap').forEach(b => out.push(b.dataset.term)); n = n.nextElementSibling; } return out; };
       return {one: sec(p + 'guide-1'), four: sec(p + 'guide-4'), inH: document.querySelectorAll('#v-guide h3 .gtap').length}; }, pre);
@@ -373,11 +373,11 @@ function step(terms, opt, extra){
     const snap = () => page.evaluate(() => { const o = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
     await page.waitForTimeout(400);
     const s0 = await snap();
-    await page.click('#nav button[data-v="glossary"]');
+    await L.tab(page, 'glossary');
     await page.fill('#gtsearch', 'receptor'); await page.click('#gtclear');
     await page.click('[data-gtlt="A"]'); await page.click('[data-gtorder="group"]');
     await page.click(`[data-gtgroup="${groups[1]}"]`); await page.click('[data-gtgroup="all"]');
-    await page.click('#nav button[data-v="guide"]');
+    await L.tab(page, 'guide');
     await page.click(`#v-guide .gtap[data-term="${pre}efficacy"]`);
     await page.click('#v-guide .gtap-box [data-gtopen]');
     await page.waitForTimeout(400);
@@ -390,7 +390,7 @@ function step(terms, opt, extra){
     // storage blocked or full: the module stores nothing, so the tab and the taps still work
     for(const [label, err] of [['blocked', 'SecurityError'], ['full', 'QuotaExceededError']]){
       const p3 = await L.openPage(browser, s.page, null, `Storage.prototype.setItem = function(){ throw new DOMException('no', ${JSON.stringify(err)}); };`);
-      await p3.page.click('#nav button[data-v="glossary"]');
+      await L.tab(p3.page, 'glossary');
       const nT = await p3.page.evaluate(() => document.querySelectorAll('#v-glossary .gterm').length);
       await L.quizOn(p3.page, pre + 'L02-023');
       await p3.page.evaluate(() => document.querySelector('#v-quiz button[data-o="0"]').click());
@@ -482,7 +482,7 @@ function step(terms, opt, extra){
           running: true, done: false, started: Date.now(), ends: Date.now() + 3600000}; finishExam(false); }, qid);
         await P.page.waitForTimeout(250);
         const exam = await P.page.evaluate(look, '#v-exam .qcard');
-        await P.page.click('#nav button[data-v="guide"]');
+        await L.tab(P.page, 'guide');
         await P.page.waitForTimeout(150);
         const guide = await P.page.evaluate(() => { const h = document.getElementById('gtp-guide-pk'), p = h && h.nextElementSibling;
           if(!p) return null; const c = p.cloneNode(true); c.querySelectorAll('button.gtap').forEach(b => b.replaceWith(document.createTextNode(b.textContent))); c.normalize();
@@ -519,7 +519,7 @@ function step(terms, opt, extra){
           const gb = await P.page.evaluate(d => { const b = document.querySelector('#v-guide .gtap-box'); return {ok: !!b && b.textContent.includes(d), frac: !!document.querySelector('#gtp-guide-pk + p .frac > .fn .gtap')}; },
             FIXPK.terms.find(t => t.id === 'elimination').def);
           check(gb.ok && gb.frac, `${label}, guide: a tap on it opens the definition, and the fraction keeps its parts`, gb);
-          await P.page.click('#nav button[data-v="quiz"]');
+          await L.tab(P.page, 'quiz');
           await L.quizOn(P.page, qid);
           await P.page.evaluate(() => document.querySelector('#v-quiz button[data-o="0"]').click());
           await P.page.waitForTimeout(200);
