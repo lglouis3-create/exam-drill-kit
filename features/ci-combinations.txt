@@ -22,3 +22,14 @@ drug-list-tab,field-colours
 # compare-tab with the two modules it works with: drug-list-tab's Compare button and
 # field-colours on its row headings (in this order: drug-list-tab first, as above).
 drug-list-tab,field-colours,compare-tab
+# reading-layout with the other modules that change the reading tabs before they are drawn (X.reading:
+# exam-groups' folders, explain-it's step at the end of a guide section, formulas-in-text's formulas,
+# structure-atlas's structures inside a reading tab), 2026-12-18. structure-atlas's ci/oncourse.js brings its
+# own fixture data (it replaces the course's empty atlas.js stub) and keeps any module already on.
+exam-groups,explain-it,formulas-in-text,structure-atlas,reading-layout
+# slide-viewer with the other modules that draw inside a question's explanation once it is answered
+# (formulas-in-text's formulas in the options and the concept box, wrong-number-diagnosis beside a typed
+# number's worked steps, structure-atlas's drawings beside the options and "See it on the structure" under
+# the source line), 2026-12-21: slide-viewer's test builds its fixture questions on a course with these on,
+# and every core check runs with all four switched on.
+formulas-in-text,wrong-number-diagnosis,structure-atlas,slide-viewer

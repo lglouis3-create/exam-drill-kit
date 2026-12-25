@@ -124,6 +124,11 @@ const COURSE = {
     {id:'L01', deck:'Lecture01.pdf', label:'Lecture 1: title (date)', prof:'Professor', exam:1, module:'Module 1'},
   ],
 
+  // examInfo (optional): what the exam line on Topics says when the Exam filter picks
+  // one exam, keyed by the exam number in `lectures`. Each detail is optional and a
+  // missing one is left out; {exam:'<id>'} takes the details from that entry of `exams`.
+  //   examInfo: {1:{name:'Exam 1', date:'Tue 9/8, 10:00 am', questions:50, minutes:75, blurb:'...'}, 2:{exam:'exam2'}},
+
   exams: [
     {id:'exam1', name:'Exam 1', date:'', when:'',   // when: '2026-10-14T09:00' turns on the countdown
      questions:4, minutes:10, sata:0,          // sample values for the sample bank; set the real blueprint
