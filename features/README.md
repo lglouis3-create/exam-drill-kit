@@ -165,6 +165,7 @@ is off says so on its card and offers the next question.
 
 `ci/deent_fixture.js` beside exam-groups' `current/` writes the fixture line of its test from a DEENT
 checkout (read-only); like `ci/bdk_facts.js` beside compare-tab's, it is not copied into a course.
+| `paper-picker` | v1 | Basic-Pharmacokinetics `ac2eb73` | choose which exam's paper to practise (drawn from that exam's pools at the current exam's length and clock); the papers submitted so far |
 
 `port_from_pk.py` beside a module's `current/` (equation-drill, wrong-number-diagnosis) is the
 script that wrote the module's code from Basic-Pharmacokinetics' files; each of its
