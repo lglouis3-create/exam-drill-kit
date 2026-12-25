@@ -170,7 +170,7 @@ function fixtureFiles(own, have, copies){
     const {ctx, page, errors} = await L.openPage(browser, s.page, {viewport: {width: 1000, height: 900}});
     const ev = (f, a) => page.evaluate(f, a);
     const settle = () => page.waitForTimeout(60);
-    const goTab = async v => { await page.click(`#nav button[data-v="${v}"]`); await settle(); };
+    const goTab = async v => { await L.tab(page, v); await settle(); };
     // the letter of the right option of the question on screen
     const rightKey = () => ev(() => 'abcdefghij'[Q.order.findIndex(oi => Q.current.options[oi].correct)]);
 
@@ -517,7 +517,7 @@ function fixtureFiles(own, have, copies){
       await L.quizOn(b.page, [single[0]]); await b.page.waitForTimeout(60);
       await b.page.keyboard.press('a'); await b.page.waitForTimeout(60);
       const o2 = await b.page.evaluate(() => ({flag: !!document.querySelector('[data-scflag]'), chips: !!document.querySelector('[data-sclayout]'), kbd: !!document.querySelector('.sckbd'), rev: Q.revealed}));
-      await b.page.click('#nav button[data-v="exam"]'); await b.page.waitForTimeout(60);
+      await L.tab(b.page, 'exam'); await b.page.waitForTimeout(60);
       const o3 = await b.page.evaluate(() => ({box: !!document.getElementById('scStrict'), chips: !!document.querySelector('[data-sclayout]')}));
       check(!o1.row && !o2.flag && !o2.chips && !o2.kbd && !o2.rev && !o3.box && !o3.chips, 'with every option off: no Flag, no layout chips, no strict box, and the letter keys do nothing', {o1, o2, o3});
       check(!b.errors.length, 'no page error with every option off', b.errors.slice(0, 3).join(' | '));
@@ -536,7 +536,7 @@ function fixtureFiles(own, have, copies){
       const m = await L.openPage(browser, s3.page, {viewport: {width: 1000, height: 900}, acceptDownloads: true}, CTL);
       const P = m.page, pe = (f, a) => P.evaluate(f, a), wait = t => P.waitForTimeout(t);
       const ready = () => P.waitForFunction(() => typeof VIEW === 'string' && document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
-      const tab = async v => { await P.click(`#nav button[data-v="${v}"]`); await wait(60); };
+      const tab = async v => { await L.tab(P, v); await wait(60); };
       const nFlags = () => pe(() => Object.keys(DB.flags || {}).length);
       const rawFlags = p => pe(p => { const d = JSON.parse(localStorage.getItem(NS + ':data:' + p) || '{}'); return {n: Object.keys(d.flags || {}).length, layout: d.layout || null, flags: d.flags || {}}; }, p);
       const many = await pe(base => QUESTIONS.filter(q => /-c\d+$/.test(q.id) && base.includes(q.id.replace(/-c\d+$/, ''))).map(q => q.id), ids);
