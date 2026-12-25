@@ -170,10 +170,11 @@ function glossify(txt, seen, self){
 /* ==========================================================================
    FILTERS + VIEW ROUTING
    ========================================================================== */
-const FILTER = {prof:'all', tier:'all', tag:'all'};
+const FILTER = {exam:'all', prof:'all', tier:'all', tag:'all'};
 let VIEW = 'topics';
 
 function matchesFilter(q){
+  if(FILTER.exam !== 'all' && String((lecOf(q) || {}).exam) !== FILTER.exam) return false;
   if(FILTER.prof !== 'all' && q.prof !== FILTER.prof) return false;
   if(FILTER.tier !== 'all' && q.tier !== FILTER.tier) return false;
   if(FILTER.tag  !== 'all' && !(q.types||[]).includes(FILTER.tag)) return false;
@@ -304,7 +305,7 @@ function navArrange(){
       more = document.createElement('button'); more.type = 'button'; more.id = 'navmore';
       more.setAttribute('aria-expanded', 'false');
       more.setAttribute('aria-controls', 'navmenu'); more.setAttribute('aria-selected', 'false');
-      more.innerHTML = '<span class="nm-n">More</span><span class="nm-cur" hidden></span><span class="nm-car" aria-hidden="true">\u25BE</span>';
+      more.innerHTML = '<span class="nm-n">More</span><span class="nm-cur" hidden></span><span class="nm-car" aria-hidden="true"></span>';
       menu = document.createElement('div'); menu.id = 'navmenu'; menu.setAttribute('aria-label', 'More tabs');
       n.appendChild(more); n.appendChild(menu);
       more.onclick = e => { e.stopPropagation(); menu.classList.contains('open') ? navMenuClose(true) : navMenuOpen(); };
@@ -471,6 +472,26 @@ function chipCount(g, v){
   FILTER[g] = was;
   return n;
 }
+/* The exam numbers that course.js `lectures` names, in order, counting only
+   lectures that have questions (the Exam row of the filter bar). */
+function examNumbers(){
+  const used = new Set(QUESTIONS.map(q => (lecOf(q) || {}).exam).filter(e => e != null).map(String));
+  return [...used].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
+}
+/* The exam line on Topics when the Exam filter picks one exam: what course.js
+   `examInfo[n]` says about that exam ({name, date, questions, minutes, blurb}, each
+   optional, or {exam:'<id>'} naming an entry of `exams`), then that exam's share of
+   the bank. A detail the course does not give is left out, never guessed. */
+function pickedExamInfo(n){
+  let e = (COURSE.examInfo || {})[n] || {};
+  if(e.exam) e = Object.assign({}, (COURSE.exams || []).find(x => x.id === e.exam) || {}, e);
+  const qs = QUESTIONS.filter(q => String((lecOf(q) || {}).exam) === String(n));
+  const facts = [e.questions ? `${esc(String(e.questions))} questions` : '', e.minutes ? `${esc(String(e.minutes))} minutes` : '', e.date ? esc(e.date) : ''].filter(Boolean);
+  return `<b>${esc(e.name || 'Exam ' + n)}</b>${facts.length ? ': ' + facts.join(', ') : ''}.
+  ${e.blurb ? esc(e.blurb) + '. ' : ''}Question bank for this exam: ${qs.length} across ${conceptsIn(qs).length} concepts.${
+    // the countdown stays when the picked exam is the course's active exam
+    e.exam && e.exam === COURSE.activeExam && examCountdown() ? ' <b>' + esc(examCountdown()) + '</b>' : ''}`;
+}
 /* Why the current filters select nothing, in words, for the notice on Topics. */
 function emptyReason(){
   if(FILTER.prof !== 'all' && !QUESTIONS.some(q => q.prof === FILTER.prof))
@@ -483,10 +504,15 @@ function filterBar(){
     const n = v === 'all' ? QUESTIONS.length : chipCount(g, v);
     const yet = !n && g === 'prof' && !QUESTIONS.some(q => q.prof === v);
     const why = !n ? (yet ? 'no questions yet' : 'no questions with the other filters') : '';
-    return `<button class="chip${n ? '' : ' none'}" data-f="${g}" data-v="${v}" aria-pressed="${FILTER[g]===v}"${
-      why ? ` title="${why}"` : ''}>${why ? `<span>${l}</span> <small>(${yet ? why : 'none with the other filters'})</small>` : l}</button>`;
+    return `<button class="chip${n ? '' : ' none'}" data-f="${g}" data-v="${esc(v)}" aria-pressed="${FILTER[g]===v}"${
+      why ? ` title="${why}"` : ''}>${why ? `<span>${esc(l)}</span> <small>(${yet ? why : 'none with the other filters'})</small>` : esc(l)}</button>`;
   };
+  // an Exam row only where the course's lectures are tested on more than one exam
+  // (course.js `lectures[].exam`): a question belongs to the exam of its lecture
+  const exams = examNumbers();
   return `<div class="filters">
+    ${exams.length > 1 ? `<div class="frow"><label>Exam</label>
+      ${chip('exam','all','All')}${exams.map(n => chip('exam', String(n), `Exam ${n}`)).join('')}</div>` : ''}
     <div class="frow"><label>Professor</label>
       ${chip('prof','all',COURSE.professors.length > 1 ? 'Both' : 'All')}${COURSE.professors.map(p => chip('prof',p,p)).join('')}</div>
     ${EXAM.pools.some(p => p.filter.tier) ? `<div class="frow"><label>Weighting</label>
@@ -1420,11 +1446,12 @@ function renderTopics(){
   const counts = {};
   QUESTIONS.forEach(q => counts[q.prof] = (counts[q.prof]||0)+1);
 
+  const picked = FILTER.exam !== 'all' ? pickedExamInfo(FILTER.exam) : null;
   let h = `<h2>Pick a topic</h2>
-  <p class="sub">${esc(EXAM.name)}: ${EXAM.questions} questions, ${EXAM.minutes} minutes${EXAM.date ? ', ' + esc(EXAM.date) : ''}.
+  ${picked ? `<p class="sub" id="examInfo" data-exam="${esc(FILTER.exam)}">${picked}</p>` : `<p class="sub" id="examInfo">${esc(EXAM.name)}: ${EXAM.questions} questions, ${EXAM.minutes} minutes${EXAM.date ? ', ' + esc(EXAM.date) : ''}.
   ${EXAM.blurb ? esc(EXAM.blurb) + '. ' : ''}Question bank: ${QUESTIONS.length} across ${conceptsIn(QUESTIONS).length} concepts${
     requiredQs().length < QUESTIONS.length ? `, ${QUESTIONS.length - requiredQs().length} of them in optional topics outside ${esc(EXAM.name)}` : ''}.
-  ${examCountdown() ? '<b>' + esc(examCountdown()) + '</b>' : ''}</p>
+  ${examCountdown() ? '<b>' + esc(examCountdown()) + '</b>' : ''}</p>`}
   ${startHere(poolFor(null, null).length)}
   <p class="stamp">Built ${esc(BUILD.stamp || '')}${(BUILD.changelog||[]).length ? ' · <a href="#" id="whatsnew">all changes</a>' : ''}</p>
   ${newsCard()}`;
@@ -1513,7 +1540,7 @@ function renderTopics(){
     FILTER[b.dataset.f] = b.dataset.v; renderTopics();
   });
   const cf = $('#clearFilters');
-  if(cf) cf.onclick = () => { FILTER.prof = FILTER.tier = FILTER.tag = 'all'; renderTopics(); };
+  if(cf) cf.onclick = () => { FILTER.exam = FILTER.prof = FILTER.tier = FILTER.tag = 'all'; renderTopics(); };
   $('#v-topics').querySelectorAll('.subrow button[data-t]').forEach(b => b.onclick = () => {
     startQuiz(b.dataset.t || null, b.dataset.s || null);
   });
@@ -1536,7 +1563,7 @@ function startQuiz(topicId, subId){
   const s = t && t.subs.find(x=>x.id===subId);
   // the whole bank with no filter on is the one broad adaptive session; a topic, a
   // subtopic or a filtered "Everything" is a set the student chose (targetedSet)
-  const broad = !topicId && !subId && FILTER.prof === 'all' && FILTER.tier === 'all' && FILTER.tag === 'all';
+  const broad = !topicId && !subId && FILTER.exam === 'all' && FILTER.prof === 'all' && FILTER.tier === 'all' && FILTER.tag === 'all';
   Q = {pool, label: s ? `${t.name} — ${s.name}` : (t ? t.name : 'Everything'), broad,
        current:null, answered:0, lastId:null, examMode:false, picked:null, revealed:false};
   nextQuestion();
