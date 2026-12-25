@@ -157,7 +157,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
     const {ctx, page, errors} = await L.openPage(browser, s.page, {viewport: {width: 1100, height: 1300}});
     const ev = (f, a) => page.evaluate(f, a);
     const pane = () => ev(() => document.getElementById('v-eq').textContent);
-    await page.click('#nav button[data-v="eq"]');
+    await L.tab(page, 'eq');
     await page.waitForSelector('#v-eq .sucard', {timeout: 5000}).catch(() => {});
     const card = await ev(() => ({card: document.querySelectorAll('#v-eq .sucard').length, all: !!document.querySelector('#v-eq .sucard [data-su="all"]'),
       m3: !!document.querySelector('#v-eq .sucard [data-su="3"]'), plan: document.querySelectorAll('#v-eq .sucard [data-su^="plan:"]').length,
@@ -194,7 +194,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
     await page.click('#v-eq [data-sunext]');
     const end = await ev(() => ({text: document.getElementById('v-eq').textContent, again: !!document.querySelector('#v-eq [data-suagain]')}));
     check(/1 of 1/.test(end.text) && end.again && /The lines you missed most often/.test(end.text), 'after the last stem: the count, the lines missed most often, Again', end.text.slice(0, 200));
-    await page.click('#nav button[data-v="topics"]'); await page.click('#nav button[data-v="eq"]');
+    await L.tab(page, 'topics'); await L.tab(page, 'eq');
     await page.waitForSelector('#v-eq [data-suroot]', {timeout: 5000}).catch(() => {});
     check(await ev(() => !!document.querySelector('#v-eq [data-suroot] [data-suagain]')), 'opening the tab again while the drill runs shows the drill');
     await page.click('#v-eq [data-suhome]');
@@ -204,6 +204,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
 
     // "Type this line from memory": the Equations type-it drill on that one line
     const memBefore = await ev(() => FX.api('equation-drill').eqChosen().slice());
+    const tallyBefore = await ev(() => JSON.stringify(typeof DB.setup === 'undefined' ? null : DB.setup));   // the pick below is logged; put the tally back so later counts are unchanged
     await ev(() => { const A = FX.api('plan-the-problem'); A.suStart('3'); });
     const memPick = await ev(() => { const SU = FX.api('plan-the-problem').state(), q = SU.queue[SU.i]; return SU.page[q.id].options.findIndex(o => o.id === q.setup.eq); });
     await page.click(`#v-eq [data-suopt="${memPick}"]`);
@@ -214,7 +215,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
       return {su: !!FX.api('plan-the-problem').state(), eq: !!st, mode: st && st.mode, queue: st && st.queue.slice(), chosen: E.eqChosen().slice(), root: !!document.querySelector('#v-eq [data-suroot]')}; });
     check(!mem.su && !mem.root && mem.eq && mem.mode === 'type' && mem.queue.length === 1 && mem.queue[0] === memId && mem.chosen.length === 1 && mem.chosen[0] === memId,
           'it ends the set-up drill and starts the Equations type-it drill on that one line', mem);
-    await ev(ids => { const E = FX.api('equation-drill'); E.stop(); E.eqSetChosen(ids); }, memBefore);
+    await ev(([ids, tally]) => { const E = FX.api('equation-drill'); E.stop(); E.eqSetChosen(ids); const t = JSON.parse(tally); if(t === null) delete DB.setup; else DB.setup = t; save(); }, [memBefore, tallyBefore]);
 
     console.log('  -- plan the problem --');
     await ev(() => { const A = FX.api('plan-the-problem'); A.suStart('plan:3');
@@ -321,7 +322,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
     if(s2.code !== 0) check(false, 'the copy without ASKS and PLAN builds', s2.out.split('\n').pop());
     else {
       const b = await L.openPage(browser, s2.page, {viewport: {width: 1100, height: 1300}});
-      await b.page.click('#nav button[data-v="eq"]');
+      await L.tab(b.page, 'eq');
       await b.page.waitForSelector('#v-eq .sucard', {timeout: 5000}).catch(() => {});
       const np = await b.page.evaluate(() => ({card: !!document.querySelector('#v-eq .sucard'), plan: document.querySelectorAll('#v-eq .sucard [data-su^="plan:"]').length,
         routine: !!document.querySelector('#v-eq .sucard .routine')}));
@@ -340,7 +341,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
       if(s3.code !== 0) check(false, 'the copy with PLAN and no ASKS builds', s3.out.split('\n').pop());
       else {
         const c = await L.openPage(browser, s3.page, {viewport: {width: 1100, height: 1300}});
-        await c.page.click('#nav button[data-v="eq"]');
+        await L.tab(c.page, 'eq');
         await c.page.waitForSelector('#v-eq .sucard', {timeout: 5000}).catch(() => {});
         const na = await c.page.evaluate(() => { const card = document.querySelector('#v-eq .sucard').textContent;
           FX.api('plan-the-problem').suStart('plan:all');
@@ -378,14 +379,14 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
         A.suStop(); return picks; }, n);
       const one = () => pe(() => { const A = FX.api('plan-the-problem'); A.suStart('all'); const SU = A.state(), q = SU.queue[0];
         document.querySelector('#v-eq [data-suopt="0"]').click(); const id = q.setup.eq; A.suStop(); return id; });
-      await P.click('#nav button[data-v="eq"]'); await wait(60);
+      await L.tab(P, 'eq'); await wait(60);
       const picks = await rounds(8);
       const t0 = await mem();
       await wait(400); await P.reload(); await ready();
       const t1 = await mem();
       const lines = Object.keys(JSON.parse(t1)).length;
       check(picks >= 80 && sum(t0) === picks && t1 === t0, `a tally of ${picks} picks over ${lines} lines is kept whole through a reload`, {picks, before: sum(t0), after: sum(t1)});
-      await P.click('#nav button[data-v="eq"]'); await wait(60);
+      await L.tab(P, 'eq'); await wait(60);
       check(await pe(() => { FX.api('plan-the-problem').suStart('all'); const S = FX.api('plan-the-problem').state(); S.i = S.queue.length; FX.api('plan-the-problem').render();
         const n = document.querySelectorAll('#v-eq .suend .tlist li').length; FX.api('plan-the-problem').suStop(); return n === 6; }),
         'with that tally the closing card lists the six lines missed most often');
@@ -400,14 +401,14 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
 
       // Export, then Import into a fresh profile
       const me = await pe(() => PROFILE), mine = await mem();
-      await P.click('#nav button[data-v="settings"]'); await wait(60);
+      await L.tab(P, 'settings'); await wait(60);
       const [dl] = await Promise.all([P.waitForEvent('download', {timeout: 10000}), P.click('#btnExport')]);
       const file = await dl.path();
       const ex = JSON.parse(fs.readFileSync(file, 'utf8'));
       await pe(() => { window.__name = 'SecondProfile'; });
       await P.click('#btnWho'); await wait(100);
       const fresh = await pe(() => ({p: PROFILE, n: Object.keys(FX.api('plan-the-problem').suStats()).length}));
-      await P.click('#nav button[data-v="settings"]'); await wait(60);
+      await L.tab(P, 'settings'); await wait(60);
       // Import as a student does it since kit #32: choose the file, read the plan, press its
       // Import button, wait for the outcome (core/import_test.js lines 1332-1336)
       const importFile = async f => {
@@ -430,7 +431,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
         `Export carries the tally (${sum(mine)} picks); Import into a fresh profile brings it back whole`,
         {exported: sum(JSON.stringify(ex.db.setup || {})), fresh, plan, p: imp.p, imported: sum(imp.t)});
       // each profile keeps its own
-      await P.click('#nav button[data-v="eq"]'); await wait(60);
+      await L.tab(P, 'eq'); await wait(60);
       const more = await rounds(1); await wait(400);
       await pe(n => { window.__name = n; }, me);
       await P.click('#btnWho'); await wait(100);
@@ -441,7 +442,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
       // storage denied: the failure shows; what was saved is not overwritten; once storage works the picks are saved
       const saved = await raw(me);
       await pe(() => sessionStorage.setItem('__plfail', 'deny'));
-      await P.click('#nav button[data-v="eq"]'); await wait(60);
+      await L.tab(P, 'eq'); await wait(60);
       const nd = await rounds(1); await wait(400);
       const d1 = {warn: await warn(), mem: sum(await mem()), raw: await raw(me)};
       check(d1.warn && d1.raw === saved && d1.mem === sum(saved) + nd, 'storage denied: the student is told, the saved tally is not overwritten, the new picks hold for the visit',
@@ -453,7 +454,7 @@ const noAsksLine = " if(COURSE.features && COURSE.features['terms-variables']) d
       // storage full: the same, and a reload after storage works again loads the tally saved before
       const full0 = await raw(me);
       await pe(() => sessionStorage.setItem('__plfail', 'full'));
-      await P.click('#nav button[data-v="eq"]'); await wait(60);
+      await L.tab(P, 'eq'); await wait(60);
       const nf = await rounds(1); await wait(400);
       const f1 = {warn: await warn(), mem: sum(await mem()), raw: await raw(me)};
       await pe(() => sessionStorage.removeItem('__plfail'));
