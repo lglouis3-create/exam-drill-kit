@@ -1,0 +1,43 @@
+/* explain-it: the step's cards, in the core's colours (the theme module's dark values apply) */
+.xi{margin:22px 0 6px;padding:16px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.xi .xi-title{margin:0 0 4px;font-size:19px;color:var(--text)}
+.xi .xi-sec{margin:18px 0 4px;font-size:16px;color:var(--accent)}
+.xi-sub{margin:0 0 10px;color:var(--text-dim);font-size:14.5px}
+.xi-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.xi-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0;font-size:13px;color:var(--text-dim)}
+.xi-badge{font-size:13px;color:var(--accent)}
+.xi-badge[data-r="Forgot"]{color:var(--bad)}.xi-badge[data-r="Partly"]{color:var(--warn)}.xi-badge[data-r="Knew"]{color:var(--ok)}
+.xi-q{margin:6px 0 10px;font-size:17.5px;font-weight:600;line-height:1.35}
+.xi-learn,.xi-shown,.xi-again{display:none}
+.xi-card[data-mode="learn"] .xi-learn,.xi-card[data-mode="shown"] .xi-shown{display:block}
+.xi-card[data-mode="learn"] .xi-ask,.xi-card[data-mode="shown"] .xi-ask{display:none}
+.xi-card[data-again="1"] .xi-again{display:block}
+.xi-again{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:var(--ok-bg);color:var(--ok);font-size:14px}
+.xi-h{margin:12px 0 6px;font-size:14px;font-weight:600;color:var(--accent)}
+.xi-h:focus{outline:none}.xi-h:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.xi-ans{padding:12px 14px;border-radius:8px;background:var(--accent-bg);font-family:Georgia,"Iowan Old Style","Source Serif 4",serif;font-size:16px;line-height:1.6}
+.xi-pt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:0 0 6px;border-radius:8px;background:var(--surface);font-family:Georgia,"Iowan Old Style","Source Serif 4",serif;font-size:15.5px;cursor:pointer}
+.xi-read{cursor:default}
+.xi-pt i{font-style:normal;color:var(--text-dim);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px}
+.xi-pt input{width:22px;height:22px;margin:2px 0 0;flex:none}
+.xi-pt.xi-on{background:var(--ok-bg)}
+.xi-note{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+.xi-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 0}
+.xi button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--text);font-size:16px;cursor:pointer}
+.xi button.xi-main{border-color:var(--accent);background:var(--accent);color:var(--paper);font-weight:600}
+.xi button.xi-link{border:0;background:transparent;color:var(--accent);padding:0 6px}
+.xi-rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.xi-rate button{font-weight:600}
+.xi-rate [data-xi-rate="Forgot"]{color:var(--bad);border-color:var(--bad)}
+.xi-rate [data-xi-rate="Partly"]{color:var(--warn);border-color:var(--warn)}
+.xi-rate [data-xi-rate="Knew"]{color:var(--ok);border-color:var(--ok)}
+.xi-rate [data-xi-rate="Forgot"][aria-pressed="true"]{background:var(--bad-bg)}
+.xi-rate [data-xi-rate="Partly"][aria-pressed="true"]{background:var(--warn-bg)}
+.xi-rate [data-xi-rate="Knew"][aria-pressed="true"]{background:var(--ok-bg)}
+.xi-tally{margin:6px 0 0;font-weight:600;font-size:15px}
+.xi-tally:empty{display:none}
+.xi-claude{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.xi-ct{margin:4px 0 6px;font-size:17px;font-weight:600}
+.xi-copied{font-size:14px;color:var(--ok)}
+.xi-text{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface);border:1px solid var(--line-soft);border-radius:8px;padding:12px}
+.xi details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-size:14.5px}
