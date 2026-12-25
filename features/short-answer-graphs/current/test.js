@@ -164,11 +164,13 @@ const build = (label, own, opts) => L.scratchBuild(label, {files: fixtureFiles(o
       return true;
     };
     const nav = await ev(() => [...document.querySelectorAll('#nav button')].map(b => b.dataset.v));
-    check(nav.indexOf('sa') >= 0 && nav.indexOf('graphs') === nav.indexOf('sa') + 1 && nav.indexOf('diagrams') === nav.indexOf('graphs') + 1,
-          'the Short answer and Graphs tabs sit before Diagrams', nav.join(','));
+    // core's navArrange (kit #119, 2026-12-16) moves the tabs past the first five into the More menu, so a module tab
+    // declared `before: 'diagrams'` no longer sits ahead of Diagrams in the strip: the two tabs now sit together, Short answer first
+    check(nav.indexOf('sa') >= 0 && nav.indexOf('graphs') === nav.indexOf('sa') + 1,
+          'the Short answer and Graphs tabs sit together, Short answer first (strip or More menu)', nav.join(','));
 
     // graphs: one card per registered figure, in a fold per exam (browser_test.js lines 114-117)
-    await page.click('#nav button[data-v="graphs"]');
+    await L.tab(page, 'graphs');
     const gc = await ev(() => ({cards: document.querySelectorAll('#v-graphs .gcard').length, reg: GRAPHS.length,
       folds: [...document.querySelectorAll('#v-graphs details.gexam')].map(d => d.dataset.ex + (d.open ? ':open' : ':shut')),
       tissue: [...document.querySelectorAll('#v-graphs details.gexam[data-ex="2"] h3')].map(h => h.textContent),
@@ -252,12 +254,12 @@ const build = (label, own, opts) => L.scratchBuild(label, {files: fixtureFiles(o
     await page.waitForTimeout(400);
     await page.reload();
     await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
-    await page.click('#nav button[data-v="graphs"]');
+    await L.tab(page, 'graphs');
     const card2 = await ev(() => document.querySelector('#v-graphs .gcard[data-gkey="rev-pindolol"] .meta').textContent);
     check(card2.startsWith(`${n0} questions · 0 unseen · ${n0} right · 0 wrong`), 'the counts on the card are kept through a reload', card2);
 
     // Short answer
-    await page.click('#nav button[data-v="sa"]');
+    await L.tab(page, 'sa');
     const sa0 = await ev(() => ({head: document.querySelector('#v-sa .sahead b').textContent, sub: document.querySelector('#v-sa p.sub').textContent,
       meta: document.querySelector('#v-sa .sacard .meta').textContent, stem: document.querySelector('#v-sa .stem').textContent, id: SHORT_ANSWERS[0].id,
       q: SHORT_ANSWERS[0].q, n: SHORT_ANSWERS.length, prev: document.querySelector('#saprev').disabled, model: !!document.querySelector('#v-sa .teach')}));
@@ -284,7 +286,7 @@ const build = (label, own, opts) => L.scratchBuild(label, {files: fixtureFiles(o
     await page.reload();
     await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
     const back = await ev(() => ({view: VIEW, text: (document.querySelector('#satext') || {}).value}));
-    if(back.view !== 'sa') await page.click('#nav button[data-v="sa"]');
+    if(back.view !== 'sa') await L.tab(page, 'sa');
     await page.click('#sacheck');
     const kept = await ev(() => ({text: document.querySelector('#satext').value, on: [...document.querySelectorAll('#v-sa [data-sapt]')].filter(x => x.checked).map(x => +x.dataset.sapt)}));
     check(back.view === 'sa' && kept.text === 'Relatively less warfarin.' && JSON.stringify(kept.on) === '[0,2]', 'a reload comes back to the page with the draft and the ticks', {back, kept});
