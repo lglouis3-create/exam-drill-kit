@@ -8,6 +8,6 @@
     "intro-pharmacology":  {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null},
     "bdk":                 {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null},
     "apc3-outpatient":     {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null},
-    "renal":               {"lastReviewedCommit": null, "lastReviewAt": null, "lastDeepAt": null, "kind": null, "record": null}
+    "renal":               {"lastReviewedCommit": "82e953eb91233ebf7dbbe7b4d6d4b8af7e11a172", "lastReviewAt": "2026-12-25T01:27Z", "lastDeepAt": null, "kind": "review", "record": null}
   }
 }
