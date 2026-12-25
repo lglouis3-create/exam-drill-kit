@@ -173,7 +173,7 @@ function badOptions(S, tables){
           'the nav has Pair up and one tab per table, before Settings', nav.join(' '));
 
     console.log('  -- Pair up --');
-    await page.click('#nav button[data-v="pairup"]');
+    await L.tab(page, 'pairup');
     const p0 = await ev(() => ({chips: document.querySelectorAll('#v-pairup #ptray .pchip').length, boxes: document.querySelectorAll('#v-pairup .ptarget').length,
       sets: document.querySelectorAll('#v-pairup [data-pset]').length, set: FX.api('pair-up-drills').pair().set}));
     check(p0.set === 'ip-rec' && p0.chips === 7 && p0.boxes === 7 && p0.sets === 5, 'a 14-pair set is served 7 chips and their 7 boxes; the 5 sets are offered', p0);
@@ -221,7 +221,7 @@ function badOptions(S, tables){
     check(bins.n === 12 && bins.boxes < 12 && b2[0] === bins.box && b2[1] === bins.box, `with several chips per box, two chips share the box "${bins.box}"`, {bins, b2});
 
     console.log('  -- the drug-receptor table --');
-    await page.click('#nav button[data-v="rt-ip-rx"]');
+    await L.tab(page, 'rt-ip-rx');
     const cur = () => ev(() => { const T = FX.api('pair-up-drills').state('ip-rx'), it = T.queue[T.i]; return {ans: it.ans, n: T.queue.length, i: T.i, opts: T.opts}; });
     const optSel = t => ev(a => [...document.querySelectorAll('#v-rt-ip-rx [data-ptans]')].findIndex(b => b.textContent === a), t);
     let x = await cur();
@@ -251,13 +251,13 @@ function badOptions(S, tables){
     await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
     const kept = await ev(() => ({p: DB.pairup.best['pair:ip-rec'], r: DB.pairup.best['ip-rx:rec'], m: (DB.pairup.miss['ip-rx:rec'] || []).length}));
     check(kept.p === '5/7' && kept.r === '38/39' && kept.m === 1, 'the scores and the miss are kept through a reload', kept);
-    await page.click('#nav button[data-v="rt-ip-rx"]');
+    await L.tab(page, 'rt-ip-rx');
     const first = await ev(() => { const T = FX.api('pair-up-drills').state('ip-rx'); return {id: T.queue[0].id, n: T.queue.length, best: document.querySelector('#v-rt-ip-rx .rxcard .meta').textContent}; });
     check(first.n === 39 && /best 38\/39/.test(first.best), 'after the reload the round has every drug and shows the best score', first);
     check(first.id === redo.id, 'the drug missed last time leads the next round', first.id);
 
     console.log('  -- the poisoning table --');
-    await page.click('#nav button[data-v="rt-ip-pt"]');
+    await L.tab(page, 'rt-ip-pt');
     const pt = await ev(() => { const T = FX.api('pair-up-drills').state('ip-pt'); return {mode: T.mode, n: T.queue.length, opts: document.querySelectorAll('#v-rt-ip-pt [data-ptans]').length,
       modes: document.querySelectorAll('#v-rt-ip-pt [data-ptmode]').length, ans: T.queue[T.i].ans, all: T.opts}; });
     check(pt.mode === 'anti' && pt.n === 12 && pt.opts === 5 && pt.modes === 5, 'Name the antidote: its 12 rows, five answers; four modes and Cover and reveal offered', pt);
@@ -301,7 +301,7 @@ function badOptions(S, tables){
     const chip2 = n => `#v-pairup .pchip[data-pc="${n.replace(/"/g, '\\"')}"]`, box2 = n => `#v-pairup .ptarget[data-pt="${n.replace(/"/g, '\\"')}"] .pl`;
     // one whole round of a set through the page: every chip tapped, then its own box, then Check
     const placeRound = async set => {
-      await pg.click('#nav button[data-v="pairup"]'); await pg.click(`#v-pairup [data-pset="${set}"]`);
+      await L.tab(pg, 'pairup'); await pg.click(`#v-pairup [data-pset="${set}"]`);
       const R = await ev2(() => FX.api('pair-up-drills').pair().round.map(p => [p[0], p[1]]));
       for(const [c, b] of R){ await pg.click(chip2(c)); await pg.click(box2(b)); }
       return R.length; };
@@ -318,7 +318,7 @@ function badOptions(S, tables){
     const snap = await ev2(() => JSON.stringify(DB.pairup)), SN = JSON.parse(snap);
     await pg.reload(); await ready();
     check(await ev2(() => JSON.stringify(DB.pairup)) === snap, `${big.best} best scores and ${big.miss} missed items come back after a reload`, big);
-    await pg.click('#nav button[data-v="rt-ip-rx"]');
+    await L.tab(pg, 'rt-ip-rx');
     const lead = await ev2(() => { const T = FX.api('pair-up-drills').state('ip-rx'), m = DB.pairup.miss['ip-rx:rec'];
       return {n: T.queue.length, m: m.length, first: T.queue.slice(0, m.length).every(x => m.includes(x.id)), meta: document.querySelector('#v-rt-ip-rx .rxcard .meta').textContent}; });
     check(lead.n === 39 && lead.m === 38 && lead.first && /best 19\/39/.test(lead.meta), 'the 38 saved misses lead the round of 39, and the saved best score is shown', lead);
