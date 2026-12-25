@@ -268,9 +268,9 @@ const sameIds = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
       const per = e.pools.map((p, i) => QUESTIONS.filter(q => !q.lowYield && !q.type && tests.findIndex(t => t(q)) === i).length);
       const total = e.pools.reduce((a, p) => a + p.marks, 0);
       return {per, room: per.reduce((a, k, i) => a + Math.min(k, Math.round(EXAM.questions * e.pools[i].marks / total)), 0)}; }, id);
-    await page.click('#nav button[data-v="settings"]');
+    await L.tab(page, 'settings');
     await page.waitForSelector('#v-settings [data-feature="paper-picker"]', {timeout: 5000}).catch(() => {});
-    await page.click('#nav button[data-v="exam"]');
+    await L.tab(page, 'exam');
     await page.waitForSelector('#v-exam [data-pp="picker"]', {timeout: 5000}).catch(() => {});
     await settle();
     check(await ev(() => !('paperPicker' in DB) && !JSON.parse(store.get(keyFor(PROFILE)) || '{}').paperPicker),
@@ -319,7 +319,7 @@ const sameIds = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
     for(let i = 1; i < 3; i++){ await page.click('#v-exam .opt'); await page.click('#exNext'); }   // question 1 was answered above
     await page.waitForTimeout(300);
     await page.reload(); await ready();
-    await page.click('#nav button[data-v="exam"]'); await settle();
+    await L.tab(page, 'exam'); await settle();
     const back = await ev(() => ({running: !!EX && EX.running, ids: EX ? EX.qs.map(q => q.id) : [], i: EX ? EX.i : -1,
       drawn: DB.paperPicker && DB.paperPicker.drawn && DB.paperPicker.drawn.exam}));
     check(back.running && sameIds(back.ids, r1.ids) && back.i === 3 && back.drawn === 2,
@@ -336,8 +336,8 @@ const sameIds = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
     check(r2.papers.length === 1 && r2.papers[0].exam === 2 && r2.papers[0].total === N && r2.papers[0].right === r2.right && r2.papers[0].blank === 0 && r2.papers[0].partial === false,
           `the paper is kept in the progress: ${E2.name}, ${r2.right} of ${N}, none blank`, r2.papers);
     // the result page drawn again (another tab, then back to the Exam view) records nothing more
-    await page.click('#nav button[data-v="settings"]'); await settle();
-    await page.click('#nav button[data-v="exam"]'); await page.waitForTimeout(300);
+    await L.tab(page, 'settings'); await settle();
+    await L.tab(page, 'exam'); await page.waitForTimeout(300);
     const again = await ev(() => ({n: (DB.paperPicker.papers || []).length, result: !!document.querySelector('#v-exam [data-pp="result"]')}));
     check(again.n === 1 && again.result, 'the result page drawn again after a visit to another tab keeps one record of the paper', again);
     await page.click('#v-exam #exAgain');
@@ -348,7 +348,7 @@ const sameIds = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
           `"Your papers so far" lists it: ${E2.name}, the score, 0 blank, ${pc}%`, h1);
     await page.waitForTimeout(300);
     await page.reload(); await ready();
-    await page.click('#nav button[data-v="exam"]');
+    await L.tab(page, 'exam');
     await page.waitForSelector('#v-exam [data-pp="history"]', {timeout: 5000}).catch(() => {});
     const k = await ev(() => ({on: [...document.querySelectorAll('#v-exam .chip[data-ppexam][aria-pressed="true"]')].map(b => b.dataset.ppexam),
       rows: document.querySelectorAll('#v-exam [data-pp="history"] tbody tr').length}));
@@ -417,7 +417,7 @@ const sameIds = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
     await ev(() => { const p = COURSE.exams.find(x => x.id === 1).pools[1]; p.filter = p.ppWas; delete p.ppWas; delete p.test; });
     await ev(() => { finishExam(true); EX = null; renderExam(); });
     // Settings
-    await page.click('#nav button[data-v="settings"]');
+    await L.tab(page, 'settings');
     await page.waitForSelector('#v-settings [data-feature="paper-picker"] .chip', {timeout: 5000}).catch(() => {});
     await page.click('#v-settings [data-feature="paper-picker"] .chip[data-ppexam="2"]');
     const st = await ev(() => ({kept: DB.paperPicker.exam, on: [...document.querySelectorAll('#v-settings [data-feature="paper-picker"] .chip[data-ppexam][aria-pressed="true"]')].map(b => b.dataset.ppexam)}));
@@ -435,7 +435,7 @@ const sameIds = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
     const m = await L.openPage(browser, s.page, {viewport: {width: 1000, height: 900}, acceptDownloads: true}, CTL);
     const P = m.page, pe = (f, a) => P.evaluate(f, a), wait = t => P.waitForTimeout(t);
     const pready = () => P.waitForFunction(() => typeof VIEW === 'string' && document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
-    const tab = async v => { await P.click(`#nav button[data-v="${v}"]`); await wait(60); };
+    const tab = async v => { await L.tab(P, v); await wait(60); };
     const mine = () => pe(() => JSON.parse(JSON.stringify(DB.paperPicker || null)));
     const raw = p => pe(p => (JSON.parse(localStorage.getItem(keyFor(p)) || '{}').paperPicker || null), p);
     const warned = () => pe(() => !!document.getElementById('savewarn') && document.getElementById('savewarn').getClientRects().length > 0);
@@ -541,7 +541,7 @@ const sameIds = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
     if(!keepLeft) check(false, 'the copy with an exam left off builds');
     else {
       const b = await L.openPage(browser, keepLeft.page, {viewport: {width: 1100, height: 1300}});
-      await b.page.click('#nav button[data-v="exam"]');
+      await L.tab(b.page, 'exam');
       await b.page.waitForSelector('#v-exam [data-pp="left"]', {timeout: 5000}).catch(() => {});
       const lt = await b.page.evaluate(() => ({left: (document.querySelector('#v-exam [data-pp="left"]') || {}).textContent || '',
         chips: document.querySelectorAll('#v-exam .chip[data-ppexam]').length, start: !!document.getElementById('startExam'),
