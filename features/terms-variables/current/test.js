@@ -215,7 +215,7 @@ function shapeChecks(label, T, V, ctx){
       const g = await L.openFile(browser);
       const t = await g.page.evaluate(() => ({tabs: FX.tabs(), ids: [...document.querySelectorAll('[id]')].map(e => e.id)}));
       check(t.tabs.includes('terms') && t.tabs.includes('glossary') && new Set(t.ids).size === t.ids.length, 'with glossary-tap on: a Terms tab and a Glossary tab, and no element id twice', t.tabs);
-      await g.page.click('#nav button[data-v="terms"]');
+      await L.tab(g.page, 'terms');
       await g.page.click('#v-terms details.tabhelp summary').catch(() => {});
       await g.page.click('#v-terms [data-tvxgloss]').catch(() => {});
       check(await g.page.evaluate(() => VIEW === 'glossary'), 'the Terms tab\'s Glossary button opens the Glossary tab');
@@ -247,7 +247,7 @@ function shapeChecks(label, T, V, ctx){
     // the tab
     const tabs = await ev(() => ({tabs: FX.tabs(), btn: !!document.querySelector('#nav button[data-v="terms"]')}));
     check(tabs.btn && tabs.tabs.includes('terms') && !tabs.tabs.includes('glossary'), 'a Terms tab, and no Glossary tab of its own', tabs);
-    await page.click('#nav button[data-v="terms"]');
+    await L.tab(page, 'terms');
     await page.waitForSelector('#v-terms .tvx-flash', {timeout: 5000}).catch(() => {});
     // flashcards: the scene with the term blanked, then the term
     const fc = await ev(() => { const f = document.querySelector('#v-terms .tvx-front'); const head = document.querySelector('#v-terms .tvx-flash .qhead');
@@ -288,13 +288,13 @@ function shapeChecks(label, T, V, ctx){
     check(/^term:/.test(tr[0]) && tr[1] >= 1 && tr[2] && tr[3], 'a right answer is marked right and recorded under the term\'s concept', tr);
     const grp = rows.groups.length > 1 ? rows.groups[0] : null;
     if(grp){
-      await page.click('#nav button[data-v="terms"]');
+      await L.tab(page, 'terms');
       await page.waitForSelector('#v-terms [data-tquiz]', {timeout: 5000}).catch(() => {});
       await page.click(`#v-terms [data-tquiz="${grp}"]`);
       const gq = await ev(g => [Q.pool.length, Q.pool.every(q => q.termId && q.sub === g), FX.api('terms-variables').termQs.filter(q => q.sub === g).length], grp);
       check(gq[0] > 0 && gq[1] && gq[0] === gq[2], `one group (${grp}) drills only its terms' questions (${gq[0]} of ${gq[2]})`, gq);
     }
-    await page.click('#nav button[data-v="terms"]');
+    await L.tab(page, 'terms');
     await page.waitForSelector('#v-terms [data-varquiz="all"]', {timeout: 5000}).catch(() => {});
     await page.click('#v-terms [data-varquiz="all"]');
     const vq = await ev(() => [VIEW, Q && Q.pool.length, Q && Q.pool.every(q => q.varKey), Q && Q.current && Q.current.id]);
@@ -303,7 +303,7 @@ function shapeChecks(label, T, V, ctx){
     check(/^var:/.test(vr[0]) && vr[1] >= 1 && vr[2] && vr[3], 'a right answer is marked right and recorded under the symbol\'s concept', vr);
     const fam = rows.fams.length > 1 ? rows.fams[0] : null;
     if(fam){
-      await page.click('#nav button[data-v="terms"]');
+      await L.tab(page, 'terms');
       await page.waitForSelector(`#v-terms [data-varquiz]`, {timeout: 5000}).catch(() => {});
       await page.click(`#v-terms [data-varquiz="${fam}"]`);
       const fq = await ev(f => [Q.pool.length, Q.pool.every(q => q.sub === 'Variables: ' + f)], fam);
@@ -313,13 +313,13 @@ function shapeChecks(label, T, V, ctx){
     const eqOn = await ev(() => FX.tabs().includes('eq'));
     if(!eqOn) L.skip('the Equations tab offers the variables quiz', 'equation-drill is not on in this course');
     else {
-      await page.click('#nav button[data-v="eq"]');
+      await L.tab(page, 'eq');
       await page.waitForSelector('#v-eq [data-varquiz="all"]', {timeout: 5000}).catch(() => {});
       check(await ev(() => !!document.querySelector('#v-eq [data-varquiz="all"]')), 'the Equations tab offers the variables quiz');
       await page.click('#v-eq [data-varquiz="all"]');
       check(await ev(n => VIEW === 'quiz' && Q.pool.length === n && Q.pool.every(q => q.varKey), shape.V.length), 'its Start drills the variables quiz');
     }
-    await page.click('#nav button[data-v="terms"]');
+    await L.tab(page, 'terms');
     const sw = await ev(() => document.documentElement.scrollWidth - innerWidth);
     check(sw <= 1, `no sideways scroll on the Terms tab at 390 px (${sw})`);
     check(!errors.length, 'no page error', errors.slice(0, 3).join(' | '));
@@ -364,7 +364,7 @@ function shapeChecks(label, T, V, ctx){
       check(after.answers === N && after.state === before.state && after.log === N, 'after a reload more than 150 ms later, all of them and their scheduling state come back', {answers: after.answers, log: after.log, same: after.state === before.state});
       // every tab renders with these answers in the history (Weak spots, History, Topics ...)
       const tabs = await page.evaluate(() => [...document.querySelectorAll('#nav button[data-v]')].map(b => b.dataset.v));
-      for(const v of tabs){ await page.click(`#nav button[data-v="${v}"]`).catch(() => {}); await page.waitForTimeout(80); }
+      for(const v of tabs){ await L.tab(page, v).catch(() => {}); await page.waitForTimeout(80); }
       check(!errors.length, `every tab (${tabs.length}) renders with these answers in the history, no page error`, errors.slice(0, 3).join(' | '));
 
       // a reload sooner than 150 ms after an answer: what the core keeps (reported, not a module check)
