@@ -211,7 +211,7 @@ const build = (label, list) => L.scratchBuild(label, {files: {'qp_test_data.js':
           `the Quiz 5 card offers concepts (${k5.con}), calculations (${k5.calc}), everything (${k5.all}) and a straight pass (${k5.all})`, c5 && c5.rows);
 
     const drill = async (quiz, how, k) => {
-      await page.click('#nav button[data-v="topics"]');
+      await L.tab(page, 'topics');
       await page.click(`#v-topics button[data-qpquiz="${quiz}"][data-how="${how}"][data-k="${k}"]`);
       return ev(quiz => ({view: VIEW, label: Q.label, ids: Q.pool.map(q => q.id), types: Q.pool.map(q => q.type || ''), mods: Q.pool.map(q => q.module),
         sweep: Q.sweep || null, stem: !!document.querySelector('#v-quiz .stem'), cur: Q.current && Q.current.id,
@@ -231,14 +231,14 @@ const build = (label, list) => L.scratchBuild(label, {files: {'qp_test_data.js':
           want4.every(id => sw.sweep.includes(id)) && sw.label === 'Quiz 4 prep',
           `the Quiz 4 straight pass queues each of its ${sw.scope.length} questions once`, sw.sweep);
 
-    await page.click('#nav button[data-v="topics"]');
+    await L.tab(page, 'topics');
     await page.click('#v-topics button[data-qphide="q5"]');
     const afterHide = await cardIds(page);
     await page.reload();
     await page.waitForFunction(() => document.querySelectorAll('#nav button').length > 3, null, {timeout: 15000});
     const afterReload = await cardIds(page);
     check(JSON.stringify(afterHide) === '["q4"]' && JSON.stringify(afterReload) === '["q4"]', 'Hide removes the card and the choice survives a reload', {afterHide, afterReload});
-    await page.click('#nav button[data-v="settings"]');
+    await L.tab(page, 'settings');
     const set = await ev(() => { const b = document.querySelector('#v-settings [data-feature="quiz-prep-cards"]'); return b ? b.textContent : ''; });
     check(/Show the hidden quiz card again/.test(set) && /Topics: Quiz 5\./.test(set), 'Settings offers to put the hidden card back, by name', set.slice(0, 240));
     await page.click('#v-settings #qpUnhide');
@@ -317,7 +317,7 @@ const build = (label, list) => L.scratchBuild(label, {files: {'qp_test_data.js':
       check(n5 === sc.q5.length && n === sc.q5.length + sc.q4.length && want5.every(id => sc.q5.includes(id)) && want4.every(id => sc.q4.includes(id)) &&
             mine.answers.every(a => sc.q5.concat(sc.q4).some(id => a.startsWith(id + ':'))),
             `the two straight passes record ${n} answers (${n5} on Quiz 5, ${n - n5} on Quiz 4), all on the quizzes' questions`, {n5, n});
-      await page.click('#nav button[data-v="settings"]');
+      await L.tab(page, 'settings');
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btnExport')]);
       const file = path.join(tmp, 'progress.json');
       await dl.saveAs(file);
@@ -367,7 +367,7 @@ const build = (label, list) => L.scratchBuild(label, {files: {'qp_test_data.js':
 
       // Import into a fresh browser: the answers come back; the hide flag does not travel
       const fresh = await open('2026-10-02T12:00', 'window.__name = "Fresh";');
-      await fresh.page.click('#nav button[data-v="settings"]');
+      await L.tab(fresh.page, 'settings');
       const plan = await importFile(fresh.page, file);
       check(plan.go === 'Import' && /this profile has no progress yet/.test(plan.what) && plan.what.includes(`Import replaces the progress of "${plan.profile}"`),
             'the Import plan in the fresh browser (a profile with no progress) offers to import the file into this profile, replacing its progress (core PR #32)', plan);
