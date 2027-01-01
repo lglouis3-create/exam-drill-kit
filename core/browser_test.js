@@ -265,9 +265,11 @@ function sourceCounts(){
     try {
       if(typeof QUESTIONS === 'undefined') return {err: 'script did not finish'};
       startQuiz(TOPICS[0].id);
+      const q = Q.current;
+      // a typed item (numeric, matching, fill in the blank) drawn first has its own control instead of options
+      if(q && q.type) return document.querySelector('#numIn, #blankIn, #v-quiz select[data-row]') ? {ok: true} : {err: 'the typed question drawn first rendered no input'};
       const btns = document.querySelectorAll('#v-quiz button[data-o]');
       if(!btns.length) return {err: 'no options rendered'};
-      const q = Q.current;
       if(isMulti(q)){ for(const i of correctSet(q)) document.querySelector(`#v-quiz button[data-o="${i}"]`).click(); document.getElementById('btnCheck').click(); }
       else btns[0].click();
       return {ok: !!document.querySelector('#v-quiz .why')};

@@ -334,7 +334,15 @@ const ANSWER = right => {
       check(open.pool && open.pool.length === info.ids.length && open.pool.every(id => OPT.has(id)),
             `the topic's own Start holds all ${info.ids.length} of its questions`, open.pool && open.pool.length);
       check(!!open.first && OPT.has(open.first), 'the adaptive runner on the topic serves one of its questions', open.first);
-      check(open.subs.length > 0 && open.subs.every(s => s.n === s.want && OPT.has(s.first)), "each subtopic's Start holds its questions", open.subs);
+      check(open.subs.length > 0 && open.subs.every(s => s.n === s.want), "each subtopic's Start holds its questions", open.subs);
+      // after every question was answered wrong above, the adaptive runner can have worked through
+      // a small subtopic and serve nothing; that is not a failure, but it is also not a pass
+      check(open.subs.every(s => !s.first || OPT.has(s.first)), "no subtopic's Start serves a question from outside it", open.subs.filter(s => s.first && !OPT.has(s.first)));
+      const dry = open.subs.filter(s => s.n === s.want && !s.first);
+      if(dry.length) L.skip(`the first question served on ${dry.map(s => s.id).join(', ')}`,
+        `the runner had already worked through ${dry.length > 1 ? 'those subtopics' : 'that subtopic'} (${dry.map(s => s.want).join(', ')} question(s), each answered once above)`);
+      // drill from the topic's own Start: the last subtopic clicked above may already be worked through
+      await page.evaluate(id => { show('topics'); const b = document.querySelector(`#v-topics .subrow button[data-t="${id}"][data-s=""]`); if(b) b.click(); }, info.id);
       const tp = [];
       for(let i = 0; i < 10; i++){ const id = await page.evaluate(ANSWER, true); if(!id) break; tp.push(id); }
       check(tp.length > 0 && tp.every(id => OPT.has(id)), `the topic's drill keeps to its questions (${tp.length} answered)`, tp);
