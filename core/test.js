@@ -12,7 +12,7 @@ catch (e) { console.error('FAIL: ' + e.message); process.exit(1); }
 // minimal DOM + storage stubs
 const store = {};
 const el = () => ({ innerHTML:'', textContent:'', classList:{toggle(){},add(){},remove(){},contains(){return false}},
-                    setAttribute(){}, querySelectorAll(){return []}, onclick:null, dataset:{}, style:{}, click(){} });
+                    setAttribute(){}, querySelectorAll(){return []}, querySelector(){return null}, focus(){}, onclick:null, dataset:{}, style:{}, click(){} });
 let PROMPTS = 0;   // the page must never ask for a name on its own
 const sandbox = {
   console,
