@@ -165,6 +165,7 @@ is off says so on its card and offers the next question.
 
 `ci/deent_fixture.js` beside exam-groups' `current/` writes the fixture line of its test from a DEENT
 checkout (read-only); like `ci/bdk_facts.js` beside compare-tab's, it is not copied into a course.
+| `glossary-tap` | v1 | Intro-Pharmacology `929cd62` (the tap part written for the kit) | a Glossary tab over the course's `TERMS` (search, letter bar, groups); after an answer, a term in the explanation or a reading section can be tapped for its definition |
 
 `port_from_pk.py` beside a module's `current/` (equation-drill, wrong-number-diagnosis) is the
 script that wrote the module's code from Basic-Pharmacokinetics' files; each of its
