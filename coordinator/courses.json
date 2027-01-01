@@ -379,9 +379,8 @@
             "minutes": 60,
             "siteId": null,
             "status": "planned",
-            "cumulative": true,
             "coverage": "Fluids & electrolytes, acid-base",
-            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the site ids, 2027 dates and start times of exams 1, 2 and 4 also match src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); release status: nothing published (Pages off)"
+            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the 2027 dates and start times of exams 1, 2 and 4 also match (exam 3 is not in the branch's course.js; lengths are from CLAUDE.md only, the branch has minutes null); siteId is null because nothing is published src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); release status: nothing published (Pages off)"
           },
           {
             "id": "exam2",
@@ -393,7 +392,7 @@
             "status": "planned",
             "cumulative": true,
             "coverage": "BPH/UI, diuretics, AKI, renal dosing, intro to CKD + Exam 1",
-            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the site ids, 2027 dates and start times of exams 1, 2 and 4 also match src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); release status: nothing published (Pages off)"
+            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the 2027 dates and start times of exams 1, 2 and 4 also match (exam 3 is not in the branch's course.js; lengths are from CLAUDE.md only, the branch has minutes null); siteId is null because nothing is published src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); release status: nothing published (Pages off)"
           },
           {
             "id": "exam3",
@@ -405,7 +404,7 @@
             "status": "planned",
             "cumulative": true,
             "coverage": "CKD MBD, anemia of CKD + Exams 1-2",
-            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the site ids, 2027 dates and start times of exams 1, 2 and 4 also match src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); release status: nothing published (Pages off)"
+            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the 2027 dates and start times of exams 1, 2 and 4 also match (exam 3 is not in the branch's course.js; lengths are from CLAUDE.md only, the branch has minutes null); siteId is null because nothing is published src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); release status: nothing published (Pages off)"
           },
           {
             "id": "exam4",
@@ -417,7 +416,7 @@
             "status": "planned",
             "cumulative": true,
             "coverage": "Dialysis, solid organ transplant + Exams 1-3",
-            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the site ids, 2027 dates and start times of exams 1, 2 and 4 also match src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); release status: nothing published (Pages off)"
+            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the 2027 dates and start times of exams 1, 2 and 4 also match (exam 3 is not in the branch's course.js; lengths are from CLAUDE.md only, the branch has minutes null); siteId is null because nothing is published src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); release status: nothing published (Pages off)"
           }
         ]
       },
