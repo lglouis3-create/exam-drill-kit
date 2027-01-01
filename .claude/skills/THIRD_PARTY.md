@@ -20,7 +20,11 @@ Notes:
 - `impeccable/scripts/impeccable` downloads a prebuilt engine binary on its first run and checks it
   against `scripts/engine-checksums.txt`. If a session refuses or cannot run it, the skill's own
   "Launcher unavailable" path reads PRODUCT.md and DESIGN.md directly and continues.
+  That engine binary has not been audited here, and it may ask whether to share usage data;
+  a kit session declines usage sharing, and an unattended run does not start the engine.
 - Emil Kowalski's skills contain no scripts; their links are documentation pages.
+  `fix-layout-shift` suggests adding Playwright to a project, and `ask-emil` suggests add-on UI
+  libraries: a kit or course session does not commit new dependencies to a drill site.
 - To update a skill, copy the newer folder over this one and change the commit above.
 - These skills guide design and motion only. Course content rules, the checks in `core/`, and
   Louis's approval rules still decide what changes on a site.
