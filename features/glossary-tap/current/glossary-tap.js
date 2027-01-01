@@ -21,7 +21,11 @@
       (the quiz card and the exam review), the first mention of each glossary
       term in a question's explanations and concept block is a button; in the
       Guides, Tell apart and Reference tabs, the first mention in each section
-      (each h3). Tapping it opens the term's one-line meaning, definition and
+      (each h3). A section is what lies between one h3 and the next in document
+      order; when the exam-groups module draws each guide section as a folder
+      (a <details> whose <summary> holds the h3), the folder row starts a new
+      section too, so a section shown in two groupings is marked in each copy
+      and never twice inside one. Tapping it opens the term's one-line meaning, definition and
       source under the line, with a button to the term in the Glossary tab;
       tapping it again closes it. Nothing is marked before the answer is shown.
 
@@ -180,7 +184,8 @@ function tapText(root, seen, resetAt){
     for(let n = node.firstChild; n; n = n.nextSibling){
       if(n.nodeType === 1){
         const tag = n.tagName.toUpperCase();
-        if(resetAt && tag === resetAt) seen.clear();
+        // a section starts at its h3, or at the folder row (<summary>) that holds it: exam-groups draws each guide section as a folder, so every folder copy is its own section
+        if(resetAt && (tag === resetAt || (tag === 'SUMMARY' && n.querySelector(resetAt)))) seen.clear();
         if(n.classList && n.classList.contains('gtap')){ seen.add(n.dataset.term); continue; }
         if(tag === 'DT'){ find(n.textContent).forEach(([id]) => seen.add(id)); continue; }   // the section defines it in its own words
         if(NO_TAP_SET.has(tag) || noTapClass(n)) continue;

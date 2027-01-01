@@ -309,12 +309,19 @@ function step(terms, opt, extra){
 
     // the Guides tab: once per section
     await L.tab(page, 'guide');
-    const gd = await page.evaluate(p => { const sec = id => { const h = document.getElementById(id); const out = []; let n = h && h.nextElementSibling;
-        while(n && n.tagName !== 'H3'){ n.querySelectorAll('.gtap').forEach(b => out.push(b.dataset.term)); n = n.nextElementSibling; } return out; };
+    // a section is what lies between one h3 and the next in document order, whether the guide is flat or drawn as exam-groups folders (<details> with the h3 in a <summary>)
+    const gd = await page.evaluate(p => { const hs = [...document.querySelectorAll('#v-guide h3')];
+      const bySec = new Map(hs.map(h => [h, []]));
+      document.querySelectorAll('#v-guide .gtap').forEach(b => { let last = null; for(const h of hs){ if(h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) last = h; else break; } if(last) bySec.get(last).push(b.dataset.term); });
+      const sec = id => bySec.get(document.getElementById(id)) || [];
+      window.__gtapDup = [...bySec.values()].filter(t => new Set(t).size !== t.length).length;
       return {one: sec(p + 'guide-1'), four: sec(p + 'guide-4'), inH: document.querySelectorAll('#v-guide h3 .gtap').length}; }, pre);
     check(gd.one.includes(pre + 'affinity') && gd.one.includes(pre + 'efficacy') && new Set(gd.one).size === gd.one.length, 'in a guide section each term is marked once', gd.one);
     check(gd.four.includes(pre + 'affinity') && !gd.four.includes(pre + 'efficacy'), 'a new section marks affinity again, but not efficacy, which its word list defines', gd.four);
     check(gd.inH === 0, 'no heading holds a button', gd.inH);
+    check(await page.evaluate(() => window.__gtapDup) === 0, 'no section (h3 to h3, in a flat guide or in exam-groups folders) marks a term twice', await page.evaluate(() => window.__gtapDup));
+    // a student opens a closed folder before tapping inside it
+    await page.evaluate(sel => { let e = document.querySelector(sel); while(e){ if(e.tagName === 'DETAILS') e.open = true; e = e.parentElement; } }, `#v-guide .gtap[data-term="${pre}affinity"]`);
     await page.click(`#v-guide .gtap[data-term="${pre}affinity"]`);
     check(await page.evaluate(d => { const b = document.querySelector('#v-guide .gtap-box'); return !!b && b.textContent.includes(d) && b.parentElement.tagName === 'LI'; }, affinity.def), 'a tap in a guide opens the definition inside that line');
 
@@ -378,6 +385,7 @@ function step(terms, opt, extra){
     await page.click('[data-gtlt="A"]'); await page.click('[data-gtorder="group"]');
     await page.click(`[data-gtgroup="${groups[1]}"]`); await page.click('[data-gtgroup="all"]');
     await L.tab(page, 'guide');
+    await page.evaluate(sel => { let e = document.querySelector(sel); while(e){ if(e.tagName === 'DETAILS') e.open = true; e = e.parentElement; } }, `#v-guide .gtap[data-term="${pre}efficacy"]`);
     await page.click(`#v-guide .gtap[data-term="${pre}efficacy"]`);
     await page.click('#v-guide .gtap-box [data-gtopen]');
     await page.waitForTimeout(400);
