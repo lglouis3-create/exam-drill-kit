@@ -370,13 +370,61 @@
         "what": "Registered by the weekly coordinator run's new-course check, recording only. The repository was created 2026-12-13 (its CLAUDE.md: by Claude in Louis's Chrome, public); src is the kit's template plus core at kit e2f7003 (kit.core in course.js); no lecture ingested, 0 course questions, no exam date or time set (course.js exams[] holds the template's sample Exam 1). At registration it was not attached; no kit session has edited, migrated or published it. Louis, 2026-12-24: attached to the Kit updater session with push access and added to COURSES.md; the Kit update run covers it read-only."
       },
       "schedule": {
-        "uncertain": "no exam is recorded: course.js exams[] still holds the template's sample Exam 1 with an empty date",
-        "exams": []
+        "exams": [
+          {
+            "id": "exam1",
+            "name": "Exam 1",
+            "date": "2027-01-11",
+            "start": "10:30",
+            "minutes": 60,
+            "siteId": null,
+            "status": "planned",
+            "coverage": "Fluids & electrolytes, acid-base",
+            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the 2027 dates and start times of exams 1, 2 and 4 also match src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); exam 3 is not in that file and its lengths are from CLAUDE.md only (the branch has minutes null); siteId is null because nothing is published (Pages off)"
+          },
+          {
+            "id": "exam2",
+            "name": "Exam 2",
+            "date": "2027-01-25",
+            "start": "09:30",
+            "minutes": 90,
+            "siteId": null,
+            "status": "planned",
+            "cumulative": true,
+            "coverage": "BPH/UI, diuretics, AKI, renal dosing, intro to CKD + Exam 1",
+            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the 2027 dates and start times of exams 1, 2 and 4 also match src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); exam 3 is not in that file and its lengths are from CLAUDE.md only (the branch has minutes null); siteId is null because nothing is published (Pages off)"
+          },
+          {
+            "id": "exam3",
+            "name": "Exam 3",
+            "date": "2027-02-01",
+            "start": "09:30",
+            "minutes": 90,
+            "siteId": null,
+            "status": "planned",
+            "cumulative": true,
+            "coverage": "CKD MBD, anemia of CKD + Exams 1-2",
+            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the 2027 dates and start times of exams 1, 2 and 4 also match src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); exam 3 is not in that file and its lengths are from CLAUDE.md only (the branch has minutes null); siteId is null because nothing is published (Pages off)"
+          },
+          {
+            "id": "exam4",
+            "name": "Exam 4",
+            "date": "2027-02-08",
+            "start": "09:30",
+            "minutes": 90,
+            "siteId": null,
+            "status": "planned",
+            "cumulative": true,
+            "coverage": "Dialysis, solid organ transplant + Exams 1-3",
+            "source": "Renal CLAUDE.md on main (82e953e), exam table from the syllabus; the 2027 dates and start times of exams 1, 2 and 4 also match src/course.js on branch claude/vibrant-tesla-p3n6ow (ba026dd, read 2026-12-31); exam 3 is not in that file and its lengths are from CLAUDE.md only (the branch has minutes null); siteId is null because nothing is published (Pages off)"
+          }
+        ]
       },
       "inDevelopment": [
-        "Setup only (CLAUDE.md, 2026-12-13): syllabus in Louis's Drive folder 'Renal'; no lecture ingested yet"
+        "Branch claude/vibrant-tesla-p3n6ow (ba026dd, 2026-12-30, not on main, not published): first three ingests, Dr. Long AKI and drug-induced nephrotoxicity (49 questions), Dr. Long medications in dialysis (30), Dr. Beck fluid and electrolytes; questions counts from the branch commit messages, not recounted"
       ],
-      "override": null
+      "override": null,
+      "workingBranch": "claude/vibrant-tesla-p3n6ow"
     }
   ]
 }
